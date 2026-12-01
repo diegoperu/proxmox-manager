@@ -1,7 +1,10 @@
 package snippetsync
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 	"testing/fstest"
 
@@ -98,5 +101,26 @@ func TestBundleWithKeepsTheCachedBundle(t *testing.T) {
 	}
 	if _, ok := n.Find("snippets/vendor_b.yaml"); !ok {
 		t.Error("find")
+	}
+}
+
+func TestStageModesIgnoreTheUmask(t *testing.T) {
+	old := syscall.Umask(0o077)
+	defer syscall.Umask(old)
+	b := &Bundle{Files: []File{baseFile(t, "vendor_a.yaml"), newFile("pmgr-scripts", "bin/x.sh", []byte("#!/bin/sh\n"), true)}}
+	for dir, want := range map[string]os.FileMode{"snippets": 0o644, "pmgr-scripts": 0o755} {
+		stage, err := Stage(b, dir, []string{"snippets/vendor_a.yaml", "pmgr-scripts/bin/x.sh"})
+		if err != nil || stage == "" {
+			t.Fatal(err)
+		}
+		name := "vendor_a.yaml"
+		if dir == "pmgr-scripts" {
+			name = "bin/x.sh"
+		}
+		st, err := os.Stat(filepath.Join(stage, name))
+		os.RemoveAll(stage)
+		if err != nil || st.Mode().Perm() != want {
+			t.Errorf("%s: %v %v", dir, st.Mode().Perm(), err)
+		}
 	}
 }

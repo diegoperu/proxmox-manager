@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -111,6 +112,10 @@ type provReq struct {
 	Start        *bool     `json:"start"`       // default true (decision 2026-11-03)
 	ExtraUser    *provUser `json:"extra_user"`
 	ExtraDisk    *provDisk `json:"extra_disk"`
+	// ROADMAP 29: a saved "template avanzato" (Profile, id) or a one-off list of catalog package ids (Packages):
+	// the packages are installed by cloud-init at the first boot through a profile snippet. At most one of the two.
+	Profile  string   `json:"profile"`
+	Packages []string `json:"packages"`
 }
 
 // provDisk is the extra disk (D64 B, D65 A, D66 A, D67 A): a new volume of SizeGB on Storage (default: the
@@ -137,6 +142,8 @@ type provPlan struct {
 	disk2Bus    string // bus of the main disk (virtio, scsi, sata)
 	storage     string // storage of the template's disk
 	curDisk     int    // GB of the template's disk
+	cicustom    string // set by prepareProfile: the template's cicustom with the profile snippet as vendor
+	profileNote string // what the profile installs / skips, for the job step
 }
 
 func validateProvReq(r provReq) (provPlan, error) {
@@ -156,6 +163,12 @@ func validateProvReq(r provReq) (provPlan, error) {
 		return bad("VMID (100 - 999999999, 0 = il primo libero)")
 	case !vmNamePattern.MatchString(r.Name):
 		return bad("nome (lettere, cifre, punto e trattino, max 63)")
+	case r.Profile != "" && len(r.Packages) > 0:
+		return bad("profilo (scegli un template avanzato oppure dei pacchetti, non entrambi)")
+	case r.Profile != "" && !config.IsSoftTemplateID(r.Profile):
+		return bad("template avanzato")
+	case !validPackageIDs(r.Packages):
+		return bad("elenco dei pacchetti")
 	case r.Cores < 1 || r.Cores > adviceMaxCores:
 		return bad("numero di core")
 	case r.Memory < adviceMemMinMB || r.Memory > adviceMemMaxMB:
@@ -862,13 +875,16 @@ func runProv(c provAPI, j *provJob, p provPlan, createLock *sync.Mutex, optionsF
 	if p.CIPassword != "" {
 		ci.Set("cipassword", p.CIPassword)
 	}
+	if p.cicustom != "" {
+		ci.Set("cicustom", p.cicustom)
+	}
 	if len(ci) > 0 {
 		j.enter(provPhCloudInit)
 		if _, err := c.VMSetCloudInit(node, vmid, ci); err != nil {
 			j.fail(provPhCloudInit, err)
 			return
 		}
-		j.step(provPhCloudInit, true, "")
+		j.step(provPhCloudInit, true, p.profileNote)
 	}
 
 	// 5. group tag: optional
@@ -1110,7 +1126,14 @@ func (h *Handler) PostProvisionJob(w http.ResponseWriter, r *http.Request) {
 		writeError(w, err, http.StatusBadRequest)
 		return
 	}
-	st, err := startProv(client, idx, cl.Label, plan, h.optionsFromCache(client, idx), time.Now())
+	// ROADMAP 29: the profile snippet must be on the target node before anything is written in Proxmox
+	ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)
+	err = h.prepareProfile(ctx, client, idx, cl, &plan)
+	cancel()
+	var st *provJob
+	if err == nil {
+		st, err = startProv(client, idx, cl.Label, plan, h.optionsFromCache(client, idx), time.Now())
+	}
 	if err != nil {
 		var ref *provRefusal
 		if errors.As(err, &ref) {

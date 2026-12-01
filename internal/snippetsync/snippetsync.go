@@ -293,9 +293,10 @@ func Stage(b *Bundle, dir string, keys []string) (string, error) {
 		if f.Exec {
 			mode = 0o755
 		}
-		if err := os.WriteFile(target, f.data, mode); err != nil {
+		// explicit chmod: the process umask (e.g. 077) must not change what rsync carries to the nodes
+		if err := os.WriteFile(target, f.data, mode); err != nil || os.Chmod(target, mode) != nil {
 			os.RemoveAll(stage)
-			return "", err
+			return "", fmt.Errorf("preparazione di %s non riuscita", f.Path)
 		}
 		n++
 	}
