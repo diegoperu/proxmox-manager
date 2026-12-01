@@ -48,7 +48,7 @@ let payload;
  get('pv-ip').value='10.75.4.30/24';Provision.calcGw();assert.equal(get('pv-gw').value,'10.75.4.1');assert(get('pv-net-warning').hidden);
 
  // Domain uses the same validator as settings, and the normalized value reaches POST /provision/job.
- get('pv-name').value='vm-new';get('pv-search').value='bad_domain';Provision.run();assert(get('pv-search').focused);assert(toasts.at(-1).includes('dominio di ricerca non valido'));
+ get('pv-name').value='vm-new';get('pv-search').value='bad_domain';Provision.run();assert(get('pv-heading-7').focused);assert(get('pv-errors').innerHTML.includes('Vai al passo 4'));assert(toasts.at(-1).includes('dominio di ricerca non valido'));
  get('pv-search').value='MANUAL.Example';
  global.api=async(path,options)=>{assert.equal(path,'/provision/job');payload=JSON.parse(options.body);return {job:'test',vmid:101};};
  Provision.pollJob=()=>{};Provision.run();await flush();assert.equal(payload.search_domain,'manual.example');
@@ -101,8 +101,8 @@ function element(){
   setAttribute(key,value){this.attrs[key]=value;},removeAttribute(key){delete this.attrs[key];},querySelector:()=>null};
 }
 const get=id=>{if(!nodes.has(id))nodes.set(id,element());return nodes.get(id);};
-const steps=Array.from({length:4},element);
-global.document={getElementById:get,querySelectorAll:s=>s==='#pv-steps .pv-step'?steps:[],createElement:()=>element()};
+const steps=Array.from({length:7},(_,i)=>{const step=get('pv-rail-'+(i+1));return step;});
+global.document={getElementById:get,querySelectorAll:()=>[],createElement:()=>element()};
 global.window={matchMedia:()=>({matches:true})};
 global.Option=function(text,value){return {text,value};};
 global.ClusterMgr={current:0,currentLabel:()=>'<cluster>'};
@@ -146,8 +146,8 @@ async function submit(view={}){
  assert.equal(get('pv-ip').value,'','static template IP must not be copied into DHCP');assert.equal(get('pv-dns').value,'1.1.1.1');
  get('pv-ip').value='198.51.100.20/24';get('pv-gw').value='198.51.100.1';Provision.calcGw();
  assert(get('pv-net-warning').hidden);assert(get('pv-net-hint').hidden);assert(text('pv-summary').includes('IP: DHCP'));assert(!text('pv-summary').includes('198.51.100'));
- assert(steps[2].classList.contains('done'),'DHCP completes network step without a static IP');
- Provision.goto(3);assert(get('pv-dns').focused);
+ assert(steps[3].classList.contains('done'),'DHCP completes network step without a static IP');
+ Provision.goto(4);assert(get('pv-heading-4').focused);assert(!get('pv-panel-4').hidden);assert(get('pv-panel-3').hidden);
  p=await submit({ip:'192.0.2.42'});assert.equal(p.dhcp,true);assert(!Object.hasOwn(p,'ip'));assert(!Object.hasOwn(p,'gateway'));assert.equal(p.dns,'1.1.1.1');
  assert(text('pv-log').includes('IP: 192.0.2.42 (dal DHCP)'));
 

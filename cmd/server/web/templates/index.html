@@ -696,11 +696,40 @@ td.spk{width:130px}
 .pal-foot{padding:9px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--text3)}
 
 /* ══ AVANZAMENTO PROVISIONING ══ */
-.pv-steps{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.pv-step{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg2);color:var(--text3);font:inherit;font-size:12px;font-weight:500;cursor:pointer}
-.pv-step::before{content:'';width:12px;height:0;border-top:2px dashed currentColor}
-.pv-step.done{color:var(--green);border-color:color-mix(in srgb,var(--green) 35%,transparent)}.pv-step.done::before{border-top-style:solid}
-.pv-step.cur{color:var(--accent);border-color:var(--accent)}
+/* P5: rail, passo corrente e riepilogo; tutti i controlli restano nel DOM. */
+.pv-wizard{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(180px,260px);gap:20px;align-items:start}
+.pv-wizard>*{min-width:0}
+.pv-rail-item{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:10px;width:100%;padding:10px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.pv-rail-item:hover{border-color:var(--border2)}
+.pv-step-mark{display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--border2);border-radius:50%;background:var(--bg2);color:var(--text2);font-size:12px;font-weight:600}
+.pv-step-copy{min-width:0}.pv-step-copy b{display:block;font-size:13px;font-weight:600}.pv-step-copy small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2);font-size:12px}
+.pv-rail-item.done .pv-step-mark{border-color:var(--green);color:var(--green)}
+.pv-rail-item[aria-current=step]{background:var(--accent-dim);box-shadow:inset 3px 0 0 var(--accent)}
+.pv-rail-item[aria-current=step] .pv-step-mark{border-color:var(--accent)}
+.pv-rail-item.invalid .pv-step-mark{border-color:var(--warn);color:var(--warn)}
+.pv-step-toggle{display:none}
+.pv-side{background:var(--bg3)}
+.pv-summary{font-size:12px;line-height:1.9;color:var(--text2);overflow-wrap:anywhere}
+.pv-summary>div{padding:4px 0;border-bottom:1px dashed var(--border)}.pv-summary>div:last-child{border:0}
+.pv-panel{min-width:0;overflow-wrap:anywhere}.pv-panel .fr{min-width:0}.pv-panel :is(input,textarea,select){max-width:100%;min-width:0}
+.pv-wizard :is(.pv-n,.pv-c).off{opacity:1}
+.pv-addon{border:1px dashed var(--border2);border-radius:12px;padding:14px 16px;margin-top:12px;background:var(--bg2)}.pv-addon:first-of-type{margin-top:0}.pv-addon .sec{flex-wrap:wrap}
+.pv-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--text2)}
+#pv-final-summary{margin-bottom:16px}
+#pv-errors{margin-bottom:16px;border:1px dashed var(--border2);border-radius:var(--r-ctl);padding:12px;color:var(--text)}
+#pv-errors ul{padding-left:18px}#pv-errors a{display:inline-block;padding:4px 0;color:var(--text);text-decoration:underline;overflow-wrap:anywhere}
+#pv-group-chips{margin:10px 0 8px}#pv-group-chips .gchip{min-height:28px;max-width:100%;overflow-wrap:anywhere}
+#pv-group-chips small{font-size:11px}#pv-group-chips .gchip-new{border-style:dashed}
+#page-provision .plog{overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:899px){
+ .pv-wizard{grid-template-columns:minmax(0,1fr);gap:16px}
+ .pv-step-toggle{display:flex;justify-content:space-between;width:100%}
+ #pv-rail-list{display:none;margin-top:8px}.pv-rail.open #pv-rail-list{display:block}
+ .pv-side{grid-column:1}
+}
+@media(max-width:1100px) and (min-width:900px){.pv-wizard{gap:12px;grid-template-columns:230px minmax(0,1fr) minmax(150px,180px)}.pv-panel .g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.pv-panel .g2{grid-template-columns:minmax(0,1fr)}.pv-addon{padding:12px}.pv-footer{flex-wrap:wrap}.pv-footer .btn{padding-inline:10px}}
+@media(pointer:coarse){.pv-rail-item,#pv-group-chips .gchip,#pv-errors a,#page-provision :is(.pv-opt,.pv-n,.pv-c,.seg button,summary){min-height:44px}.pv-step-toggle{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.ov.sheet .modal{transform:none;transition:none}}
 @media(max-width:650px){.pal-btn{min-width:0;padding:0 10px}.pal-btn span,.pal-btn kbd{display:none}.ov.pal{padding-top:8vh}}
 
@@ -847,7 +876,7 @@ td.spk{width:130px}
 #pv-net-warning{color:var(--warn);overflow-wrap:anywhere}
 #pv-net-hint{overflow-wrap:anywhere}
 #pv-summary{overflow-wrap:anywhere}
-#page-provision>.g>div{min-width:0}
+
 .rs-savebar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;margin-top:16px}
 .rs-savebar[hidden]{display:none}
 .rs-savebar-status{flex:1 1 160px;font-size:13px;overflow-wrap:anywhere}
@@ -1435,17 +1464,19 @@ html.role-admin .role-readonly{display:none!important}
     <!-- ██ PROVISION ██ -->
     <div class="page" id="page-provision">
       <p class="cnote" id="pv-arch" hidden></p>
-      <div class="pv-steps" id="pv-steps" aria-label="Avanzamento">
-        <button type="button" class="pv-step" data-s="1" onclick="Provision.goto(1)">1 · Template</button>
-        <button type="button" class="pv-step" data-s="2" onclick="Provision.goto(2)">2 · VM</button>
-        <button type="button" class="pv-step" data-s="3" onclick="Provision.goto(3)">3 · Rete</button>
-        <button type="button" class="pv-step" data-s="4" onclick="Provision.goto(4)">4 · Esegui</button>
-      </div>
-      <div class="g g2 g16">
-        <!-- LEFT: template + config -->
-        <div>
-          <h2 class="sec">1. Template CloudInit</h2>
-          <div class="card mb14">
+      <div class="card pv-wizard">
+        <nav class="pv-rail" id="pv-rail" aria-label="Passi della creazione VM" onkeydown="Provision.railKey(event)">
+          <button type="button" class="btn bg2 pv-step-toggle" id="pv-step-toggle" aria-expanded="false" aria-controls="pv-rail-list" onclick="Provision.toggleRail()"><span id="pv-step-current">Template · 1/7</span><span aria-hidden="true">⌄</span></button>
+          <div id="pv-rail-list"><button type="button" class="pv-rail-item" id="pv-rail-1" aria-controls="pv-panel-1" aria-current="step" onclick="Provision.goto(1)"><span class="pv-step-mark" aria-hidden="true">1</span><span class="pv-step-copy"><b>Template</b><small id="pv-step-summary-1">Da configurare</small><span class="sr" id="pv-step-status-1"></span></span></button>
+<button type="button" class="pv-rail-item" id="pv-rail-2" aria-controls="pv-panel-2" onclick="Provision.goto(2)"><span class="pv-step-mark" aria-hidden="true">2</span><span class="pv-step-copy"><b>Risorse</b><small id="pv-step-summary-2">Da configurare</small><span class="sr" id="pv-step-status-2"></span></span></button>
+<button type="button" class="pv-rail-item" id="pv-rail-3" aria-controls="pv-panel-3" onclick="Provision.goto(3)"><span class="pv-step-mark" aria-hidden="true">3</span><span class="pv-step-copy"><b>Nodo e GPU</b><small id="pv-step-summary-3">Da configurare</small><span class="sr" id="pv-step-status-3"></span></span></button>
+<button type="button" class="pv-rail-item" id="pv-rail-4" aria-controls="pv-panel-4" onclick="Provision.goto(4)"><span class="pv-step-mark" aria-hidden="true">4</span><span class="pv-step-copy"><b>Rete</b><small id="pv-step-summary-4">Da configurare</small><span class="sr" id="pv-step-status-4"></span></span></button>
+<button type="button" class="pv-rail-item" id="pv-rail-5" aria-controls="pv-panel-5" onclick="Provision.goto(5)"><span class="pv-step-mark" aria-hidden="true">5</span><span class="pv-step-copy"><b>Accesso</b><small id="pv-step-summary-5">Da configurare</small><span class="sr" id="pv-step-status-5"></span></span></button>
+<button type="button" class="pv-rail-item" id="pv-rail-6" aria-controls="pv-panel-6" onclick="Provision.goto(6)"><span class="pv-step-mark" aria-hidden="true">6</span><span class="pv-step-copy"><b>Extra</b><small id="pv-step-summary-6">Da configurare</small><span class="sr" id="pv-step-status-6"></span></span></button>
+<button type="button" class="pv-rail-item" id="pv-rail-7" aria-controls="pv-panel-7" onclick="Provision.goto(7)"><span class="pv-step-mark" aria-hidden="true">7</span><span class="pv-step-copy"><b>Crea</b><small id="pv-step-summary-7">Da configurare</small><span class="sr" id="pv-step-status-7"></span></span></button></div>
+        </nav>
+        <div class="pv-main">
+          <section id="pv-panel-1" class="pv-panel" aria-labelledby="pv-heading-1"><h2 class="sec" id="pv-heading-1" tabindex="-1">Template</h2><div class="mb14">
             <div class="fr">
               <label class="fl" for="tpl-select">Template disponibili</label>
               <div class="ldc" id="tpl-loading" style="padding:12px"><div class="spin" role="status"><span class="sr">Caricamento in corso</span></div> Ricerca template...</div>
@@ -1454,69 +1485,39 @@ html.role-admin .role-readonly{display:none!important}
               </select>
             </div>
             <div id="tpl-info" style="display:none;font-size:11px;color:var(--text2);background:var(--bg3);border-radius:8px;padding:10px;line-height:1.9"></div>
-          </div>
-
-          <h2 class="sec">2. Configurazione VM</h2>
-          <div class="card mb14">
-            <div class="g g2 g8 mb12">
-              <div class="fr">
+          </div><div class="fr">
                 <label class="fl" for="pv-name">Nome VM</label>
                 <input class="inp w" id="pv-name" type="text" placeholder="mia-vm">
-              </div>
-              <div class="fr">
-                <label class="fl" for="pv-vmid">VMID <span class="td">(0 = auto)</span></label>
-                <input class="inp w" id="pv-vmid" type="number" value="0" min="0">
-              </div>
-            </div>
-            <div class="g g2 g8 mb12">
-              <div class="fr">
+              </div></section>
+<section id="pv-panel-2" class="pv-panel" aria-labelledby="pv-heading-2" hidden><h2 class="sec" id="pv-heading-2" tabindex="-1">Risorse</h2><div class="g g2 g8 mb12"><div class="fr">
                 <label class="fl" for="pv-cpu">CPU (cores)</label>
                 <input class="inp w" id="pv-cpu" type="number" value="2" min="1" max="128">
-              </div>
-              <div class="fr">
+              </div><div class="fr">
                 <label class="fl" for="pv-ram">RAM (GB)</label>
                 <input class="inp w" id="pv-ram" type="number" value="4" min="1" step="1">
-              </div>
-            </div>
-            <div class="g g2 g8 mb12">
-              <div class="fr">
+              </div></div><div class="g g2 g8 mb12"><div class="fr">
                 <label class="fl" for="pv-disk">Disco destinazione (GB totali)</label>
                 <input class="inp w" id="pv-disk" type="number" placeholder="es: 50" min="1">
                 <div class="hint" id="pv-disk-hint">Verrà calcolato il delta rispetto al template</div>
-              </div>
-              <div class="fr">
+              </div><div class="fr">
                 <label class="fl" for="pv-diskdev">Disco device</label>
                 <input class="inp w" id="pv-diskdev" type="text" value="virtio0">
-              </div>
-            </div>
-            <div class="fr" style="margin-top:12px">
+              </div></div><div class="fr">
+                <label class="fl" for="pv-vmid">VMID <span class="td">(0 = auto)</span></label>
+                <input class="inp w" id="pv-vmid" type="number" value="0" min="0">
+              </div><div class="fr" style="margin-top:12px">
               <label class="fl" for="pv-group">Gruppo <span class="td">(opzionale, uno solo)</span></label>
-              <div class="gchips" id="pv-group-chips" role="group" aria-label="Gruppi esistenti"></div>
-              <input class="inp w" id="pv-group" type="text" list="grp-dl" maxlength="32" autocomplete="off" spellcheck="false" placeholder="oppure scrivi un gruppo nuovo, es. rossi" oninput="Groups.syncChips();Provision.summary()">
-              <div class="hint" id="pv-group-hint">Scegli un gruppo esistente (clic di nuovo per toglierlo) o scrivine uno nuovo. Scrive il tag gruppo-nome sulla VM: i report la contano in quel gruppo.</div>
-            </div>
-          </div>
-
-          <h2 class="sec">Dove <small>nodo consigliato in base alla RAM delle VM accese (le spente non contano); si puo' cambiare tra i nodi idonei</small></h2>
-          <div class="card">
-            <label class="pv-opt" for="pv-gpu"><input type="checkbox" class="chk" id="pv-gpu" onchange="Provision.onGpu()"> La VM avra' una scheda video (GPU)</label>
-            <div class="pv-where" id="pv-where" aria-live="polite"><span class="td">Scegli un template e indica core e RAM.</span></div>
-          </div>
-        </div>
-
-        <!-- RIGHT: cloud-init + go -->
-        <div>
-          <h2 class="sec">3. Cloud-Init</h2>
-          <div class="card mb14">
-            <div class="fr" id="pv-address-choice" hidden>
+              <input class="inp w" id="pv-group" type="text" maxlength="32" autocomplete="off" spellcheck="false" placeholder="Filtra o scrivi un nome…" oninput="Groups.filterChips();Provision.summary()">
+              <div class="gchips" id="pv-group-chips" role="group" aria-label="Gruppi esistenti"></div><p class="hint" id="pv-group-new" role="status" hidden></p><div class="hint" id="pv-group-hint">Scegli un gruppo esistente (clic di nuovo per toglierlo) o scrivine uno nuovo. Scrive il tag gruppo-nome sulla VM: i report la contano in quel gruppo.</div>
+            </div></section>
+<section id="pv-panel-3" class="pv-panel" aria-labelledby="pv-heading-3" hidden><h2 class="sec" id="pv-heading-3" tabindex="-1">Nodo e GPU</h2><p class="hint mb12">nodo consigliato in base alla RAM delle VM accese (le spente non contano); si puo' cambiare tra i nodi idonei</p><label class="pv-opt" for="pv-gpu"><input type="checkbox" class="chk" id="pv-gpu" onchange="Provision.onGpu()"> La VM avra' una scheda video (GPU)</label><div class="pv-where" id="pv-where" aria-live="polite"><span class="td">Scegli un template e indica core e RAM.</span></div></section>
+<section id="pv-panel-4" class="pv-panel" aria-labelledby="pv-heading-4" hidden><h2 class="sec" id="pv-heading-4" tabindex="-1">Rete</h2><div class="fr" id="pv-address-choice" hidden>
               <span class="fl" id="pv-address-label">Indirizzo</span>
               <div class="seg" role="group" aria-labelledby="pv-address-label">
                 <button type="button" id="pv-address-static" class="on" aria-pressed="true" onclick="Provision.setAddressMode('static')">Statico</button>
                 <button type="button" id="pv-address-dhcp" aria-pressed="false" onclick="Provision.setAddressMode('dhcp')">DHCP</button>
               </div>
-            </div>
-            <p class="hint" id="pv-dhcp-note" role="status" hidden>Indirizzo dal DHCP della rete: lo leggo dal guest agent a fine creazione</p>
-            <div class="g g2 g8 mb12" id="pv-static-fields">
+            </div><p class="hint" id="pv-dhcp-note" role="status" hidden>Indirizzo dal DHCP della rete: lo leggo dal guest agent a fine creazione</p><div class="g g2 g8 mb12" id="pv-static-fields">
               <div class="fr">
                 <label class="fl" id="pv-ip-label" for="pv-ip">IP statico (CIDR obbligatorio)</label>
                 <input class="inp w" id="pv-ip" type="text" placeholder="192.168.1.50/24" value="" title="Formato richiesto: IP/prefisso — es. 192.168.1.50/24" aria-describedby="pv-net-warning" oninput="Provision.calcGw()">
@@ -1527,35 +1528,24 @@ html.role-admin .role-readonly{display:none!important}
                 <input class="inp w" id="pv-gw" type="text" placeholder="192.168.1.1" value="" aria-describedby="pv-net-hint" oninput="Provision.onGw(this)">
                 <div class="hint" id="pv-net-hint" hidden></div>
               </div>
-            </div>
-            <div class="g g2 g8 mb12">
-              <div class="fr">
+            </div><div class="g g2 g8 mb12"><div class="fr">
                 <label class="fl" for="pv-dns">DNS</label>
                 <input class="inp w" id="pv-dns" type="text" placeholder="Indirizzi DNS separati da spazi" value="" oninput="Provision.onDns()">
-              </div>
-              <div class="fr">
+              </div><div class="fr">
                 <label class="fl" for="pv-search">Dominio di ricerca <span class="td">(opzionale)</span></label>
                 <input class="inp w" id="pv-search" type="text" maxlength="253" placeholder="es. example.org" oninput="Provision.onSearch()">
-              </div>
-            </div>
-            <div class="g g2 g8 mb12">
-              <div class="fr">
+              </div></div></section>
+<section id="pv-panel-5" class="pv-panel" aria-labelledby="pv-heading-5" hidden><h2 class="sec" id="pv-heading-5" tabindex="-1">Accesso</h2><div class="fr">
                 <label class="fl" for="pv-user">CI User</label>
                 <input class="inp w" id="pv-user" type="text" placeholder="ubuntu">
-              </div>
-            </div>
-            <div class="fr">
+              </div><div class="fr">
               <label class="fl" for="pv-pass">CI Password <span class="td">(opzionale)</span></label>
               <input class="inp w" id="pv-pass" type="password" placeholder="••••••">
-            </div>
-            <div class="fr">
+            </div><div class="fr">
               <label class="fl" for="pv-ssh">SSH Public Key <span class="td">(opzionale)</span></label>
               <textarea class="inp w" id="pv-ssh" rows="3" placeholder="ssh-rsa AAAA..." style="resize:vertical"></textarea>
-            </div>
-          </div>
-
-          <h2 class="sec">Utente aggiuntivo <small>opzionale, creato nella VM al primo avvio</small></h2>
-          <div class="card mb14">
+            </div></section>
+<section id="pv-panel-6" class="pv-panel" aria-labelledby="pv-heading-6" hidden><h2 class="sec" id="pv-heading-6" tabindex="-1">Extra</h2><div class="pv-addon"><h3 class="sec">Utente aggiuntivo <small>opzionale, creato nella VM al primo avvio</small></h3>
             <div class="fr">
               <label class="fl" for="pv-xuser">Nome utente</label>
               <input class="inp w" id="pv-xuser" type="text" maxlength="32" autocomplete="off" spellcheck="false" placeholder="es. mario" aria-describedby="pv-xhint">
@@ -1565,10 +1555,7 @@ html.role-admin .role-readonly{display:none!important}
               <textarea class="inp w" id="pv-xkey" rows="2" placeholder="ssh-ed25519 AAAA... (vuota = password iniziale)" style="resize:vertical;font-family:monospace;font-size:11px"></textarea>
             </div>
             <div class="hint" id="pv-xhint">Si crea con il guest agent, come il pulsante "Aggiungi utente" della VM: senza chiave la password iniziale e' <code>p4ssw0rd</code> e scade al primo accesso. Serve che la VM si avvii e l'agent risponda (si attende fino a 20 minuti, il primo avvio puo' essere lento; se non risponde la VM resta creata e l'utente si aggiunge dal pannello).</div>
-          </div>
-
-          <h2 class="sec">Disco aggiuntivo <small>opzionale, un secondo disco creato, formattato e montato nella VM</small></h2>
-          <div class="card mb14">
+          </div><div class="pv-addon"><h3 class="sec">Disco aggiuntivo <small>opzionale, un secondo disco creato, formattato e montato nella VM</small></h3>
             <label class="pv-opt" for="pv-d2on"><input type="checkbox" class="chk" id="pv-d2on" onchange="Provision.onDisk2()"> Aggiungi un secondo disco</label>
             <div id="pv-d2" hidden style="margin-top:12px">
               <div class="g g2 g8 mb12">
@@ -1588,29 +1575,26 @@ html.role-admin .role-readonly{display:none!important}
               <label class="pv-opt mb12" for="pv-d2sticky"><input type="checkbox" class="chk" id="pv-d2sticky" checked> Permessi aperti a tutti (1777, con sticky bit)</label>
               <div class="hint" id="pv-d2hint">Il disco usa lo stesso bus del disco principale. Dopo l'avvio e l'attesa del guest agent viene partizionato (GPT), formattato ext4 e montato in <code>/etc/fstab</code>, come il pulsante "Aggiungi disco" della VM; senza avvio o senza agent resta collegato e vuoto e si formatta dal pannello. Cartelle di sistema (<code>/etc</code>, <code>/var</code>, <code>/home</code>…) non sono ammesse.</div>
             </div>
-          </div>
-
-          <h2 class="sec">Pacchetti installati al primo avvio</h2>
-          <div class="card mb14">
+          </div><div class="pv-addon"><h3 class="sec">Pacchetti installati al primo avvio</h3>
             <label class="fl" for="pv-profile">Template avanzato</label>
             <select class="inp w" id="pv-profile" onchange="ProvisionPackages.change()"><option value="">Nessuno</option></select>
             <p class="hint" id="pv-packages-status" role="status"></p>
             <div id="pv-profile-summary"></div>
             <details id="pv-packages-panel"><summary>Scegli i pacchetti…</summary><div id="pv-picker" class="pkgpicker"></div></details>
             <div id="pv-save-template"></div>
-          </div>
-
-          <h2 class="sec">4. Esegui</h2>
-          <div class="card">
-            <div id="pv-summary" style="font-size:11px;color:var(--text2);margin-bottom:12px;line-height:1.9">
-              <span class="td">Configura i parametri e clicca Provisiona.</span>
-            </div>
-            <label class="pv-opt mb12" for="pv-start"><input type="checkbox" class="chk" id="pv-start" checked> Avvia la VM al termine</label>
-            <button data-min-role="operator" class="btn ba wf mb12" onclick="Provision.run()" id="pv-btn">Provisiona VM</button>
-            <h2 class="sec">Avanzamento</h2>
-            <div class="plog pv-job" id="pv-log" aria-live="polite"><span class="td">In attesa...</span></div>
+          </div></section>
+<section id="pv-panel-7" class="pv-panel" aria-labelledby="pv-heading-7" hidden><h2 class="sec" id="pv-heading-7" tabindex="-1">Crea</h2><div id="pv-final-summary" class="pv-summary"></div><div id="pv-errors" role="alert" hidden></div><label class="pv-opt mb12" for="pv-start"><input type="checkbox" class="chk" id="pv-start" checked> Avvia la VM al termine</label><h3 class="sec">Avanzamento</h3><div class="plog pv-job" id="pv-log" aria-live="polite"><span class="td">In attesa...</span></div></section>
+          <div class="pv-footer">
+            <button type="button" class="btn bg2" id="pv-back" onclick="Provision.move(-1)" disabled>Indietro</button>
+            <span id="pv-step-count">Passo 1 di 7</span>
+            <button type="button" class="btn ba" id="pv-next" onclick="Provision.move(1)">Avanti</button>
+            <button type="button" data-min-role="operator" class="btn ba" onclick="Provision.run()" id="pv-btn" hidden>Provisiona VM</button>
           </div>
         </div>
+        <aside class="card pv-side" aria-labelledby="pv-summary-title">
+          <h2 class="sec" id="pv-summary-title">Riepilogo</h2>
+          <div id="pv-summary" class="pv-summary"><span class="td">Configura i parametri e clicca Provisiona.</span></div>
+        </aside>
       </div>
     </div>
 
@@ -4426,25 +4410,49 @@ const Groups={
     for(const g of (Groups.d&&Groups.d.groups)||[]){const o=document.createElement('option');o.value=g.name;dl.append(o);}
     Groups.chips();
   },
-  // Nuova VM: un clic su un gruppo esistente lo sceglie (di nuovo = toglie); il campo sotto resta per i gruppi nuovi
-  chips(){
-    const box=document.getElementById('pv-group-chips'); if(!box)return; box.replaceChildren();
-    const names=((Groups.d&&Groups.d.groups)||[]).map(g=>g.name).sort((a,b)=>a.localeCompare(b));
-    box.hidden=names.length===0;
-    for(const n of names){
-      const b=document.createElement('button'); b.type='button'; b.className='gchip'; b.textContent=n; b.dataset.g=n;
-      b.addEventListener('click',()=>{
-        const inp=document.getElementById('pv-group'); inp.value=inp.value.trim().toLowerCase()===n?'':n;
-        Groups.syncChips(); inp.dispatchEvent(new Event('input',{bubbles:true}));
-      });
-      box.append(b);
-    }
-    Groups.syncChips();
+  // Nuova VM: un clic su un gruppo esistente lo sceglie (di nuovo = toglie); il campo resta per i gruppi nuovi.
+  expanded:false,
+  chipState(data,query,expanded=false){
+    const q=String(query||'').trim().toLowerCase();
+    const all=(data?.groups||[]).filter(g=>typeof g.name==='string').map(g=>({name:g.name,count:Number.isSafeInteger(g.vms)&&g.vms>=0?g.vms:0}));
+    all.sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
+    const filtered=all.filter(g=>g.name.toLowerCase().includes(q));
+    return {visible:q||expanded?filtered:filtered.slice(0,8),more:!q&&!expanded?Math.max(0,all.length-8):0,create:!!q&&!all.some(g=>g.name.toLowerCase()===q),query:q};
   },
+  filterChips(){Groups.expanded=false;Groups.syncChips();},
+  chips(){Groups.syncChips();},
   syncChips(){
-    const box=document.getElementById('pv-group-chips'), inp=document.getElementById('pv-group'); if(!box||!inp)return;
-    const cur=inp.value.trim().toLowerCase();
-    for(const b of box.children)b.setAttribute('aria-pressed',String(b.dataset.g===cur));
+    const box=document.getElementById('pv-group-chips'),inp=document.getElementById('pv-group');if(!box||!inp)return;
+    const state=Groups.chipState(Groups.d,inp.value,Groups.expanded);
+    const focused=box.contains(document.activeElement)?document.activeElement?.dataset.g:null;
+    box.replaceChildren();box.hidden=false;
+    const choose=name=>{
+      inp.value=inp.value.trim().toLowerCase()===name.toLowerCase()?'':name;
+      // L'evento conserva summary, schedule e gli altri contratti del campo originale.
+      inp.dispatchEvent(new Event('input',{bubbles:true}));
+      Groups.syncChips();
+    };
+    for(const group of state.visible){
+      const b=document.createElement('button');b.type='button';b.className='gchip';b.dataset.g=group.name;
+      const selected=group.name.toLowerCase()===state.query;
+      b.innerHTML=`${selected?'✓ ':''}${esc(group.name)} <small>${esc(group.count)}</small>`;
+      b.setAttribute('aria-label',`${group.name} · ${group.count} VM`);
+      b.setAttribute('aria-pressed',String(selected));
+      b.onclick=()=>choose(group.name);box.append(b);
+    }
+    if(state.more){
+      const b=document.createElement('button');b.type='button';b.className='gchip gchip-new';b.textContent=`+${state.more} altri`;
+      b.setAttribute('aria-expanded','false');
+      b.onclick=()=>{Groups.expanded=true;Groups.syncChips();box.children[8]?.focus();};box.append(b);
+    }
+    if(state.create){
+      const b=document.createElement('button');b.type='button';b.className='gchip gchip-new';b.dataset.g=state.query;
+      b.innerHTML=`+ Crea «${esc(inp.value.trim())}»`;
+      b.onclick=()=>{inp.value=state.query;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus();};box.append(b);
+    }
+    const warning=document.getElementById('pv-group-new');
+    if(warning){warning.hidden=!state.create;warning.textContent=state.create?`Gruppo nuovo: «${inp.value.trim()}» non esiste ancora. Alla creazione ti chiedero' di confermarlo.`:'';}
+    if(focused!=null)([...box.children].find(b=>b.dataset.g===focused)||inp).focus();
   },
   // lettura per pannello VM e Nuova VM (cache breve; dopo una scrittura _tc.clear())
   async fetch(){const d=await apiCached('/groups',15000);Groups.d=d;Groups.fill();return d;},
@@ -7204,7 +7212,8 @@ const ProvisionPackages={
 const Provision=(()=>{
   let templates=[], gwManual=false, dnsManual=false, searchManual=false, ipManual=false;
   let networkSettings=null,networkCluster=null,networkSeq=0,loadSeq=0,networkFailed=false,templateNetwork={};
-  let addressMode='static';
+  let addressMode='static',currentStep=1,visitedSteps=new Set([1]),railOpen=false,validationAttempted=false,serverErrors=[];
+  const STEP_TITLES=['Template','Risorse','Nodo e GPU','Rete','Accesso','Extra','Crea'];
   // consiglio del nodo (GET /provision/advice): ultima risposta, scelta dell'utente, sequenza per scartare risposte superate
   let adv=null, advSeq=0, advTimer=null, manualNode='', manualCard='', job=null;
   const GB=1073741824, LABEL={clone:'Clonazione del template sul nodo scelto',config:'Core e RAM',disk:'Dimensione del disco',disk2:'Disco aggiuntivo collegato',mount:'Disco aggiuntivo formattato e montato',cloudinit:'Cloud-init',group:'Gruppo',gpu:'Scheda video',start:'Avvio',agent:'Attesa del guest agent',user:'Utente aggiuntivo'};
@@ -7380,18 +7389,21 @@ const Provision=(()=>{
     bind(){
       const pg=document.getElementById('page-provision');
       const ADV=new Set(['pv-cpu','pv-ram','tpl-select','pv-diskdev','pv-disk','pv-group','pv-gpu','pv-d2gb']);
-      const on=e=>{Provision.summary();if(e&&e.target&&ADV.has(e.target.id))Provision.schedule();};
+      const on=e=>{serverErrors=[];Provision.summary();if(e&&e.target&&ADV.has(e.target.id))Provision.schedule();};
       pg.addEventListener('input',on);
       pg.addEventListener('change',on);
-      Provision.summary();
+      Provision.goto(currentStep,false);
     },
     // Riepilogo di ciò che verrà creato: la clonazione può durare minuti, meglio vederlo prima. Solo testo.
     summary(){
       const el=document.getElementById('pv-summary'), g=id=>document.getElementById(id).value.trim();
       const tpl=templates[parseInt(g('tpl-select'))];
-      Provision.steps(tpl,g);
-      el.replaceChildren();
-      const line=(t,cls)=>{const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;el.append(d);};
+      const state=Provision.wizardState();
+      Provision.renderRail(state);
+      if(validationAttempted)Provision.showErrors([...state.errors,...serverErrors]);
+      el.replaceChildren();document.getElementById('pv-final-summary').replaceChildren();
+      const line=(t,cls)=>{const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;el.append(d);
+        const copy=document.createElement('div');if(cls)copy.className=cls;copy.textContent=t;document.getElementById('pv-final-summary').append(copy);};
       if(!tpl){line('Seleziona un template, compila i parametri e clicca Provisiona.','td');return;}
       line(`Clona ${tpl.name} (${tpl.vmid}, ${tpl.node}) in ${g('pv-name')||'— nome mancante —'} sul nodo ${Provision.target()||'— da scegliere —'}`);
       if(document.getElementById('pv-gpu').checked){const c=Provision.card();line(c?`Scheda video: ${c.name} (${c.addr}, mapping ${c.mappings[0]})`:'Scheda video: — da scegliere —');}
@@ -7406,23 +7418,117 @@ const Provision=(()=>{
       line(document.getElementById('pv-start').checked?'Alla fine la VM viene avviata.':'La VM resta spenta.');
     },
 
-    // Avanzamento: un passo e' completo quando i suoi campi obbligatori sono validi (stessa validazione del nome di run()).
-    steps(tpl,g){
-      const nameOk=/^[A-Za-z0-9]([A-Za-z0-9.-]{0,61}[A-Za-z0-9])?$/.test(g('pv-name'));
-      const d1=!!tpl, d2=d1&&nameOk&&!!g('pv-cpu')&&!!g('pv-ram'), d3=d2&&(useDHCP()||/^\d{1,3}(\.\d{1,3}){3}(\/\d{1,2})?$/.test(g('pv-ip')));
-      const done=[d1,d2,d3,false], cur=done.findIndex(x=>!x);
-      document.querySelectorAll('#pv-steps .pv-step').forEach((b,i)=>{
-        b.classList.toggle('done',done[i]); b.classList.toggle('cur',i===cur);
-        if(i===cur)b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
-        b.querySelector('.sr')?.remove();
-        if(done[i]){const t=document.createElement('span');t.className='sr';t.textContent=' completato';b.append(t);}
+    // Stato puro del wizard: nessun accesso al DOM, nessuna password nei riepiloghi.
+    stepState(v){
+      const f=v.fields||{},g=id=>String(f[id]??'').trim(),errors=[];
+      const add=(step,id,message,missing=false)=>errors.push({step,id,message,missing});
+      const integer=(value,min,max)=>/^\d{1,10}$/.test(value)&&Number(value)>=min&&Number(value)<=max;
+      const username=value=>/^[a-z_][a-z0-9_-]{0,31}$/.test(value);
+      if(!v.tpl)add(1,'tpl-select','Seleziona un template',true);
+      if(!/^[A-Za-z0-9]([A-Za-z0-9.-]{0,61}[A-Za-z0-9])?$/.test(g('pv-name')))
+        add(1,'pv-name',"Nome VM non valido: lettere, numeri, punti e trattini (non puo' iniziare o finire con un simbolo, massimo 63 caratteri)",!g('pv-name'));
+      if(!integer(g('pv-cpu')||'2',1,1024))add(2,'pv-cpu','Numero di core non valido (1 - 1024)');
+      const ram=Number(g('pv-ram')||4);
+      if(!Number.isFinite(ram)||ram<0.125||ram>4096)add(2,'pv-ram','RAM non valida (128 MB - 4096 GB)');
+      if(g('pv-disk')&&!integer(g('pv-disk'),0,65536))add(2,'pv-disk','Disco non valido (0 - 65536 GB)');
+      if(g('pv-diskdev')&&!/^(scsi|virtio|sata|ide)[0-9]{1,2}$/.test(g('pv-diskdev')))add(2,'pv-diskdev','Dispositivo del disco non valido');
+      if(g('pv-vmid')&&g('pv-vmid')!=='0'&&!integer(g('pv-vmid'),100,999999999))add(2,'pv-vmid','VMID non valido (100 - 999999999, 0 = il primo libero)');
+      const gp=Groups.parse(g('pv-group'));
+      if(!gp.ok||gp.groups.length>1)add(2,'pv-group',gp.ok?'In creazione si sceglie un solo gruppo':'Gruppo non valido: '+gp.err);
+      if(!v.node)add(3,'pv-where',v.gpu?'Scegli una scheda video disponibile':'Nessun nodo idoneo: controlla RAM e core',true);
+      if(!v.dhcp){
+        const ip=g('pv-ip'),cidr=ip.includes('/')?parseCIDR(ip):null;
+        if(ip&&(ip.includes('/')?!cidr||cidr.prefix<1:parseIPv4(ip)===null))add(4,'pv-ip','IP non valido (IPv4 con prefisso 1-32, es. 10.75.4.20/24)');
+        if(g('pv-gw')&&(!ip||parseIPv4(g('pv-gw'))===null))add(4,'pv-gw',ip?'Gateway non valido':'il gateway richiede un IP');
+      }
+      const dns=g('pv-dns').split(/[ ,]+/).filter(Boolean);
+      if(dns.length>3||dns.some(ip=>normalizeNetworkIP(ip)===null))add(4,'pv-dns','DNS non validi (fino a 3 indirizzi)');
+      if(validSearchDomain(g('pv-search'))===null)add(4,'pv-search','dominio di ricerca non valido (lettere, cifre e trattini separati da punti)');
+      if(g('pv-user')&&!username(g('pv-user')))add(5,'pv-user','Utente cloud-init non valido');
+      const password=String(f['pv-pass']??'');
+      if(password.length>128||/[^\x20-\x7e]/.test(password))add(5,'pv-pass','Password cloud-init non valida (massimo 128 caratteri ASCII stampabili)');
+      // Stessi limiti e formato del server; il backend ripete ogni controllo.
+      const keysValid=(text,max)=>{
+        const lines=String(text).replace(/\r\n?/g,'\n').split('\n').filter(line=>line.trim());
+        return lines.length<=max&&lines.every(line=>line.trim().length<=16384&&/^(ssh-(?:rsa|ed25519)|ecdsa-sha2-nistp(?:256|384|521)|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com) [A-Za-z0-9+/]+={0,3}(?: [\x20-\x7e]{1,256})?$/.test(line.trim()));
+      };
+      if(!keysValid(f['pv-ssh']||'',8))add(5,'pv-ssh','Chiavi SSH non valide (una per riga, al massimo 8)');
+      if(g('pv-xuser')&&(!username(g('pv-xuser'))||g('pv-xuser')===g('pv-user')))add(6,'pv-xuser',g('pv-xuser')===g('pv-user')?"l'utente aggiuntivo deve essere diverso dall'utente cloud-init":'Utente aggiuntivo non valido');
+      if(g('pv-xuser')&&!keysValid(f['pv-xkey']||'',1))add(6,'pv-xkey','Chiave SSH dell’utente aggiuntivo non valida');
+      if(v.disk2){
+        if(!integer(g('pv-d2gb'),1,16384))add(6,'pv-d2gb','Disco aggiuntivo: la dimensione deve essere un numero tra 1 e 16384 GB');
+        const mount=g('pv-d2mp')||'/data',roots=['etc','boot','usr','bin','sbin','lib','lib64','var','proc','sys','dev','root','home','opt','run','tmp'];
+        if(mount.length>65||!/^\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(mount)||roots.includes(mount.split('/')[1]))add(6,'pv-d2mp','Cartella di montaggio non valida o directory di sistema');
+      }
+      if(v.packageError)add(6,'pv-profile',v.packageError);
+      const extra=[g('pv-xuser')?'utente':'',v.disk2?'disco':'',v.packages?'pacchetti':''].filter(Boolean).join(', ')||'nessuno';
+      const summaries=[
+        [v.tpl?.name,g('pv-name')].filter(Boolean).join(' · ')||'Da scegliere',
+        `${g('pv-cpu')||'2'} core · ${g('pv-ram')||'4'} GB · ${g('pv-disk')&&g('pv-disk')!=='0'?g('pv-disk')+' GB':'disco del template'}`,
+        `${v.node||'Da scegliere'} · ${v.gpu?(v.card?.name||'GPU da scegliere'):'senza GPU'}`,
+        v.dhcp?'DHCP':g('pv-ip')||'dal template',
+        [g('pv-user')||'dal template',g('pv-ssh')?'chiave SSH':'',password?'password':''].filter(Boolean).join(' · '),
+        extra,errors.length?'Da completare':'Pronta'
+      ];
+      return {errors,steps:STEP_TITLES.map((title,i)=>({title,summary:summaries[i],complete:i===6?!errors.length:!errors.some(e=>e.step===i+1),invalid:errors.some(e=>e.step===i+1&&!e.missing)}))};
+    },
+    wizardState(){
+      const fields={};
+      for(const id of ['pv-name','pv-cpu','pv-ram','pv-disk','pv-diskdev','pv-vmid','pv-group','pv-ip','pv-gw','pv-dns','pv-search','pv-user','pv-pass','pv-ssh','pv-xuser','pv-xkey','pv-d2gb','pv-d2mp'])fields[id]=document.getElementById(id).value;
+      let packageError='';
+      try{const choice=ProvisionPackages.choice();ProvisionPackages.saveChoice(choice);}catch(e){packageError=e.message;}
+      return Provision.stepState({fields,tpl:tplNow(),node:Provision.target(),gpu:document.getElementById('pv-gpu').checked,card:Provision.card(),dhcp:useDHCP(),disk2:document.getElementById('pv-d2on').checked,packages:ProvisionPackages.summary(),packageError});
+    },
+    renderRail(state){
+      state.steps.forEach((step,i)=>{
+        const n=i+1,b=document.getElementById('pv-rail-'+n);if(!b)return;
+        const invalid=step.invalid||serverErrors.some(e=>e.step===n)||(validationAttempted&&state.errors.some(e=>e.step===n));
+        const complete=step.complete&&!invalid&&!(n===7&&serverErrors.length)&&(visitedSteps.has(n)||n<currentStep);
+        b.classList.toggle('done',complete);b.classList.toggle('invalid',invalid);
+        if(n===currentStep)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+        const mark=b.querySelector?.('.pv-step-mark');if(mark)mark.textContent=invalid?'!':complete?'✓':String(n);
+        document.getElementById('pv-step-summary-'+n).textContent=(invalid?'Da correggere · ':'')+(n===7&&serverErrors.length?'Da completare':step.summary);
+        document.getElementById('pv-step-status-'+n).textContent=invalid?' · da correggere':complete?' · completato':' · da completare';
       });
     },
-    goto(n){
-      const id={1:'tpl-select',2:'pv-name',3:dhcpSelected()?'pv-dns':'pv-ip',4:'pv-btn'}[n], el=document.getElementById(id);
-      if(!el)return;
-      el.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-      el.focus({preventScroll:true});
+    showErrors(errors){
+      const box=document.getElementById('pv-errors');box.hidden=!errors.length;
+      const html=errors.length?'<p>Controlla questi campi prima di creare la VM:</p><ul>'+errors.map(e=>`<li><a href="#pv-heading-${e.step}" onclick="event.preventDefault();Provision.goto(${e.step})">Vai al passo ${e.step} · ${esc(STEP_TITLES[e.step-1])}: ${esc(e.message)}</a></li>`).join('')+'</ul>':'';
+      if(box.innerHTML!==html)box.innerHTML=html;
+    },
+    errorField(message){
+      const fields=[[/utente aggiuntivo|mount point|disco aggiuntivo/i,6,'pv-xuser'],[/chiav.*SSH|chiave pubblica/i,5,'pv-ssh'],[/cloud-init|password/i,5,'pv-user'],[/DNS|gateway|dominio|IP\b/i,4,'pv-ip'],[/grupp/i,2,'pv-group'],[/VMID/i,2,'pv-vmid'],[/core|RAM|disco/i,2,'pv-cpu']];
+      const found=fields.find(([pattern])=>pattern.test(message));return found?[found[1],found[2]]:null;
+    },
+    goto(n,focus=true){
+      if(!Number.isInteger(n)||n<1||n>7)return;
+      currentStep=n;visitedSteps.add(n);railOpen=false;
+      for(let i=1;i<=7;i++)document.getElementById('pv-panel-'+i).hidden=i!==n;
+      document.getElementById('pv-back').disabled=n===1;
+      document.getElementById('pv-next').hidden=n===7;
+      document.getElementById('pv-btn').hidden=n!==7;
+      document.getElementById('pv-step-count').textContent=`Passo ${n} di 7`;
+      document.getElementById('pv-step-current').textContent=`${STEP_TITLES[n-1]} · ${n}/7`;
+      document.getElementById('pv-rail').classList.toggle('open',false);
+      document.getElementById('pv-step-toggle').setAttribute('aria-expanded','false');
+      Provision.summary();
+      if(focus)document.getElementById('pv-heading-'+n).focus();
+    },
+    move(delta){if(delta===1||delta===-1)Provision.goto(currentStep+delta);},
+    toggleRail(){
+      railOpen=!railOpen;document.getElementById('pv-rail').classList.toggle('open',railOpen);
+      document.getElementById('pv-step-toggle').setAttribute('aria-expanded',String(railOpen));
+    },
+    railKey(event){
+      if(event.altKey||event.ctrlKey||event.metaKey)return;
+      if(event.key==='Escape'&&railOpen){railOpen=false;document.getElementById('pv-rail').classList.toggle('open',false);document.getElementById('pv-step-toggle').setAttribute('aria-expanded','false');document.getElementById('pv-step-toggle').focus();event.preventDefault();return;}
+      if(event.target.id==='pv-step-toggle'){
+        if(event.key==='ArrowDown'){if(!railOpen)Provision.toggleRail();document.getElementById('pv-rail-'+currentStep).focus();event.preventDefault();}return;
+      }
+      const n=Number(event.target.closest('button')?.id.replace('pv-rail-',''));
+      if(!Number.isInteger(n)||n<1||n>7)return;
+      const next={ArrowDown:Math.min(7,n+1),ArrowRight:Math.min(7,n+1),ArrowUp:Math.max(1,n-1),ArrowLeft:Math.max(1,n-1),Home:1,End:7}[event.key];
+      if(next){event.preventDefault();Provision.goto(next);}
     },
 
     calcGw(){
@@ -7520,6 +7626,10 @@ const Provision=(()=>{
     async run(){
       if(job||Provision._creating){toast('C\'e\' gia\' una creazione in corso','err');return;}
       const grpConfirmed=Provision._grpOk; Provision._grpOk=false;
+      validationAttempted=true;serverErrors=[];
+      const errors=Provision.wizardState().errors;
+      Provision.goto(7);
+      if(errors.length){toast(errors[0].message,'err');return;}
       const tpl=tplNow();
       if(!tpl){toast('Seleziona un template','err');return;}
       const vmName=val('pv-name');
@@ -7585,6 +7695,10 @@ const Provision=(()=>{
             vmid_taken:'Il VMID e\' gia\' in uso',template_disk:'Il template non ha quel disco: controlla il campo "Disco device"',disk_smaller:b.error,template:'Template non leggibile',new_group:'Il gruppo e\' nuovo e va confermato'};
           const msg=ProvisionPackages.refusal(e)??(Object.hasOwn(T,why||'')?T[why]+(detail?` (${detail})`:''):e.message);
           line('✗ '+msg,'er'); toast('Creazione non avviata: '+msg,'err');
+          const destination={template:[1,'tpl-select'],template_disk:[2,'pv-diskdev'],disk_smaller:[2,'pv-disk'],vmid_taken:[2,'pv-vmid'],new_group:[2,'pv-group'],node_not_eligible:[3,'pv-where'],card_unavailable:[3,'pv-gpu'],card_reserved:[3,'pv-gpu']};
+          const field=Object.hasOwn(destination,why||'')?destination[why]:typeof why==='string'&&why.startsWith('profile_')?[6,'pv-profile']:e.status===400?Provision.errorField(msg):null;
+          if(field){serverErrors=[{step:field[0],id:field[1],message:msg}];Provision.showErrors([...Provision.wizardState().errors,...serverErrors]);}
+
           Provision.advice(); // la situazione e' cambiata: nuovo consiglio
         }finally{Provision._creating=false;}
       };
