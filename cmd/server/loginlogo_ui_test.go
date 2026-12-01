@@ -205,16 +205,18 @@ func TestLoginLogoLayoutContract(t *testing.T) {
 	}
 	source := string(page)
 	for _, fragment := range []string{
-		`.login-brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0;max-width:100%}`,
-		`padding:6px 10px;border-radius:10px;background:#fff`,
-		`max-width:100%;max-height:56px;object-fit:contain`,
-		`.login-brand-replace .logo-plate img{max-height:64px}`,
+		`.login-brand{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;min-width:0;max-width:100%;margin-bottom:8px}`, // centered
+		`max-width:100%;max-height:72px;object-fit:contain`,
+		`.login-brand-replace .logo-plate img{max-height:96px}`,
 		`Solo gli amministratori possono cambiare il logo della pagina di accesso.`,
 		`massimo 1 MiB, da 16 a 1600 pixel per lato. Uno sfondo trasparente funziona meglio.`,
 	} {
 		if !strings.Contains(source, fragment) {
 			t.Errorf("missing layout/accessibility contract: %s", fragment)
 		}
+	}
+	if strings.Contains(source, `padding:6px 10px;border-radius:10px;background:#fff`) {
+		t.Error("the white plate around the login logo must stay removed")
 	}
 	login := settingsJS(t, `<section id="auth-screen"`, `</section>`)
 	if strings.Index(login, `id="auth-brand"`) > strings.Index(login, `id="auth-body"`) {
