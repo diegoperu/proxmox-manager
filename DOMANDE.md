@@ -1800,3 +1800,47 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Suggerimento**: A.
 **Risposta utente**: A, come suggerito (2026-12-01)
 
+### D182 — Profili: selezione una tantum (non salvata)
+**Stato**: RISPOSTA
+**Bloccante**: no
+**Domanda**: come arriva sul nodo lo snippet di una selezione di pacchetti fatta in Nuova VM e NON salvata come profilo?
+**Perché conta**: Proxmox legge lo snippet da un file sul nodo e l'API non puo' scriverlo: l'unica via e' la consegna SSH gia' in servizio (gate, solo `snippets/`). Una selezione non salvata non ha un file pronto prima della creazione.
+**Opzioni**: A) il manager genera `vendor_<os>_x-<hash>.yaml` (nome dall'hash del contenuto) e lo consegna al solo nodo di destinazione al momento della creazione, anche per il ruolo operatore e senza TOTP (contenuto interamente derivato dal catalogo chiuso, un file per richiesta, mai cancellazioni); B) solo amministratore con TOTP (stessa sicurezza della sincronizzazione); C) niente selezione non salvata: si salva sempre un profilo (eventualmente "temporaneo", da cancellare dopo).
+**Suggerimento**: A: l'operatore che crea la VM puo' gia' scegliere qualunque snippet esistente; il contenuto qui e' deterministico dal catalogo. I file orfani si tolgono dalla pagina di pulizia gia' esistente (D160).
+**Risposta utente**: A, come suggerito (2026-12-01)
+
+### D183 — Profili: modifica di un profilo
+**Stato**: RISPOSTA
+**Bloccante**: no
+**Domanda**: modificare un profilo cambia le VM gia' create e come si aggiornano gli snippet sui nodi?
+**Perché conta**: Le VM esistenti non cambiano (cloud-init ha gia' girato); i nodi hanno il vecchio snippet finche' non si sincronizza.
+**Opzioni**: A) la modifica aggiorna il profilo; il piano di sincronizzazione mostra i file cambiati e si applica con la procedura esistente (amministratore + TOTP); la creazione con un profilo il cui snippet sul nodo non e' identico a quello attuale e' rifiutata (409 "sincronizza gli snippet") invece di usare quello vecchio in silenzio; B) uso del vecchio snippet con avviso; C) sincronizzazione automatica.
+**Suggerimento**: A: mai creare una VM con un contenuto diverso da quello che la pagina mostra.
+**Risposta utente**: A, come suggerito (2026-12-01)
+
+### D184 — Profili: eliminazione
+**Stato**: RISPOSTA
+**Bloccante**: no
+**Domanda**: cosa succede quando si elimina un profilo?
+**Perché conta**: Il manager non cancella mai file sui nodi (D73).
+**Opzioni**: A) si toglie il profilo dal manager; i suoi snippet restano sui nodi finche' la pagina di pulizia (D160) non li propone come "in piu'" (rimovibili solo se nessuna VM li usa con `cicustom`); B) cancellazione dai nodi dal manager.
+**Suggerimento**: A.
+**Risposta utente**: A, come suggerito (2026-12-01)
+
+### D185 — Profili: limiti e dove si salvano
+**Stato**: RISPOSTA
+**Bloccante**: no
+**Domanda**: dove stanno i profili e quanto possono essere grandi?
+**Perché conta**: Sono dati dell'amministratore, letti da tutti i ruoli; la configurazione e' in `config.json`.
+**Opzioni**: A) `soft_templates` in `config.json` (non per cluster, D173): al massimo 32 profili, 80 pacchetti ciascuno, nome `[A-Za-z0-9 ._-]{1,48}`, descrizione <= 160 caratteri, salvati con le regole degli altri campi (validati, scrittura atomica 0600); creazione, modifica, eliminazione solo amministratore (con TOTP per la modifica degli snippet consegnati); lettura e uso per tutti; B) database SQLite.
+**Suggerimento**: A.
+**Risposta utente**: A, come suggerito (2026-12-01)
+
+### D186 — Profili: per quali sistemi si generano gli snippet
+**Stato**: RISPOSTA
+**Bloccante**: no
+**Domanda**: un profilo e' indipendente dal sistema operativo: per quali release si generano i file sui nodi?
+**Perché conta**: 8 release x N profili = molti file da 12 KB su ogni nodo; i pacchetti non disponibili su una release (es. Slurm su Rocky) vanno segnalati, non nascosti.
+**Opzioni**: A) solo per le release di cui il cluster ha un template (si legge dal `cicustom vendor=` dei template): il profilo mostra per ciascuna cosa installa e cosa salta ("Slurm non e' disponibile su Rocky"); B) tutte e otto sempre.
+**Suggerimento**: A.
+**Risposta utente**: A, come suggerito (2026-12-01)

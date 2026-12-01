@@ -1,0 +1,1232 @@
+{
+ "version": 1,
+ "groups": [
+  {
+   "id": "base",
+   "title": "Strumenti di base"
+  },
+  {
+   "id": "build",
+   "title": "Compilatori e build"
+  },
+  {
+   "id": "net",
+   "title": "Rete e diagnostica"
+  },
+  {
+   "id": "dev",
+   "title": "Linguaggi e sviluppo"
+  },
+  {
+   "id": "cont",
+   "title": "Container"
+  },
+  {
+   "id": "web",
+   "title": "Web hosting"
+  },
+  {
+   "id": "db",
+   "title": "Database e cache"
+  },
+  {
+   "id": "ai",
+   "title": "Sviluppo AI (senza driver GPU)"
+  },
+  {
+   "id": "sec",
+   "title": "Sicurezza (solo su sistemi propri o autorizzati)"
+  },
+  {
+   "id": "slurm",
+   "title": "Cluster Slurm"
+  },
+  {
+   "id": "mon",
+   "title": "Monitoraggio e storage"
+  }
+ ],
+ "packages": [
+  {
+   "id": "git",
+   "title": "Git",
+   "description": "Controllo di versione",
+   "group": "base",
+   "apt": [
+    "git"
+   ],
+   "dnf": [
+    "git"
+   ]
+  },
+  {
+   "id": "vim",
+   "title": "Vim",
+   "description": "Editor di testo",
+   "group": "base",
+   "apt": [
+    "vim"
+   ],
+   "dnf": [
+    "vim-enhanced"
+   ]
+  },
+  {
+   "id": "tmux",
+   "title": "tmux",
+   "description": "Sessioni di terminale persistenti",
+   "group": "base",
+   "apt": [
+    "tmux"
+   ],
+   "dnf": [
+    "tmux"
+   ]
+  },
+  {
+   "id": "jq",
+   "title": "jq",
+   "description": "Elaborazione di JSON da riga di comando",
+   "group": "base",
+   "apt": [
+    "jq"
+   ],
+   "dnf": [
+    "jq"
+   ]
+  },
+  {
+   "id": "rsync",
+   "title": "rsync",
+   "description": "Copia e sincronizzazione di file",
+   "group": "base",
+   "apt": [
+    "rsync"
+   ],
+   "dnf": [
+    "rsync"
+   ]
+  },
+  {
+   "id": "tree",
+   "title": "tree",
+   "description": "Elenco di cartelle ad albero",
+   "group": "base",
+   "apt": [
+    "tree"
+   ],
+   "dnf": [
+    "tree"
+   ]
+  },
+  {
+   "id": "ncdu",
+   "title": "ncdu",
+   "description": "Uso del disco, interattivo",
+   "group": "base",
+   "apt": [
+    "ncdu"
+   ]
+  },
+  {
+   "id": "zip",
+   "title": "zip e unzip",
+   "description": "Archivi zip",
+   "group": "base",
+   "apt": [
+    "zip",
+    "unzip"
+   ],
+   "dnf": [
+    "zip",
+    "unzip"
+   ]
+  },
+  {
+   "id": "bash-completion",
+   "title": "bash-completion",
+   "description": "Completamento dei comandi",
+   "group": "base",
+   "apt": [
+    "bash-completion"
+   ],
+   "dnf": [
+    "bash-completion"
+   ]
+  },
+  {
+   "id": "build-tools",
+   "title": "Compilatori C/C++ e make",
+   "description": "gcc, g++, make e strumenti di base per compilare",
+   "group": "build",
+   "apt": [
+    "build-essential"
+   ],
+   "dnf": [
+    "gcc",
+    "gcc-c++",
+    "make"
+   ]
+  },
+  {
+   "id": "cmake",
+   "title": "CMake",
+   "description": "Sistema di build",
+   "group": "build",
+   "apt": [
+    "cmake"
+   ],
+   "dnf": [
+    "cmake"
+   ]
+  },
+  {
+   "id": "pkg-config",
+   "title": "pkg-config",
+   "description": "Ricerca delle librerie di sviluppo",
+   "group": "build",
+   "apt": [
+    "pkg-config"
+   ],
+   "dnf": [
+    "pkgconf-pkg-config"
+   ]
+  },
+  {
+   "id": "gdb",
+   "title": "gdb",
+   "description": "Debugger",
+   "group": "build",
+   "apt": [
+    "gdb"
+   ],
+   "dnf": [
+    "gdb"
+   ]
+  },
+  {
+   "id": "strace",
+   "title": "strace",
+   "description": "Traccia delle chiamate di sistema",
+   "group": "build",
+   "apt": [
+    "strace"
+   ],
+   "dnf": [
+    "strace"
+   ]
+  },
+  {
+   "id": "nmap",
+   "title": "nmap",
+   "description": "Scansione di rete",
+   "group": "net",
+   "apt": [
+    "nmap"
+   ],
+   "dnf": [
+    "nmap"
+   ]
+  },
+  {
+   "id": "mtr",
+   "title": "mtr",
+   "description": "Traceroute continuo",
+   "group": "net",
+   "apt": [
+    "mtr-tiny"
+   ],
+   "dnf": [
+    "mtr"
+   ]
+  },
+  {
+   "id": "traceroute",
+   "title": "traceroute",
+   "description": "Percorso dei pacchetti",
+   "group": "net",
+   "apt": [
+    "traceroute"
+   ],
+   "dnf": [
+    "traceroute"
+   ]
+  },
+  {
+   "id": "dnsutils",
+   "title": "dig e nslookup",
+   "description": "Strumenti DNS",
+   "group": "net",
+   "apt": [
+    "bind9-dnsutils"
+   ],
+   "dnf": [
+    "bind-utils"
+   ]
+  },
+  {
+   "id": "iperf3",
+   "title": "iperf3",
+   "description": "Misura della banda",
+   "group": "net",
+   "apt": [
+    "iperf3"
+   ],
+   "dnf": [
+    "iperf3"
+   ]
+  },
+  {
+   "id": "netcat",
+   "title": "netcat",
+   "description": "Connessioni TCP/UDP a mano",
+   "group": "net",
+   "apt": [
+    "netcat-openbsd"
+   ],
+   "dnf": [
+    "nmap-ncat"
+   ]
+  },
+  {
+   "id": "socat",
+   "title": "socat",
+   "description": "Relay e prove di connessione",
+   "group": "net",
+   "apt": [
+    "socat"
+   ],
+   "dnf": [
+    "socat"
+   ]
+  },
+  {
+   "id": "whois",
+   "title": "whois",
+   "description": "Interrogazione whois",
+   "group": "net",
+   "apt": [
+    "whois"
+   ],
+   "dnf": [
+    "whois"
+   ]
+  },
+  {
+   "id": "tshark",
+   "title": "tshark",
+   "description": "Analisi dei pacchetti da terminale",
+   "group": "net",
+   "apt": [
+    "tshark"
+   ],
+   "dnf": [
+    "wireshark-cli"
+   ]
+  },
+  {
+   "id": "ethtool",
+   "title": "ethtool",
+   "description": "Parametri delle schede di rete",
+   "group": "net",
+   "apt": [
+    "ethtool"
+   ],
+   "dnf": [
+    "ethtool"
+   ]
+  },
+  {
+   "id": "python",
+   "title": "Python 3 con pip",
+   "description": "Interprete, pip e file di sviluppo",
+   "group": "dev",
+   "apt": [
+    "python3",
+    "python3-pip",
+    "python3-dev"
+   ],
+   "dnf": [
+    "python3",
+    "python3-pip",
+    "python3-devel"
+   ]
+  },
+  {
+   "id": "python-venv",
+   "title": "Python venv",
+   "description": "Ambienti virtuali",
+   "group": "dev",
+   "apt": [
+    "python3-venv"
+   ]
+  },
+  {
+   "id": "nodejs",
+   "title": "Node.js e npm",
+   "description": "JavaScript lato server",
+   "group": "dev",
+   "apt": [
+    "nodejs",
+    "npm"
+   ],
+   "dnf": [
+    "nodejs",
+    "npm"
+   ]
+  },
+  {
+   "id": "golang",
+   "title": "Go",
+   "description": "Compilatore Go",
+   "group": "dev",
+   "apt": [
+    "golang-go"
+   ],
+   "dnf": [
+    "golang"
+   ]
+  },
+  {
+   "id": "java",
+   "title": "Java (JDK senza interfaccia)",
+   "description": "OpenJDK headless",
+   "group": "dev",
+   "apt": [
+    "default-jdk-headless"
+   ],
+   "dnf": [
+    "java-17-openjdk-devel"
+   ],
+   "os": {
+    "rocky-10": {
+     "dnf": [
+      "java-21-openjdk-devel"
+     ]
+    }
+   }
+  },
+  {
+   "id": "rust",
+   "title": "Rust e cargo",
+   "description": "Compilatore Rust",
+   "group": "dev",
+   "apt": [
+    "rustc",
+    "cargo"
+   ],
+   "dnf": [
+    "rust",
+    "cargo"
+   ]
+  },
+  {
+   "id": "php-cli",
+   "title": "PHP da riga di comando",
+   "description": "Interprete PHP",
+   "group": "dev",
+   "apt": [
+    "php-cli"
+   ],
+   "dnf": [
+    "php-cli"
+   ]
+  },
+  {
+   "id": "sqlite",
+   "title": "SQLite",
+   "description": "Database su file",
+   "group": "dev",
+   "apt": [
+    "sqlite3"
+   ],
+   "dnf": [
+    "sqlite"
+   ]
+  },
+  {
+   "id": "valgrind",
+   "title": "valgrind",
+   "description": "Analisi della memoria",
+   "group": "dev",
+   "apt": [
+    "valgrind"
+   ],
+   "dnf": [
+    "valgrind"
+   ]
+  },
+  {
+   "id": "shellcheck",
+   "title": "ShellCheck",
+   "description": "Controllo degli script di shell",
+   "group": "dev",
+   "apt": [
+    "shellcheck"
+   ]
+  },
+  {
+   "id": "podman",
+   "title": "Podman",
+   "description": "Container senza demone",
+   "group": "cont",
+   "apt": [
+    "podman"
+   ],
+   "dnf": [
+    "podman"
+   ]
+  },
+  {
+   "id": "buildah",
+   "title": "Buildah",
+   "description": "Costruzione di immagini",
+   "group": "cont",
+   "apt": [
+    "buildah"
+   ],
+   "dnf": [
+    "buildah"
+   ]
+  },
+  {
+   "id": "skopeo",
+   "title": "Skopeo",
+   "description": "Copia e ispezione di immagini",
+   "group": "cont",
+   "apt": [
+    "skopeo"
+   ],
+   "dnf": [
+    "skopeo"
+   ]
+  },
+  {
+   "id": "docker",
+   "title": "Docker (dai repository della distribuzione)",
+   "description": "docker.io: versione della distribuzione, non quella ufficiale di Docker",
+   "group": "cont",
+   "apt": [
+    "docker.io"
+   ],
+   "services": {
+    "apt": [
+     "docker"
+    ]
+   }
+  },
+  {
+   "id": "nginx",
+   "title": "nginx",
+   "description": "Server web e reverse proxy",
+   "group": "web",
+   "apt": [
+    "nginx"
+   ],
+   "dnf": [
+    "nginx"
+   ],
+   "services": {
+    "apt": [
+     "nginx"
+    ],
+    "dnf": [
+     "nginx"
+    ]
+   }
+  },
+  {
+   "id": "apache",
+   "title": "Apache HTTP Server",
+   "description": "Server web",
+   "group": "web",
+   "apt": [
+    "apache2"
+   ],
+   "dnf": [
+    "httpd"
+   ],
+   "services": {
+    "apt": [
+     "apache2"
+    ],
+    "dnf": [
+     "httpd"
+    ]
+   }
+  },
+  {
+   "id": "php-fpm",
+   "title": "PHP-FPM",
+   "description": "PHP per i server web",
+   "group": "web",
+   "apt": [
+    "php-fpm"
+   ],
+   "dnf": [
+    "php-fpm"
+   ],
+   "services": {
+    "apt": [
+     "php-fpm"
+    ],
+    "dnf": [
+     "php-fpm"
+    ]
+   }
+  },
+  {
+   "id": "php-mysql",
+   "title": "PHP per MariaDB/MySQL",
+   "description": "Estensione database per PHP",
+   "group": "web",
+   "apt": [
+    "php-mysql"
+   ],
+   "dnf": [
+    "php-mysqlnd"
+   ]
+  },
+  {
+   "id": "php-extras",
+   "title": "Estensioni PHP comuni",
+   "description": "curl, gd, mbstring, xml, zip",
+   "group": "web",
+   "apt": [
+    "php-curl",
+    "php-gd",
+    "php-mbstring",
+    "php-xml",
+    "php-zip"
+   ],
+   "dnf": [
+    "php-gd",
+    "php-mbstring",
+    "php-xml",
+    "php-json"
+   ]
+  },
+  {
+   "id": "certbot",
+   "title": "Certbot",
+   "description": "Certificati TLS gratuiti via ACME (plugin nginx)",
+   "group": "web",
+   "apt": [
+    "certbot",
+    "python3-certbot-nginx"
+   ]
+  },
+  {
+   "id": "mariadb-server",
+   "title": "MariaDB (server)",
+   "description": "Database relazionale",
+   "group": "db",
+   "apt": [
+    "mariadb-server"
+   ],
+   "dnf": [
+    "mariadb-server"
+   ],
+   "services": {
+    "apt": [
+     "mariadb"
+    ],
+    "dnf": [
+     "mariadb"
+    ]
+   }
+  },
+  {
+   "id": "mariadb-client",
+   "title": "MariaDB (client)",
+   "description": "Client da riga di comando",
+   "group": "db",
+   "apt": [
+    "mariadb-client"
+   ],
+   "dnf": [
+    "mariadb"
+   ]
+  },
+  {
+   "id": "postgresql-server",
+   "title": "PostgreSQL (server)",
+   "description": "Database relazionale",
+   "group": "db",
+   "apt": [
+    "postgresql"
+   ],
+   "dnf": [
+    "postgresql-server"
+   ],
+   "services": {
+    "apt": [
+     "postgresql"
+    ]
+   }
+  },
+  {
+   "id": "postgresql-client",
+   "title": "PostgreSQL (client)",
+   "description": "Client psql",
+   "group": "db",
+   "apt": [
+    "postgresql-client"
+   ],
+   "dnf": [
+    "postgresql"
+   ]
+  },
+  {
+   "id": "redis-server",
+   "title": "Redis (server)",
+   "description": "Cache e code in memoria",
+   "group": "db",
+   "apt": [
+    "redis-server"
+   ],
+   "dnf": [
+    "redis"
+   ],
+   "services": {
+    "apt": [
+     "redis-server"
+    ],
+    "dnf": [
+     "redis"
+    ]
+   },
+   "not_on": [
+    "rocky-10"
+   ]
+  },
+  {
+   "id": "redis-tools",
+   "title": "Redis (client)",
+   "description": "redis-cli",
+   "group": "db",
+   "apt": [
+    "redis-tools"
+   ]
+  },
+  {
+   "id": "memcached",
+   "title": "memcached",
+   "description": "Cache in memoria",
+   "group": "db",
+   "apt": [
+    "memcached"
+   ],
+   "dnf": [
+    "memcached"
+   ],
+   "services": {
+    "apt": [
+     "memcached"
+    ],
+    "dnf": [
+     "memcached"
+    ]
+   }
+  },
+  {
+   "id": "ai-python",
+   "title": "Base Python per lavoro AI",
+   "description": "Python, pip, venv e file di sviluppo",
+   "group": "ai",
+   "apt": [
+    "python3",
+    "python3-pip",
+    "python3-venv",
+    "python3-dev"
+   ],
+   "dnf": [
+    "python3",
+    "python3-pip",
+    "python3-devel"
+   ]
+  },
+  {
+   "id": "git-lfs",
+   "title": "Git LFS",
+   "description": "File grandi (modelli, dataset) in git",
+   "group": "ai",
+   "apt": [
+    "git-lfs"
+   ],
+   "dnf": [
+    "git-lfs"
+   ]
+  },
+  {
+   "id": "nvtop",
+   "title": "nvtop",
+   "description": "Monitor delle GPU da terminale",
+   "group": "ai",
+   "apt": [
+    "nvtop"
+   ],
+   "not_on": [
+    "debian-12"
+   ]
+  },
+  {
+   "id": "openblas",
+   "title": "OpenBLAS (sviluppo)",
+   "description": "Algebra lineare per compilare librerie numeriche",
+   "group": "ai",
+   "apt": [
+    "libopenblas-dev"
+   ]
+  },
+  {
+   "id": "ssl-dev",
+   "title": "OpenSSL e libffi (sviluppo)",
+   "description": "Librerie per compilare estensioni Python",
+   "group": "ai",
+   "apt": [
+    "libssl-dev",
+    "libffi-dev"
+   ],
+   "dnf": [
+    "openssl-devel",
+    "libffi-devel"
+   ]
+  },
+  {
+   "id": "ffmpeg",
+   "title": "FFmpeg",
+   "description": "Audio e video",
+   "group": "ai",
+   "apt": [
+    "ffmpeg"
+   ]
+  },
+  {
+   "id": "hydra",
+   "title": "Hydra",
+   "description": "Prove di password su servizi di rete",
+   "group": "sec",
+   "apt": [
+    "hydra"
+   ]
+  },
+  {
+   "id": "john",
+   "title": "John the Ripper",
+   "description": "Verifica di password offline",
+   "group": "sec",
+   "apt": [
+    "john"
+   ]
+  },
+  {
+   "id": "hashcat",
+   "title": "Hashcat",
+   "description": "Verifica di password offline (CPU)",
+   "group": "sec",
+   "apt": [
+    "hashcat"
+   ]
+  },
+  {
+   "id": "nikto",
+   "title": "Nikto",
+   "description": "Scansione di server web",
+   "group": "sec",
+   "apt": [
+    "nikto"
+   ],
+   "not_on": [
+    "debian-12",
+    "debian-13"
+   ]
+  },
+  {
+   "id": "sqlmap",
+   "title": "sqlmap",
+   "description": "Verifica di SQL injection",
+   "group": "sec",
+   "apt": [
+    "sqlmap"
+   ]
+  },
+  {
+   "id": "gobuster",
+   "title": "Gobuster",
+   "description": "Ricerca di percorsi e sottodomini",
+   "group": "sec",
+   "apt": [
+    "gobuster"
+   ]
+  },
+  {
+   "id": "masscan",
+   "title": "masscan",
+   "description": "Scansione veloce di porte",
+   "group": "sec",
+   "apt": [
+    "masscan"
+   ]
+  },
+  {
+   "id": "hping3",
+   "title": "hping3",
+   "description": "Pacchetti costruiti a mano",
+   "group": "sec",
+   "apt": [
+    "hping3"
+   ]
+  },
+  {
+   "id": "proxychains",
+   "title": "proxychains",
+   "description": "Instradamento dei programmi via proxy",
+   "group": "sec",
+   "apt": [
+    "proxychains4"
+   ]
+  },
+  {
+   "id": "smbclient",
+   "title": "smbclient",
+   "description": "Client SMB/CIFS",
+   "group": "sec",
+   "apt": [
+    "smbclient"
+   ],
+   "dnf": [
+    "samba-client"
+   ]
+  },
+  {
+   "id": "ldap-utils",
+   "title": "Strumenti LDAP",
+   "description": "ldapsearch e simili",
+   "group": "sec",
+   "apt": [
+    "ldap-utils"
+   ],
+   "dnf": [
+    "openldap-clients"
+   ]
+  },
+  {
+   "id": "snmp",
+   "title": "Strumenti SNMP",
+   "description": "snmpwalk e simili",
+   "group": "sec",
+   "apt": [
+    "snmp"
+   ],
+   "dnf": [
+    "net-snmp-utils"
+   ]
+  },
+  {
+   "id": "binwalk",
+   "title": "binwalk",
+   "description": "Analisi di firmware e file binari",
+   "group": "sec",
+   "apt": [
+    "binwalk"
+   ]
+  },
+  {
+   "id": "sslscan",
+   "title": "sslscan",
+   "description": "Controllo della configurazione TLS",
+   "group": "sec",
+   "apt": [
+    "sslscan"
+   ]
+  },
+  {
+   "id": "lynis",
+   "title": "Lynis",
+   "description": "Audit di sicurezza del sistema",
+   "group": "sec",
+   "apt": [
+    "lynis"
+   ]
+  },
+  {
+   "id": "medusa",
+   "title": "Medusa",
+   "description": "Prove di password parallele",
+   "group": "sec",
+   "apt": [
+    "medusa"
+   ]
+  },
+  {
+   "id": "munge",
+   "title": "MUNGE",
+   "description": "Autenticazione tra i nodi Slurm",
+   "group": "slurm",
+   "apt": [
+    "munge"
+   ],
+   "dnf": [
+    "munge"
+   ],
+   "services": {
+    "apt": [
+     "munge"
+    ],
+    "dnf": [
+     "munge"
+    ]
+   }
+  },
+  {
+   "id": "slurm-client",
+   "title": "Slurm (comandi utente)",
+   "description": "sbatch, squeue, srun",
+   "group": "slurm",
+   "apt": [
+    "slurm-client"
+   ]
+  },
+  {
+   "id": "slurmd",
+   "title": "slurmd (nodo di calcolo)",
+   "description": "Demone dei nodi di calcolo",
+   "group": "slurm",
+   "apt": [
+    "slurmd",
+    "slurm-wlm-basic-plugins"
+   ]
+  },
+  {
+   "id": "slurmctld",
+   "title": "slurmctld (controller)",
+   "description": "Demone del controller",
+   "group": "slurm",
+   "apt": [
+    "slurmctld"
+   ]
+  },
+  {
+   "id": "slurmdbd",
+   "title": "slurmdbd (accounting)",
+   "description": "Demone della contabilita dei job",
+   "group": "slurm",
+   "apt": [
+    "slurmdbd"
+   ]
+  },
+  {
+   "id": "smartmontools",
+   "title": "smartmontools",
+   "description": "Salute dei dischi",
+   "group": "mon",
+   "apt": [
+    "smartmontools"
+   ],
+   "dnf": [
+    "smartmontools"
+   ]
+  },
+  {
+   "id": "lm-sensors",
+   "title": "lm-sensors",
+   "description": "Temperature e ventole",
+   "group": "mon",
+   "apt": [
+    "lm-sensors"
+   ],
+   "dnf": [
+    "lm_sensors"
+   ]
+  },
+  {
+   "id": "node-exporter",
+   "title": "Prometheus node exporter",
+   "description": "Metriche del sistema per Prometheus",
+   "group": "mon",
+   "apt": [
+    "prometheus-node-exporter"
+   ],
+   "services": {
+    "apt": [
+     "prometheus-node-exporter"
+    ]
+   }
+  },
+  {
+   "id": "nfs-client",
+   "title": "Client NFS",
+   "description": "Montaggio di condivisioni NFS",
+   "group": "mon",
+   "apt": [
+    "nfs-common"
+   ],
+   "dnf": [
+    "nfs-utils"
+   ]
+  },
+  {
+   "id": "cifs-utils",
+   "title": "Client CIFS/SMB",
+   "description": "Montaggio di condivisioni SMB",
+   "group": "mon",
+   "apt": [
+    "cifs-utils"
+   ],
+   "dnf": [
+    "cifs-utils"
+   ]
+  },
+  {
+   "id": "atop",
+   "title": "atop",
+   "description": "Monitor di sistema con storico",
+   "group": "mon",
+   "apt": [
+    "atop"
+   ]
+  }
+ ],
+ "presets": [
+  {
+   "id": "webserver",
+   "title": "Server web (nginx, PHP, MariaDB)",
+   "description": "Stack classico per siti PHP",
+   "group": "web",
+   "packages": [
+    "nginx",
+    "php-fpm",
+    "php-mysql",
+    "php-extras",
+    "mariadb-server",
+    "certbot",
+    "git",
+    "zip"
+   ]
+  },
+  {
+   "id": "apache",
+   "title": "Server web Apache",
+   "description": "Apache con PHP-FPM e MariaDB",
+   "group": "web",
+   "packages": [
+    "apache",
+    "php-fpm",
+    "php-mysql",
+    "php-extras",
+    "mariadb-server",
+    "git",
+    "zip"
+   ]
+  },
+  {
+   "id": "ai",
+   "title": "Sviluppo AI",
+   "description": "Base per ambienti Python di ricerca (driver e CUDA esclusi)",
+   "group": "ai",
+   "packages": [
+    "ai-python",
+    "git",
+    "git-lfs",
+    "build-tools",
+    "cmake",
+    "pkg-config",
+    "openblas",
+    "ssl-dev",
+    "tmux",
+    "nvtop",
+    "ncdu"
+   ]
+  },
+  {
+   "id": "pentest",
+   "title": "Sicurezza (uso autorizzato)",
+   "description": "Strumenti di verifica; solo su sistemi propri o con autorizzazione scritta",
+   "group": "sec",
+   "packages": [
+    "nmap",
+    "tshark",
+    "netcat",
+    "socat",
+    "whois",
+    "dnsutils",
+    "hydra",
+    "john",
+    "nikto",
+    "sqlmap",
+    "gobuster",
+    "smbclient",
+    "ldap-utils",
+    "snmp",
+    "sslscan",
+    "lynis"
+   ]
+  },
+  {
+   "id": "slurm-compute",
+   "title": "Nodo di calcolo Slurm",
+   "description": "Pacchetti per un nodo di calcolo (la configurazione di cluster resta a mano)",
+   "group": "slurm",
+   "packages": [
+    "munge",
+    "slurmd",
+    "nfs-client",
+    "python",
+    "build-tools"
+   ]
+  },
+  {
+   "id": "slurm-controller",
+   "title": "Controller Slurm",
+   "description": "Controller e accounting (la configurazione resta a mano)",
+   "group": "slurm",
+   "packages": [
+    "munge",
+    "slurmctld",
+    "slurmdbd",
+    "slurm-client",
+    "mariadb-server",
+    "nfs-client"
+   ]
+  },
+  {
+   "id": "dev",
+   "title": "Sviluppo generale",
+   "description": "Compilatori, linguaggi e strumenti",
+   "group": "dev",
+   "packages": [
+    "git",
+    "build-tools",
+    "cmake",
+    "pkg-config",
+    "python",
+    "nodejs",
+    "golang",
+    "gdb",
+    "strace",
+    "sqlite",
+    "jq",
+    "tmux",
+    "vim"
+   ]
+  },
+  {
+   "id": "netdiag",
+   "title": "Diagnostica di rete",
+   "description": "Strumenti per capire cosa succede in rete",
+   "group": "net",
+   "packages": [
+    "nmap",
+    "mtr",
+    "traceroute",
+    "dnsutils",
+    "iperf3",
+    "netcat",
+    "socat",
+    "tshark",
+    "ethtool"
+   ]
+  }
+ ]
+}

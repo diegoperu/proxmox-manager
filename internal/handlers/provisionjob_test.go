@@ -1631,3 +1631,32 @@ func TestProvisionClusterIPModes(t *testing.T) {
 		})
 	}
 }
+
+// ROADMAP 29: the cicustom prepared for a profile is written with the cloud-init values, before the start, and the
+// job step says what the profile installs.
+func TestProvisionWritesTheProfileCicustom(t *testing.T) {
+	provFast(t)
+	f := newFakeProv()
+	p := mustPlanProv(t, baseReq())
+	p.cicustom = "vendor=local:snippets/vendor_debian_13_xabcdef012345.yaml"
+	p.profileNote = "pacchetti scelti: 2 pacchetti al primo avvio"
+	j, err := startProv(f, 3, "C", p, noOpts, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := waitProv(t, j)
+	if v.Result != provOK || f.cloudInit.Get("cicustom") != p.cicustom {
+		t.Fatalf("%+v cicustom %q", v, f.cloudInit.Get("cicustom"))
+	}
+	w := f.log()
+	if ci, st := strings.Index(w, "cloudinit 200"), strings.Index(w, "start 200"); ci < 0 || st < 0 || ci > st {
+		t.Fatalf("cicustom must be written before the start:\n%s", w)
+	}
+	found := false
+	for _, s := range v.Steps {
+		found = found || (s.Phase == provPhCloudInit && strings.Contains(s.Note, "2 pacchetti"))
+	}
+	if !found {
+		t.Errorf("profile note missing: %+v", v.Steps)
+	}
+}

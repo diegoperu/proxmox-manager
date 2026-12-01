@@ -52,6 +52,8 @@ type Config struct {
 	// GPUModels: corrections of the name shown and of the video memory of a card model (D62 A), keyed by the
 	// model string Proxmox reports. Valid for every cluster; the built-in table is the default.
 	GPUModels map[string]GPUModel `json:"gpu_models,omitempty"`
+	// SoftTemplates: saved cloud-init package profiles (ROADMAP 29), see softtemplates.go.
+	SoftTemplates []SoftTemplate `json:"soft_templates,omitempty"`
 	// SSHDir holds the manager's SSH key for the nodes (pmgr-sync) and the pinned node host keys (onboarding
 	// step 3). Created with mode 0700 on first use; relative paths are relative to the working directory.
 	SSHDir string `json:"ssh_dir,omitempty"`
@@ -216,6 +218,7 @@ func Get() Config {
 		c.UpdateCheck = &v
 	}
 	c.GPUModels = copyGPUModels(current.GPUModels)
+	c.SoftTemplates = copySoft(current.SoftTemplates)
 	return c
 }
 

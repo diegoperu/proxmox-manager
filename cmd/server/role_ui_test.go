@@ -25,7 +25,7 @@ for(let user=0;user<3;user++){
   assert.equal(canDo(Auth.role,roles[control]),table[user][control],Auth.role+'/'+roles[control]);
   assert.equal(roleAttrs(roles[control]),'data-min-role="'+roles[control]+'"');
  }
- for(const page of ['dashboard','nodes','vms','gpu','groups','ceph','balance','cluster','reports','settings'])assert(RoleUI.canPage(page));
+ for(const page of ['dashboard','nodes','vms','gpu','groups','ceph','balance','cluster','reports','settings','profiles'])assert(RoleUI.canPage(page));
  for(const page of ['provision','batch'])assert.equal(RoleUI.canPage(page),user>=1);
  assert.equal(RoleUI.canPage('users'),user===2);assert.equal(RoleUI.canPage('audit'),user===2);
  const fields={disabled:false};RoleUI.readonly({querySelector:()=>fields});assert.equal(fields.disabled,user!==2);
@@ -62,6 +62,9 @@ func TestWriteControlsDeclareRole(t *testing.T) {
 		{"POST /api/batch", []string{"Batch.run", "VMs.toBatch"}},
 		{"PUT /api/nodes/{node}/{kind}/{vmid}/groups", []string{"Groups.apply", "Groups.save", "Groups.saveInline", "Groups.inlEdit"}},
 		{"POST /api/provision/job", []string{"Provision.run"}},
+		{"POST /api/soft-templates", []string{"Profiles.newProfile", "Profiles.save", "ProvisionPackages.saveChanged"}},
+		{"PUT /api/soft-templates/{id}", []string{"Profiles.edit", "Profiles.save"}},
+		{"DELETE /api/soft-templates/{id}", []string{"Profiles.remove"}},
 		{"POST /api/update-check", []string{"UpdateUI.check"}},
 		{"POST /api/balance/step", []string{"Balance.exec"}},
 		{"POST /api/balance/job/decide", []string{"Balance.decide", "Balance.askForce"}},
@@ -172,10 +175,11 @@ for(const role of ['reader','operator','admin']){
  assert.equal(App.cur,role==='admin'?'users':'dashboard');assert.equal(location.hash,'#/'+App.cur);
  location.hash='#/audit';Route.apply();assert.equal(App.cur,role==='admin'?'audit':'dashboard');assert.equal(location.hash,'#/'+App.cur);
  // Read pages remain accessible, including settings tabs and simulations.
- for(const page of ['vms','groups','balance','cluster','settings','gpu','reports']){App.nav(page);assert.equal(App.cur,page);}
+ for(const page of ['vms','groups','balance','cluster','settings','gpu','reports','profiles']){App.nav(page);assert.equal(App.cur,page);}
  // Direct read access is retained for the two workflows whose navigation is hidden from readers.
  for(const page of ['provision','batch']){App.nav(page);assert.equal(App.cur,page);}
  const pages=Palette.base().filter(it=>it.group==='Pagine');
+ assert(pages.some(it=>it.label==='Template avanzati'));
  for(const label of ['Nuova VM','Batch'])assert.equal(pages.some(it=>it.label===label),role!=='reader');
  assert.equal(pages.some(it=>it.label==='Utenti'),role==='admin');assert.equal(pages.some(it=>it.label==='Registro'),role==='admin');
 }
