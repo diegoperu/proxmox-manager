@@ -187,6 +187,14 @@ button.nd-name{background:none;border:0;color:inherit;padding:0;cursor:pointer;t
 .ov.open{opacity:1;pointer-events:all}
 .modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-modal);box-shadow:var(--shadow-pop);padding:22px;min-width:min(360px,calc(100vw - 24px));max-width:min(620px,calc(100vw - 24px));max-height:90vh;max-height:90dvh;overflow-y:auto;transform:translateY(8px);transition:transform .2s var(--ease)}
 .ov.open .modal{transform:translateY(0)}
+.pkgpicker{margin-top:12px;overflow-wrap:anywhere}
+.pkgpicker details{border-top:1px solid var(--border);padding:8px 0}
+.pkgpicker summary{cursor:pointer;font-weight:600}
+.pkgpicker [data-package]{padding:6px 0}
+.pkgpicker [aria-label="Selezioni proposte"]{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.pkgpicker [data-preset]{display:block;height:auto;min-height:0;padding:8px 12px;text-align:left;white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+.pkgpicker [data-preset] .td{display:block;margin-top:2px;font-weight:400}
+.pkgpicker .pv-opt{align-items:flex-start}
 .mt{font-size:17px;font-weight:600;letter-spacing:-.01em;margin-bottom:14px}
 .mf{margin-top:20px;display:flex;gap:8px;justify-content:flex-end}
 
@@ -1178,6 +1186,7 @@ html.role-admin .role-readonly{display:none!important}
       <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Report
     </button>
     <div class="nav-sec">Configurazione</div>
+    <button type="button" class="ni" data-page="profiles"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h16v18H4zM8 8h8M8 12h8M8 16h5"/></svg>Template avanzati</button>
     <button type="button" class="ni" data-page="audit" data-min-role="admin"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18H6zM9 7h6M9 12h6M9 17h6"/></svg>Registro</button>
 
     <button type="button" class="ni" data-page="users" data-min-role="admin"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg>Utenti</button>
@@ -1581,6 +1590,16 @@ html.role-admin .role-readonly{display:none!important}
             </div>
           </div>
 
+          <h2 class="sec">Pacchetti installati al primo avvio</h2>
+          <div class="card mb14">
+            <label class="fl" for="pv-profile">Template avanzato</label>
+            <select class="inp w" id="pv-profile" onchange="ProvisionPackages.change()"><option value="">Nessuno</option></select>
+            <p class="hint" id="pv-packages-status" role="status"></p>
+            <div id="pv-profile-summary"></div>
+            <details id="pv-packages-panel"><summary>Scegli i pacchetti…</summary><div id="pv-picker" class="pkgpicker"></div></details>
+            <div id="pv-save-template"></div>
+          </div>
+
           <h2 class="sec">4. Esegui</h2>
           <div class="card">
             <div id="pv-summary" style="font-size:11px;color:var(--text2);margin-bottom:12px;line-height:1.9">
@@ -1761,6 +1780,13 @@ html.role-admin .role-readonly{display:none!important}
     </div>
 
     <!-- ██ SETTINGS ██ -->
+    <div class="page" id="page-profiles">
+      <div class="flex ac g8 mb14"><button type="button" class="btn ba" data-min-role="admin" onclick="Profiles.newProfile()" id="profiles-new" disabled>Nuovo</button></div>
+      <p class="cnote">I template avanzati definiscono i pacchetti installati al primo avvio. Le VM già create restano invariate.</p>
+      <p class="hint">Gli snippet del template devono essere sincronizzati sul nodo (Preparazione nodi).</p>
+      <div class="tw"><table><thead><tr><th>Nome</th><th>Descrizione</th><th>Pacchetti</th><th>Aggiornato</th><th data-min-role="admin">Azioni</th></tr></thead><tbody id="profiles-body"></tbody></table></div>
+    </div>
+
     <div class="page" id="page-audit" data-min-role="admin">
       <div class="panel"><div class="panel-h"><h2>Registro delle azioni</h2></div>
         <div class="panel-b">
@@ -2057,6 +2083,20 @@ html.role-admin .role-readonly{display:none!important}
     <div class="mf"><button type="button" class="btn bg2" onclick="closeModal('mauth-account')">Chiudi</button><button type="submit" class="btn ba">Cambia password</button></div>
   </form>
 </div></div>
+<div class="ov" id="mprofile" inert><div class="modal" style="width:min(620px,calc(100vw - 24px))">
+  <h2 class="mt" id="profile-dialog-title">Nuovo template avanzato</h2>
+  <form novalidate onsubmit="event.preventDefault();Profiles.save()" data-min-role="admin">
+    <fieldset id="profile-fields" style="border:0;padding:0;min-width:0">
+      <div class="fr"><label class="fl" for="profile-name">Nome</label><input class="inp w" id="profile-name" maxlength="48" required autocomplete="off" data-min-role="admin"></div>
+      <div class="fr"><label class="fl" for="profile-description">Descrizione</label><input class="inp w" id="profile-description" maxlength="160" data-min-role="admin"></div>
+      <p class="hint">Nome: lettere, cifre, spazi, punti, trattini e underscore; inizia con una lettera o cifra. Descrizione senza &lt; &gt; &amp; o apici.</p>
+      <div id="profile-picker" class="pkgpicker"></div>
+    </fieldset>
+    <p id="profile-error" class="er" role="alert"></p>
+    <div class="mf"><button type="button" class="btn bg2" onclick="closeModal('mprofile')">Annulla</button><button type="submit" class="btn ba" data-min-role="admin" id="profile-save">Salva</button></div>
+  </form>
+</div></div>
+
 <div class="ov" id="musers-new" inert><div class="modal">
   <h2 class="mt">Nuovo utente</h2>
   <form class="auth-form" method="post" data-min-role="admin" onsubmit="event.preventDefault();Users.create(this)">
@@ -2322,7 +2362,7 @@ const Auth={
 async function api(path, opts={}) {
   const publicAuth=['/auth/me','/auth/login','/auth/setup','/auth/setup/totp','/auth/setup/complete'].includes(path);
   if(!publicAuth&&(Auth.locked||Auth.credentialsPending))throw new Error('Accesso richiesto. Accedi e ripeti l’azione.');
-  const NO_CLUSTER_ROUTES=['/auth/','/users','/audit','/clusters','/overview','/config','/version','/update-status','/update-check'];
+  const NO_CLUSTER_ROUTES=['/auth/','/users','/audit','/clusters','/overview','/config','/version','/update-status','/update-check','/package-catalog','/soft-templates'];
   const needsCluster=!NO_CLUSTER_ROUTES.some(p=>path.startsWith(p));
   let fullPath='/api'+path;
   if(needsCluster&&!new URLSearchParams(path.split('?')[1]||'').has('cluster')){
@@ -3287,7 +3327,7 @@ const Users={
 // ════════════════════════════════════════════════════════════════════════════
 // NAV
 // ════════════════════════════════════════════════════════════════════════════
-const PMETA={home:'Tutti i cluster',dashboard:'Panoramica',nodes:'Nodi',vms:'VM & Container',provision:'Nuova VM',batch:'Batch',cluster:'Cluster',ceph:'Ceph',gpu:'GPU',groups:'Gruppi',balance:'Bilanciamento',nodeprep:'Preparazione nodi',nodeadd:'Aggiungi nodo',noderemove:'Rimuovi nodo',reports:'Report',settings:'Impostazioni',users:'Utenti',audit:'Registro'};
+const PMETA={home:'Tutti i cluster',dashboard:'Panoramica',nodes:'Nodi',vms:'VM & Container',provision:'Nuova VM',batch:'Batch',cluster:'Cluster',ceph:'Ceph',gpu:'GPU',groups:'Gruppi',balance:'Bilanciamento',nodeprep:'Preparazione nodi',nodeadd:'Aggiungi nodo',noderemove:'Rimuovi nodo',reports:'Report',settings:'Impostazioni',profiles:'Template avanzati',users:'Utenti',audit:'Registro'};
 // Indirizzi nell'hash (memoria della navigazione): #/vms, #/nodes, ... e #/vm/<nodo>/<vmid>/<qemu|lxc> per il pannello di una VM.
 // Ogni valore letto dall'hash e' validato a whitelist prima di essere usato.
 const Route={
@@ -3436,6 +3476,7 @@ const App={
     else                Gpu.probe();
     if(p==='settings')  Settings.load();
     if(p==='users')     Users.load();
+    if(p==='profiles')  Profiles.load();
     if(p==='audit')     Audit.load();
   },
   async checkConn(){
@@ -3630,6 +3671,7 @@ const Palette={
       nodeprep:'nodo nuovo snippet onboarding preparazione',
       nodeadd:'nuovo nodo onboarding aggiungere ingresso cluster',noderemove:'togliere nodo delnode rimuovere rimozione cluster',
       groups:'gruppo gruppi tag etichetta progetto laboratorio proprietario',
+      profiles:'template avanzati profili pacchetti catalogo preset software',
       reports:'report esporta excel storico grafici',settings:'impostazioni aspetto tema densita compatta token cluster'};
     const items=Object.entries(PMETA).filter(([k])=>RoleUI.canPage(k)&&(k!=='home'||ClusterMgr.clusters.length>1)&&(k!=='ceph'||Ceph.isAvail())&&(k!=='gpu'||Gpu.isAvail())).map(([k,l])=>({group:'Pagine',label:l,sub:'',kw:KW[k]||'',minRole:RoleUI.pageRole(k),run:()=>App.nav(k)}));
     items.push({group:'Azioni',label:'Aggiorna i dati',sub:'',run:()=>App.refresh()});
@@ -6935,6 +6977,230 @@ function chooseNetwork({settings,ip='',dhcp=false,typedGateway=null,typedDns=nul
 }
 // pmgr:vmnet:end
 
+// pmgr:pkgpicker:begin
+const PkgPicker={
+  validID:id=>typeof id==='string'&&/^[a-z0-9][a-z0-9-]{0,39}$/.test(id),
+  validProfileID:id=>typeof id==='string'&&/^p[0-9a-f]{8}$/.test(id),
+  applyPreset(preset){return [...new Set(preset.packages)];},
+  filter(packages,query){const q=String(query).trim().toLocaleLowerCase('it');return packages.filter(p=>[p.id,p.title,p.description].some(v=>v.toLocaleLowerCase('it').includes(q)));},
+  summary(catalog,ids){return ids.map(id=>catalog.packages.find(p=>p.id===id)?.title||id).join(', ');},
+  familyLabel(available,systems){
+    if(systems.every(id=>available.includes(id)))return '';
+    const families=[['debian','Debian'],['ubuntu','Ubuntu'],['rocky','Rocky']];
+    const labels=families.filter(([prefix])=>available.some(id=>id.startsWith(prefix+'-'))).map(([,label])=>label);
+    const partial=families.some(([prefix])=>available.some(id=>id.startsWith(prefix+'-'))&&systems.some(id=>id.startsWith(prefix+'-')&&!available.includes(id)));
+    return labels.length?'solo '+labels.join('/')+(partial?' (alcune release)':''):'non disponibile';
+  },
+  validatePackages(ids,catalog){
+    if(!Array.isArray(ids)||!ids.length||ids.length>80)throw new Error('Scegli da 1 a 80 pacchetti.');
+    const known=new Set(catalog.packages.map(p=>p.id));
+    if(new Set(ids).size!==ids.length||ids.some(id=>!this.validID(id)||!known.has(id)))throw new Error('Elenco dei pacchetti non valido.');
+    return [...ids];
+  },
+  validateTemplate(value,catalog){
+    if(typeof value.name!=='string'||!/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,47}$/.test(value.name))throw new Error('Nome non valido: da 1 a 48 caratteri, inizia con una lettera o cifra; usa lettere, cifre, spazi, punti, trattini e underscore.');
+    if(typeof value.description!=='string'||new TextEncoder().encode(value.description).length>160||/[\x00-\x1f<>&"']/.test(value.description))throw new Error('Descrizione non valida: massimo 160 byte, senza < > & apici o caratteri di controllo.');
+    return {name:value.name,description:value.description,packages:this.validatePackages(value.packages,catalog)};
+  },
+  validateCatalog(c){
+    const text=v=>typeof v==='string'&&v.length<=1000;
+    const unique=(list,max)=>Array.isArray(list)&&list.length<=max&&new Set(list.map(p=>p?.id)).size===list.length;
+    if(!c||!Array.isArray(c.systems)||!c.systems.length||c.systems.length>16||new Set(c.systems).size!==c.systems.length||!c.systems.every(s=>typeof s==='string'&&/^(debian|ubuntu|rocky)-[0-9.]{1,8}$/.test(s))||!unique(c.groups,64)||!unique(c.packages,256)||!unique(c.presets,64))throw new Error('Catalogo dei pacchetti non valido.');
+    if(!c.groups.every(g=>g&&this.validID(g.id)&&text(g.title))||!c.packages.every(p=>p&&this.validID(p.id)&&text(p.title)&&text(p.description)&&c.groups.some(g=>g.id===p.group)&&Array.isArray(p.available_on)&&p.available_on.length<=c.systems.length&&new Set(p.available_on).size===p.available_on.length&&p.available_on.every(s=>c.systems.includes(s)))||!c.presets.every(p=>p&&this.validID(p.id)&&text(p.title)&&text(p.description)&&c.groups.some(g=>g.id===p.group)))throw new Error('Catalogo dei pacchetti non valido.');
+    c.presets.forEach(p=>this.validatePackages(p.packages,c));return c;
+  },
+  validateList(d,catalog){
+    if(!d||d.max!==32||d.max_packages!==80||!Array.isArray(d.templates)||d.templates.length>32||new Set(d.templates.map(p=>p?.id)).size!==d.templates.length)throw new Error('Elenco dei template avanzati non valido.');
+    for(const p of d.templates){
+      if(!p||!this.validProfileID(p.id)||!Number.isSafeInteger(p.updated)||p.updated<=0)throw new Error('Template avanzato non valido.');
+      this.validateTemplate(p,catalog);
+    }
+    return d.templates;
+  },
+  async read(){
+    const [catalog,list]=await Promise.all([api('/package-catalog',{quiet:true,timeoutMs:15000}),api('/soft-templates',{quiet:true,timeoutMs:15000})]);
+    return {catalog:this.validateCatalog(catalog),templates:this.validateList(list,catalog)};
+  },
+  packageList(catalog,ids){return '<ul>'+ids.map(id=>{const p=catalog.packages.find(p=>p.id===id);return `<li><strong>${esc(p?.title||id)}</strong>${p?' · '+esc(p.description):''}${p?` <span class="td">${esc(this.familyLabel(p.available_on,catalog.systems))}</span>`:''}</li>`;}).join('')+'</ul>';},
+  mount(host,catalog,{selected=[],onChange=()=>{},minRole='operator'}={}){
+    let selection=new Set(selected);
+    host.innerHTML=`<div class="fr"><label class="fl" for="${esc(host.id+'-search')}">Cerca pacchetti</label><input class="inp w" id="${esc(host.id+'-search')}" type="search" maxlength="120" data-search></div>
+      <div class="flex g8 fw mb12" aria-label="Selezioni proposte">${catalog.presets.map(p=>`<button type="button" class="btn bg2 sm" data-preset="${esc(p.id)}" ${roleAttrs(minRole)}><span><strong>${esc(p.title)}</strong><br><span class="td">${esc(p.description)}</span></span></button>`).join('')}</div>
+      <p><span data-count role="status"></span> <button type="button" class="btn bg2 sm" data-clear ${roleAttrs(minRole)}>Svuota</button></p>
+      ${catalog.groups.map(g=>`<details data-group="${esc(g.id)}"><summary>${esc(g.title)}</summary>${catalog.packages.filter(p=>p.group===g.id).map(p=>`<div data-package="${esc(p.id)}"><label class="pv-opt"><input type="checkbox" class="chk" value="${esc(p.id)}" ${roleAttrs(minRole)}><span><strong>${esc(p.title)}</strong> · ${esc(p.description)} <span class="td">${esc(this.familyLabel(p.available_on,catalog.systems))}</span></span></label></div>`).join('')}</details>`).join('')}<p class="hint" data-no-results hidden>Nessun pacchetto trovato.</p>`;
+    const sync=()=>{
+      host.querySelectorAll('input[type="checkbox"]').forEach(el=>{el.checked=selection.has(el.value);});
+      host.querySelector('[data-count]').textContent=selection.size+' pacchetti selezionati';
+    };
+    const set=ids=>{selection=new Set(ids);sync();onChange([...selection]);};
+    host.onchange=e=>{
+      if(!canDo(Auth.role,minRole)||Auth.locked||!e.target.matches('input[type="checkbox"]'))return;
+      const id=e.target.value;if(!catalog.packages.some(p=>p.id===id))return;
+      e.target.checked?selection.add(id):selection.delete(id);sync();onChange([...selection]);
+    };
+    host.onclick=e=>{
+      if(!canDo(Auth.role,minRole)||Auth.locked)return;
+      const button=e.target.closest('button');if(!button||!host.contains(button))return;
+      if(button.hasAttribute('data-clear'))set([]);
+      else {const preset=catalog.presets.find(p=>p.id===button.dataset.preset);if(preset)set(this.applyPreset(preset));}
+    };
+    host.oninput=e=>{
+      if(!e.target.matches('[data-search]'))return;
+      const query=e.target.value,visible=new Set(this.filter(catalog.packages,query).map(p=>p.id));
+      host.querySelectorAll('[data-package]').forEach(row=>row.hidden=!visible.has(row.dataset.package));
+      host.querySelectorAll('[data-group]').forEach(group=>{group.hidden=!group.querySelector('[data-package]:not([hidden])');if(query.trim())group.open=!group.hidden;});
+      host.querySelector('[data-no-results]').hidden=visible.size>0;
+    };
+    sync();return {ids:()=>[...selection],set};
+  }
+};
+// pmgr:pkgpicker:end
+
+// pmgr:profiles:begin
+const Profiles={
+  seq:0,busy:false,catalog:null,templates:[],picker:null,editing:'',epoch:null,
+  async load(){
+    const seq=++this.seq,epoch=Auth.epoch,body=document.getElementById('profiles-body');
+    this.catalog=null;document.getElementById('profiles-new').disabled=true;
+    body.innerHTML='<tr><td colspan="5" class="empty">Caricamento…</td></tr>';
+    try{
+      const d=await PkgPicker.read();
+      if(seq!==this.seq||epoch!==Auth.epoch||Auth.locked||App.cur!=='profiles')return;
+      this.catalog=d.catalog;this.templates=d.templates;this.paint();
+    }catch(e){if(seq===this.seq&&epoch===Auth.epoch&&!Auth.locked&&App.cur==='profiles')body.innerHTML=errRow(5,e.message,'Profiles.load()');}
+  },
+  paint(){
+    document.getElementById('profiles-new').disabled=this.busy||!this.catalog;
+    document.getElementById('profiles-body').innerHTML=this.templates.map(p=>`<tr>
+      <td><details><summary>${esc(p.name)}</summary>${PkgPicker.packageList(this.catalog,p.packages)}</details></td>
+      <td>${esc(p.description)}</td><td>${esc(p.packages.length)} pacchetti</td><td>${esc(new Date(p.updated*1000).toLocaleString('it-IT'))}</td>
+      <td data-min-role="admin"><button type="button" class="btn bg2 sm" data-min-role="admin" ${this.busy?'disabled':''} onclick="Profiles.edit(${js(p.id)})">Modifica</button>
+      <button type="button" class="btn bd sm" data-min-role="admin" ${this.busy?'disabled':''} onclick="Profiles.remove(${js(p.id)})">Elimina</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nessun template avanzato</td></tr>';
+  },
+  newProfile(){this.edit('');},
+  edit(id){
+    if(this.busy||!this.catalog||Auth.locked||!canDo(Auth.role,'admin'))return;
+    const p=id?this.templates.find(p=>p.id===id):null;if(id&&!p)return;
+    this.editing=id;this.epoch=Auth.epoch;
+    document.getElementById('profile-dialog-title').textContent=id?'Modifica template avanzato':'Nuovo template avanzato';
+    document.getElementById('profile-name').value=p?.name||'';document.getElementById('profile-description').value=p?.description||'';
+    document.getElementById('profile-error').textContent='';document.getElementById('profile-fields').disabled=false;document.getElementById('profile-save').disabled=false;
+    this.picker=PkgPicker.mount(document.getElementById('profile-picker'),this.catalog,{selected:p?.packages||[],minRole:'admin'});
+    openModal('mprofile');
+  },
+  async save(){
+    if(this.busy||Auth.locked||!canDo(Auth.role,'admin')||this.epoch!==Auth.epoch||!document.getElementById('mprofile').classList.contains('open'))return;
+    const error=document.getElementById('profile-error'),id=this.editing,epoch=Auth.epoch;
+    error.textContent='';
+    try{
+      const body=PkgPicker.validateTemplate({name:document.getElementById('profile-name').value.trim(),description:document.getElementById('profile-description').value,packages:this.picker.ids()},this.catalog);
+      this.busy=true;document.getElementById('profile-fields').disabled=true;document.getElementById('profile-save').disabled=true;
+      await api('/soft-templates'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(body),quiet:true,timeoutMs:30000});
+      if(Auth.locked||epoch!==Auth.epoch)return;
+      closeModal('mprofile');toast('Template avanzato salvato. Sincronizza gli snippet in Preparazione nodi prima di usarlo.','ok');
+      await this.load();
+    }catch(e){if(epoch===Auth.epoch&&!Auth.locked)error.textContent=e.message;}
+    finally{this.busy=false;if(epoch===Auth.epoch&&!Auth.locked){document.getElementById('profile-fields').disabled=false;document.getElementById('profile-save').disabled=false;if(this.catalog)this.paint();}}
+  },
+  remove(id){
+    if(this.busy||!this.catalog||Auth.locked||!canDo(Auth.role,'admin'))return;
+    const p=this.templates.find(p=>p.id===id);if(!p)return;
+    const seq=this.seq,epoch=Auth.epoch;
+    askConfirm({title:`Elimina il template avanzato "${p.name}"?`,lines:[p.name],level:'danger',minRole:'admin',okLabel:'Elimina',consequence:'Il template viene rimosso dal manager. Le VM esistenti e gli snippet già sui nodi restano invariati; gli snippet inutilizzati si rimuovono dalla pagina di pulizia.'},()=>this.deleteNow(id,seq,epoch));
+  },
+  async deleteNow(id,seq,epoch){
+    if(this.busy||seq!==this.seq||epoch!==Auth.epoch||Auth.locked||App.cur!=='profiles'||!canDo(Auth.role,'admin')||!PkgPicker.validProfileID(id))return;
+    this.busy=true;this.paint();
+    try{
+      await api('/soft-templates/'+encodeURIComponent(id),{method:'DELETE',quiet:true,timeoutMs:30000});
+      if(epoch===Auth.epoch&&!Auth.locked){toast('Template avanzato eliminato','ok');await this.load();}
+    }catch(e){if(epoch===Auth.epoch&&!Auth.locked)toast(e.message,'err');}
+    finally{this.busy=false;if(epoch===Auth.epoch&&!Auth.locked&&this.catalog)this.paint();}
+  }
+};
+// pmgr:profiles:end
+
+// pmgr:provision-packages:begin
+const ProvisionPackages={
+  seq:0,catalog:null,templates:[],picker:null,epoch:null,
+  async load(){
+    const seq=++this.seq,epoch=Auth.epoch;
+    this.catalog=null;this.picker=null;this.templates=[];this.epoch=epoch;
+    const select=document.getElementById('pv-profile');select.innerHTML='<option value="">Nessuno</option>';select.disabled=true;
+    document.getElementById('pv-picker').replaceChildren();document.getElementById('pv-save-template').replaceChildren();document.getElementById('pv-profile-summary').replaceChildren();
+    document.getElementById('pv-packages-panel').hidden=false;document.getElementById('pv-packages-panel').open=false;
+    const status=document.getElementById('pv-packages-status');status.textContent='Caricamento pacchetti…';
+    try{
+      const d=await PkgPicker.read();
+      if(seq!==this.seq||epoch!==Auth.epoch||Auth.locked||App.cur!=='provision')return;
+      this.catalog=d.catalog;this.templates=d.templates;
+      select.innerHTML='<option value="">Nessuno</option>'+d.templates.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.packages.length)} pacchetti</option>`).join('');
+      select.value='';select.disabled=false;status.textContent='';
+      this.picker=PkgPicker.mount(document.getElementById('pv-picker'),d.catalog,{onChange:()=>this.changed()});
+      document.getElementById('pv-save-template').innerHTML=this.saveFields(Auth.role);
+      this.change();
+    }catch(e){
+      if(seq!==this.seq||epoch!==Auth.epoch||Auth.locked||App.cur!=='provision')return;
+      status.textContent='Pacchetti non disponibili: '+e.message;
+      const retry=document.createElement('button');retry.type='button';retry.className='btn bg2 sm';retry.textContent='Riprova';retry.onclick=()=>this.load();status.append(retry);
+    }
+  },
+  saveFields(role){return canDo(role,'admin')?`<div id="pv-save-options" data-min-role="admin" hidden>
+    <label class="pv-opt"><input type="checkbox" class="chk" id="pv-save-profile" data-min-role="admin" onchange="ProvisionPackages.saveChanged()"> Salva questa selezione come template avanzato</label>
+    <fieldset id="pv-save-fields" disabled style="border:0;padding:0;min-width:0">
+      <div class="fr"><label class="fl" for="pv-profile-name">Nome del template avanzato</label><input class="inp w" id="pv-profile-name" maxlength="48" data-min-role="admin"></div>
+      <div class="fr"><label class="fl" for="pv-profile-description">Descrizione</label><input class="inp w" id="pv-profile-description" maxlength="160" data-min-role="admin"></div>
+    </fieldset></div>`:'';},
+  change(){
+    const id=document.getElementById('pv-profile').value,p=this.templates.find(p=>p.id===id);
+    document.getElementById('pv-packages-panel').hidden=!!id;
+    document.getElementById('pv-profile-summary').innerHTML=p?PkgPicker.packageList(this.catalog,p.packages)+'<p class="hint">Gli snippet del template devono essere sincronizzati sul nodo (Preparazione nodi).</p>':'';
+    this.changed();
+  },
+  changed(){
+    const options=document.getElementById('pv-save-options'),show=!document.getElementById('pv-profile').value&&!!this.picker?.ids().length;
+    if(options){options.hidden=!show;if(!show)document.getElementById('pv-save-profile').checked=false;this.saveChanged();}
+    Provision.summary();
+  },
+  saveChanged(){
+    const fields=document.getElementById('pv-save-fields');if(fields)fields.disabled=!canDo(Auth.role,'admin')||!document.getElementById('pv-save-profile').checked;
+  },
+  choice(){
+    if(this.epoch!==null&&this.epoch!==Auth.epoch)throw new Error('Sessione cambiata: ricarica Nuova VM.');
+    const profile=document.getElementById('pv-profile').value;
+    if(profile){if(!this.catalog||!this.templates.some(p=>p.id===profile))throw new Error('Template avanzato non disponibile: ricarica la pagina.');return {profile};}
+    const packages=this.picker?.ids()||[];
+    return packages.length?{packages:PkgPicker.validatePackages(packages,this.catalog)}:{};
+  },
+  saveChoice(choice){
+    if(choice.profile||!choice.packages?.length||!canDo(Auth.role,'admin')||!document.getElementById('pv-save-profile')?.checked)return null;
+    return PkgPicker.validateTemplate({name:document.getElementById('pv-profile-name').value.trim(),description:document.getElementById('pv-profile-description').value,packages:choice.packages},this.catalog);
+  },
+  summary(){
+    if(!this.catalog)return '';
+    const p=this.templates.find(p=>p.id===document.getElementById('pv-profile').value),ids=p?p.packages:this.picker?.ids()||[];
+    return ids.length?`Pacchetti${p?' (template avanzato '+p.name+')':''}: ${PkgPicker.summary(this.catalog,ids)}`:'';
+  },
+  async submit(payload,save,onSaved=()=>{},cluster=ClusterMgr.current){
+    const epoch=Auth.epoch;
+    const current=()=>{if(Auth.locked||epoch!==Auth.epoch||cluster!==ClusterMgr.current||!canDo(Auth.role,'operator'))throw new Error('Sessione o cluster cambiato: creazione non avviata.');};
+    current();
+    if(Object.hasOwn(payload,'profile')&&Object.hasOwn(payload,'packages'))throw new Error('Scegli un template avanzato oppure una selezione di pacchetti.');
+    if(save){
+      if(payload.profile||!canDo(Auth.role,'admin'))throw new Error('Solo un amministratore può salvare un template avanzato.');
+      const body=PkgPicker.validateTemplate({...save,packages:payload.packages},this.catalog);
+      await api('/soft-templates',{method:'POST',body:JSON.stringify(body),quiet:true,timeoutMs:30000});
+      onSaved();current();
+    }
+    return api('/provision/job?cluster='+cluster,{method:'POST',body:JSON.stringify(payload),quiet:true,timeoutMs:120000});
+  },
+  refusal(error){
+    const reasons=['profile_not_synced','profile_unknown','profile_template','profile_unavailable','profile_node','profile_delivery','profile_empty','profile_invalid','busy'];
+    return reasons.includes(error.body?.reason)&&typeof error.body.error==='string'?error.body.error:null;
+  }
+};
+// pmgr:provision-packages:end
+
 const Provision=(()=>{
   let templates=[], gwManual=false, dnsManual=false, searchManual=false, ipManual=false;
   let networkSettings=null,networkCluster=null,networkSeq=0,loadSeq=0,networkFailed=false,templateNetwork={};
@@ -6974,6 +7240,7 @@ const Provision=(()=>{
       const seq=++loadSeq;
       networkCluster=cluster;templateNetwork={};templates=[];
       Provision.loadNetwork();
+      ProvisionPackages.load();
       Groups.fetch().catch(()=>{}); // riempie l'elenco dei gruppi esistenti (suggerimenti del campo Gruppo)
       // Load templates
       const tl=document.getElementById('tpl-loading');
@@ -7134,6 +7401,7 @@ const Provision=(()=>{
       if(networkWarning)line(networkWarning,'wn');
       if(g('pv-group'))line(`Gruppo: ${g('pv-group')}`);
       if(g('pv-xuser'))line(`Utente aggiuntivo: ${g('pv-xuser')}`);
+      const packagesSummary=ProvisionPackages.summary();if(packagesSummary)line(packagesSummary);
       {const d2=Provision.disk2();if(d2)line(`Disco aggiuntivo: ${d2.size_gb} GB su ${d2.storage||'lo storage del template'}, montato in ${d2.mount_point}`);}
       line(document.getElementById('pv-start').checked?'Alla fine la VM viene avviata.':'La VM resta spenta.');
     },
@@ -7248,9 +7516,9 @@ const Provision=(()=>{
     pickCard(k){manualCard=k;Provision.paintWhere();Provision.fillStorages();Provision.summary();},
 
     // ── creazione: il server guida la procedura, qui si legge solo lo stato ──
-    _grpOk:false,
+    _grpOk:false,_creating:false,
     async run(){
-      if(job){toast('C\'e\' gia\' una creazione in corso','err');return;}
+      if(job||Provision._creating){toast('C\'e\' gia\' una creazione in corso','err');return;}
       const grpConfirmed=Provision._grpOk; Provision._grpOk=false;
       const tpl=tplNow();
       if(!tpl){toast('Seleziona un template','err');return;}
@@ -7265,7 +7533,8 @@ const Provision=(()=>{
       if(!gp.ok||gp.groups.length>1){toast(gp.ok?'In creazione si sceglie un solo gruppo':'Gruppo non valido: '+gp.err,'err');document.getElementById('pv-group').focus();return;}
       const grp=gp.groups[0]||'', grpNew=!!grp&&!Groups.existing().has(grp);
       if(grpNew&&!grpConfirmed){
-        askConfirm({minRole:'operator',title:`Nuovo gruppo: ${grp}`,lines:[`Il gruppo "${grp}" non esiste ancora su nessuna VM.`],consequence:'Se e\' un refuso comparira\' nei report come un gruppo a se\': controlla il nome prima di continuare.',level:'warn',okLabel:'Crea il gruppo e provisiona'},()=>{Provision._grpOk=true;Provision.run();});
+        const packagesSummary=ProvisionPackages.summary();
+        askConfirm({minRole:'operator',title:`Nuovo gruppo: ${grp}`,lines:[`Il gruppo "${grp}" non esiste ancora su nessuna VM.`,...(packagesSummary?[packagesSummary]:[])],consequence:'Se e\' un refuso comparira\' nei report come un gruppo a se\': controlla il nome prima di continuare.',level:'warn',okLabel:'Crea il gruppo e provisiona'},()=>{Provision._grpOk=true;Provision.run();});
         return;
       }
       const xuser=val('pv-xuser');
@@ -7288,14 +7557,25 @@ const Provision=(()=>{
         if(!d2){toast('Disco aggiuntivo: la dimensione deve essere un numero tra 1 e 16384 GB','err');document.getElementById('pv-d2gb').focus();return;}
         payload.extra_disk=d2;
       }
+      let saveTemplate;
+      try{Object.assign(payload,ProvisionPackages.choice());saveTemplate=ProvisionPackages.saveChoice(payload);}
+      catch(e){toast(e.message,'err');return;}
+      const creationCluster=ClusterMgr.current;
       const doCreate=async()=>{
         const btn=document.getElementById('pv-btn'), log=document.getElementById('pv-log');
+        Provision._creating=true;
         btn.disabled=true; btn.textContent='Creazione in corso...'; log.replaceChildren();
         const line=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;log.append(d);};
         line(`▶ Controllo e avvio della creazione di "${payload.name}" su ${node}…`);
+        let savedNotice='';
         try{
-          const r=await api('/provision/job',{method:'POST',body:JSON.stringify(payload),quiet:true,timeoutMs:120000});
-          job={id:r.job,vmid:r.vmid,node,name:payload.name,dhcp:!!payload.dhcp,errs:0,cluster:ClusterMgr.current??0};
+          const r=await ProvisionPackages.submit(payload,saveTemplate,()=>{
+            savedNotice='Template avanzato salvato. Sincronizza gli snippet in Preparazione nodi prima di riutilizzarlo.';
+            line(savedNotice,'ok');toast(savedNotice,'ok');
+            document.getElementById('pv-packages-status').textContent=savedNotice;
+            const checkbox=document.getElementById('pv-save-profile');if(checkbox)checkbox.checked=false;ProvisionPackages.saveChanged();
+          },creationCluster);
+          job={id:r.job,vmid:r.vmid,node,name:payload.name,dhcp:!!payload.dhcp,errs:0,cluster:creationCluster??0,savedNotice};
           Provision.pollJob();
         }catch(e){
           btn.disabled=false; btn.textContent='Provisiona VM';
@@ -7303,12 +7583,12 @@ const Provision=(()=>{
           const detail=(b.items&&b.items.length?b.items.map(REASON):(b.reasons||[]).map(x=>Object.hasOwn(CARD_REASON,x)?CARD_REASON[x]:REASON({code:x}))).join('; ');
           const T={node_not_eligible:'Il nodo scelto non puo\' ricevere la VM',card_unavailable:'La scheda scelta non e\' piu\' disponibile',card_reserved:'La scheda e\' stata appena prenotata da un\'altra creazione',
             vmid_taken:'Il VMID e\' gia\' in uso',template_disk:'Il template non ha quel disco: controlla il campo "Disco device"',disk_smaller:b.error,template:'Template non leggibile',new_group:'Il gruppo e\' nuovo e va confermato'};
-          const msg=Object.hasOwn(T,why||'')?T[why]+(detail?` (${detail})`:''):e.message;
+          const msg=ProvisionPackages.refusal(e)??(Object.hasOwn(T,why||'')?T[why]+(detail?` (${detail})`:''):e.message);
           line('✗ '+msg,'er'); toast('Creazione non avviata: '+msg,'err');
           Provision.advice(); // la situazione e' cambiata: nuovo consiglio
-        }
+        }finally{Provision._creating=false;}
       };
-      doCreate();
+      return doCreate();
     },
     async pollJob(){
       const j=job; if(!j)return;
@@ -7321,6 +7601,7 @@ const Provision=(()=>{
         setTimeout(Provision.pollJob,2000);return;
       }
       const nodes=[line(`VM ${v.vmid} · ${v.name} · ${v.node}`)];
+      if(j.savedNotice)nodes.push(line(j.savedNotice,'ok'));
       for(const s of v.steps)nodes.push(line(`${s.ok?'✓':'⚠'} ${LABEL[s.phase]||s.phase}${s.note?' — '+s.note:''}`,s.ok?'ok':'wn'));
       if(v.phase!=='done'){nodes.push(line(`▶ ${LABEL[v.phase]||v.phase}…`));log.replaceChildren(...nodes);setTimeout(Provision.pollJob,2000);return;}
       const WTXT={group_failed:'Il gruppo non e\' stato impostato: si imposta dal pannello della VM.',agent_timeout:'Il guest agent non ha risposto in 20 minuti: utente e montaggio del disco si fanno dal pannello della VM (Aggiungi utente, Aggiungi disco).',cloud_init_timeout:'La VM non ha finito la prima configurazione (cloud-init) nel tempo previsto: non ho toccato niente dentro la VM, utente e disco si aggiungono dal pannello della VM quando e\' pronta.',user_exists:'L\'utente aggiuntivo esiste gia\' nella VM: nessuna modifica.',user_failed:'L\'utente aggiuntivo non e\' stato creato: aggiungilo dal pannello della VM.',mount_failed:'Il disco aggiuntivo e\' collegato ma non formattato o montato: completalo dal pannello della VM (Aggiungi disco).',mount_skipped:'Il disco aggiuntivo e\' collegato ma vuoto, perche\' la VM non e\' stata avviata: si formatta dal pannello della VM.',dhcp_ip_unknown:'IP non letto dal guest agent: controllalo nella pagina della VM'};

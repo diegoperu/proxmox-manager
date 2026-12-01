@@ -16,6 +16,8 @@ global.ClusterMgr={current:0,currentLabel:()=>'<Cluster & "test">'};
 global.Groups={fetch:async()=>{},parse:()=>({ok:true,groups:[]}),existing:()=>new Set()};
 let toasts=[];global.toast=message=>toasts.push(message);global.esc=value=>String(value??'').replaceAll('<','&lt;');global.errBox=message=>message;
 global._tc={clear(){}};
+// Package integration has its own harness; these tests isolate network defaults.
+global.ProvisionPackages={load(){},summary:()=>'',choice:()=>({}),saveChoice:()=>null,refusal:()=>null,submit:payload=>api('/provision/job',{method:'POST',body:JSON.stringify(payload),quiet:true,timeoutMs:120000})};
 `+source+`
 const settings={networks:[{cidr:'10.75.4.0/24',gateway:'10.75.4.1'}],dns:['1.1.1.1','::1'],search_domain:'cluster.example'};
 const empty={networks:[],dns:[],search_domain:''};
@@ -107,6 +109,8 @@ global.ClusterMgr={current:0,currentLabel:()=>'<cluster>'};
 global.Groups={fetch:async()=>{},parse:()=>({ok:true,groups:[]}),existing:()=>new Set()};
 global.toast=()=>{};global.esc=value=>String(value??'').replaceAll('<','&lt;');global.errBox=message=>message;
 global._tc={clear(){}};
+// Package integration has its own harness; these tests isolate network defaults.
+global.ProvisionPackages={load(){},summary:()=>'',choice:()=>({}),saveChoice:()=>null,refusal:()=>null,submit:payload=>api('/provision/job',{method:'POST',body:JSON.stringify(payload),quiet:true,timeoutMs:120000})};
 `+source+`
 const flush=()=>new Promise(setImmediate);
 const template={vmid:9000,node:'n1',name:'Template',config:{ipconfig0:'ip=10.75.4.20/24,gw=10.75.4.254',nameserver:'9.9.9.9',searchdomain:'template.example'}};
