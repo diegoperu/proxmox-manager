@@ -346,7 +346,7 @@ func TestVMDmesgHandlerGlobalSlotsLimit(t *testing.T) {
 	}
 	// la chiave per-VM non deve restare occupata dopo il rifiuto
 	if !dmesgAcquire("0|pve1|152") {
-		t.Error("la chiave della VM e' rimasta bloccata dopo il rifiuto per slot esauriti")
+		t.Error("la chiave della VM è rimasta bloccata dopo il rifiuto per slot esauriti")
 	}
 	dmesgRelease("0|pve1|152")
 }

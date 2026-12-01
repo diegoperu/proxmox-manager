@@ -167,7 +167,7 @@ func planNode(ctx context.Context, ssh nodeSSH, bundle *snippetsync.Bundle, n sy
 		p.Message = fmt.Sprintf("%d file da copiare, %d da aggiornare.", p.NMissing, p.NDifferent)
 	}
 	if p.NExtra > 0 {
-		p.Message += fmt.Sprintf(" %d file in piu' sul nodo (non vengono cancellati).", p.NExtra)
+		p.Message += fmt.Sprintf(" %d file in più sul nodo (non vengono cancellati).", p.NExtra)
 	}
 	return p
 }
@@ -207,7 +207,7 @@ func (h *Handler) GetSyncPlan(w http.ResponseWriter, r *http.Request) {
 	lock := syncOpLock(idx)
 	if !lock.TryLock() {
 		w.Header().Set("Retry-After", "10")
-		writeError(w, errors.New("un'altra operazione di sincronizzazione e' in corso"), http.StatusTooManyRequests)
+		writeError(w, errors.New("un'altra operazione di sincronizzazione è in corso"), http.StatusTooManyRequests)
 		return
 	}
 	defer lock.Unlock()
@@ -268,7 +268,7 @@ func (h *Handler) PostSyncRun(w http.ResponseWriter, r *http.Request) {
 	lock := syncOpLock(idx)
 	if !lock.TryLock() {
 		w.Header().Set("Retry-After", "10")
-		writeError(w, errors.New("un'altra operazione di sincronizzazione e' in corso"), http.StatusTooManyRequests)
+		writeError(w, errors.New("un'altra operazione di sincronizzazione è in corso"), http.StatusTooManyRequests)
 		return
 	}
 	defer lock.Unlock()
@@ -282,7 +282,7 @@ func (h *Handler) PostSyncRun(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusConflict)
 		json.NewEncoder(w).Encode(map[string]string{"reason": "plan_changed",
-			"error": "lo stato dei nodi e' cambiato dall'anteprima: nessun file copiato, ricarica l'anteprima"})
+			"error": "lo stato dei nodi è cambiato dall'anteprima: nessun file copiato, ricarica l'anteprima"})
 		return
 	}
 	byName := map[string]syncNodePlan{}
@@ -314,7 +314,7 @@ func (h *Handler) syncOneNode(ctx context.Context, bundle *snippetsync.Bundle, n
 		res.Message = "Non pronto: " + n.Message
 		return res
 	case n.Aligned:
-		res.OK, res.Message = true, "Gia' allineato: nessun file copiato."
+		res.OK, res.Message = true, "Già allineato: nessun file copiato."
 		return res
 	}
 	for _, dir := range snippetsync.DirsOf(n.todo) {
@@ -339,7 +339,7 @@ func (h *Handler) syncOneNode(ctx context.Context, bundle *snippetsync.Bundle, n
 	res.Copied = len(n.todo)
 	after := checkSyncNodeListing(ctx, h.ssh, syncNode{Name: n.Node, Address: n.Address, Online: true})
 	if after.state != "ok" {
-		res.Message = "Copiato, ma la verifica non e' riuscita: " + after.message
+		res.Message = "Copiato, ma la verifica non è riuscita: " + after.message
 		return res
 	}
 	check := snippetsync.Compare(bundle, after.listing)

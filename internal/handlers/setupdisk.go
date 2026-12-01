@@ -138,7 +138,7 @@ func runSetupDisk(c setupDiskAPI, node string, vmid int, req setupDiskReq) (setu
 		if !req.AllowRestart {
 			// the disk did not show up: the only remedy left is a real stop + start of the VM, which needs the
 			// user's explicit permission (a restart can be pointless, e.g. when the disk is already set up)
-			return fail(http.StatusConflict, "restart_needed", fmt.Errorf("il disco non e' stato rilevato nel guest: servirebbe spegnere e riaccendere la VM"), opLog)
+			return fail(http.StatusConflict, "restart_needed", fmt.Errorf("il disco non è stato rilevato nel guest: servirebbe spegnere e riaccendere la VM"), opLog)
 		}
 		// A stop + start that waits for the tasks: a plain "reboot" without waiting races with the agent probe, which
 		// could answer from the session BEFORE the restart.

@@ -103,7 +103,7 @@ func TestDmesgScriptBehaviour(t *testing.T) {
 				t.Errorf("args %q: exit %d, atteso 2", a, r.code)
 			}
 			if len(r.flags) != 0 {
-				t.Errorf("args %q: dmesg e' stato chiamato (%v)", a, r.flags)
+				t.Errorf("args %q: dmesg è stato chiamato (%v)", a, r.flags)
 			}
 		}
 	})

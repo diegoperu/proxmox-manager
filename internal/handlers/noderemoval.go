@@ -83,7 +83,7 @@ func nodeInList(list, node string) bool {
 	return false
 }
 func removalHA(c nodeRemovalAPI, node string, guests map[int]string, guestsOK bool) nodeStep {
-	s := newNodeStep("ha", "Alta disponibilita'", "Nessun riferimento al nodo in HA.")
+	s := newNodeStep("ha", "Alta disponibilità", "Nessun riferimento al nodo in HA.")
 	unknown := !guestsOK
 	raw, err := c.GetHAResources()
 	rows, ok := readNodeList[struct {
@@ -208,7 +208,7 @@ func removalReplication(c nodeRemovalAPI, node string, guests map[int]string, gu
 	return s
 }
 func removalStorage(c nodeRemovalAPI, node string) nodeStep {
-	s := newNodeStep("storage", "Restrizioni degli storage", "Nessuno storage e' limitato a questo nodo.")
+	s := newNodeStep("storage", "Restrizioni degli storage", "Nessuno storage è limitato a questo nodo.")
 	raw, err := c.GetStorage()
 	rows, ok := readNodeList[struct {
 		Storage string `json:"storage"`
@@ -466,7 +466,7 @@ func removalCeph(c nodeRemovalAPI, node string, nodes []syncNode) (nodeStep, nod
 				osd.Detail = fmt.Sprintf("Un OSD alla volta. Ora: metti fuori l'OSD %d e aspetta che Ceph ridistribuisca i dati (recupero finito nella pagina Ceph), poi ricontrolla.", first.ID)
 			} else {
 				osd.Commands = append(osd.Commands, fmt.Sprintf("ceph osd safe-to-destroy osd.%d && systemctl stop ceph-osd@%d && pveceph osd destroy %d --cleanup", first.ID, first.ID, first.ID))
-				osd.Detail = fmt.Sprintf("Un OSD alla volta. L'OSD %d e' fuori: il comando lo distrugge solo se Ceph conferma che i dati sono al sicuro (safe-to-destroy); se risponde di no, aspetta la fine del recupero e riprova. Da eseguire sul nodo da rimuovere.", first.ID)
+				osd.Detail = fmt.Sprintf("Un OSD alla volta. L'OSD %d è fuori: il comando lo distrugge solo se Ceph conferma che i dati sono al sicuro (safe-to-destroy); se risponde di no, aspetta la fine del recupero e riprova. Da eseguire sul nodo da rimuovere.", first.ID)
 			}
 			if len(mine) > 1 {
 				osd.Detail += fmt.Sprintf(" Restano altri %d OSD su questo nodo: i loro comandi compaiono dopo.", len(mine)-1)
@@ -516,9 +516,9 @@ func removalCeph(c nodeRemovalAPI, node string, nodes []syncNode) (nodeStep, nod
 		svc.Detail = "Rimuovi i servizi dal nodo, dopo gli OSD."
 		switch {
 		case kind == "mon" && others < 3:
-			svc.Items = append(svc.Items, "prima aggiungi un monitor su un altro nodo: con meno di 3 monitor il quorum di Ceph e' fragile")
+			svc.Items = append(svc.Items, "prima aggiungi un monitor su un altro nodo: con meno di 3 monitor il quorum di Ceph è fragile")
 		case kind == "mgr" && others < 1:
-			svc.Items = append(svc.Items, "Prima aggiungi un MGR su un altro nodo: questo e' l'ultimo MGR.")
+			svc.Items = append(svc.Items, "Prima aggiungi un MGR su un altro nodo: questo è l'ultimo MGR.")
 		default:
 			svc.Commands = append(svc.Commands, "pveceph "+kind+" destroy "+node)
 		}
@@ -574,7 +574,7 @@ func BuildNodeRemoval(c nodeRemovalAPI, label, node string) (nodeRemovalResult, 
 	power := newNodeStep("power_off", "Spegnimento del nodo", "Nodo offline.")
 	if online {
 		power.Status = "todo"
-		power.Detail = "Spegni il nodo (dalla pagina Cluster o da console). Non deve piu' tornare in rete con la stessa identita' senza reinstallazione."
+		power.Detail = "Spegni il nodo (dalla pagina Cluster o da console). Non deve più tornare in rete con la stessa identità senza reinstallazione."
 	}
 	power.Link = "#/cluster"
 	quorum := newNodeStep("quorum", "Quorum dopo la rimozione", "")

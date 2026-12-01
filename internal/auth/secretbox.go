@@ -46,7 +46,7 @@ func loadOrCreateKey(path string) ([]byte, error) {
 		return nil, errors.New("la chiave dei segreti deve essere un file normale, non un link")
 	}
 	if info.Mode().Perm()&0o077 != 0 {
-		return nil, errors.New("la chiave dei segreti e' leggibile da gruppo o altri: chmod 600")
+		return nil, errors.New("la chiave dei segreti è leggibile da gruppo o altri: chmod 600")
 	}
 	f, err := os.Open(path)
 	if err != nil {

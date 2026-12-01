@@ -18,7 +18,7 @@ for(const [field,values,label] of [
  ['host_gb',[-1,512.01,Infinity,NaN,'8',true],'fissa'],
  ['percent',[0,0.49,50.01,Infinity,NaN,'12.5'],'percentuale'],
  ['min_gb',[-1,513,NaN],'minimo'],['max_gb',[-1,513,Infinity],'massimo'],
- ['per_osd_gb',[-1,64.01,NaN],'OSD'],['mode',['Percent','dhcp',12],'modalita']
+ ['per_osd_gb',[-1,64.01,NaN],'OSD'],['mode',['Percent','dhcp',12],'modalità']
 ])for(const value of values)assert.throws(()=>validateNetwork({ram:{...defaults,[field]:value}}),e=>e.message.includes(label),field+' '+value);
 for(const bad of [false,3,'ram',[]])assert.throws(()=>validateNetwork({ram:bad}),/ram/);
 for(const bad of [false,3,'nodes',[]])assert.throws(()=>validateNetwork({ram:{...defaults,nodes:bad}}),/nodes/);

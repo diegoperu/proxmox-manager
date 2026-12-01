@@ -96,7 +96,7 @@ func pickTimeframe(now, from time.Time) (string, int64, error) {
 	age := now.Sub(from)
 	switch {
 	case age < 0:
-		return "", 0, errors.New("la data iniziale e' nel futuro")
+		return "", 0, errors.New("la data iniziale è nel futuro")
 	case age > maxHistoryDays*24*time.Hour:
 		return "", 0, errors.New("oltre lo storico di Proxmox (488 giorni)")
 	case age <= 24*time.Hour:

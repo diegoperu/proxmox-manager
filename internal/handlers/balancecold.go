@@ -286,7 +286,7 @@ func runCold(c coldAPI, j *coldJob) {
 			return
 		}
 		if !waitStopped(c, j.Node, j.VMID, coldTiming.Stop) {
-			j.finish(coldShutdownFailed, coldMsg("la VM non si e' fermata"))
+			j.finish(coldShutdownFailed, coldMsg("la VM non si è fermata"))
 			return
 		}
 	}

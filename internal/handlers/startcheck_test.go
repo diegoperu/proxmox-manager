@@ -173,7 +173,7 @@ func TestStartRefusedForTooFewThreads(t *testing.T) {
 
 func TestStartRefusalMessages(t *testing.T) {
 	off := &startRefusal{Node: "n9", VMID: 1, Name: "x", Reasons: []balance.PlaceReason{{Code: balance.PlaceOffline}}}
-	if !strings.Contains(off.Message(), "n9 e' fuori linea") || off.MissingBytes() != 0 {
+	if !strings.Contains(off.Message(), "n9 è fuori linea") || off.MissingBytes() != 0 {
 		t.Fatal(off.Message())
 	}
 	if (&startRefusal{}).Message() == "" {

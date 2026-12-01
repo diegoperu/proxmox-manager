@@ -69,7 +69,7 @@ global.api=(path,options)=>new Promise((resolve,reject)=>{assert.equal(options.q
  pending[2].reject(new Error('old error'));await first;assert.equal(NodePrep.d.cluster,'Second');assert.equal(painted.length,2);
  first=NodePrep.load();NodePrep.leave();App.cur='nodes';pending[4].resolve(report);await first;assert.equal(painted.length,2);
  App.cur='nodeprep';first=NodePrep.load();pending[5].reject({status:429,message:'busy'});await first;
- assert.equal(document.getElementById('np-cluster').innerHTML,"Un controllo e' gia' in corso, riprova tra qualche secondo");
+ assert.equal(document.getElementById('np-cluster').innerHTML,"Un controllo è già in corso, riprova tra qualche secondo");
  assert(!document.getElementById('np-recheck').disabled);assert(document.getElementById('np-only').disabled);
  first=NodePrep.load(true);pending[6].reject(new Error('Unavailable'));await first;
  assert.equal(document.getElementById('np-cluster').innerHTML,'Unavailable');

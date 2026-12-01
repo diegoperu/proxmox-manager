@@ -207,7 +207,7 @@ func metaFor(cluster string, p reportParams, now time.Time) reportMeta {
 		m.P95Window = "period"
 	} else {
 		m.P95Window = "last 28 days"
-		m.Notes = append(m.Notes, "Oltre 30 giorni Proxmox conserva medie su 6 ore (circa gli ultimi 90 giorni) e poi settimanali: media e massimo sono sul periodo intero, il 95° percentile e' calcolato sulle ultime 4 settimane, le tendenze sulle medie settimanali.")
+		m.Notes = append(m.Notes, "Oltre 30 giorni Proxmox conserva medie su 6 ore (circa gli ultimi 90 giorni) e poi settimanali: media e massimo sono sul periodo intero, il 95° percentile è calcolato sulle ultime 4 settimane, le tendenze sulle medie settimanali.")
 	}
 	return m
 }
@@ -986,7 +986,7 @@ func buildGPUReport(c reportAPI, hist *history.Store, cluster string, p reportPa
 		}
 	}
 	if rep.SnapshotFrom == "" || rep.SnapshotFrom > rep.Meta.From {
-		rep.Meta.Notes = append(rep.Meta.Notes, "L'inventario storico e' disponibile solo dal giorno di attivazione della fotografia giornaliera"+map[bool]string{true: " (" + rep.SnapshotFrom + ")", false: ""}[rep.SnapshotFrom != ""]+".")
+		rep.Meta.Notes = append(rep.Meta.Notes, "L'inventario storico è disponibile solo dal giorno di attivazione della fotografia giornaliera"+map[bool]string{true: " (" + rep.SnapshotFrom + ")", false: ""}[rep.SnapshotFrom != ""]+".")
 	}
 	return rep, nil
 }

@@ -68,7 +68,7 @@ func (h *Handler) prepareProfile(ctx context.Context, c profileAPI, idx int, cl 
 		return nil
 	}
 	if h.ssh == nil || h.snippets == nil {
-		return profileRefusal("profile_unavailable", "l'accesso SSH del manager ai nodi non e' configurato: i pacchetti non si possono aggiungere")
+		return profileRefusal("profile_unavailable", "l'accesso SSH del manager ai nodi non è configurato: i pacchetti non si possono aggiungere")
 	}
 	var ids []string
 	var key, what string
@@ -119,7 +119,7 @@ func (h *Handler) prepareProfile(ctx context.Context, c profileAPI, idx int, cl 
 		return profileRefusal("profile_invalid", "pacchetti non validi")
 	}
 	if len(res.Packages) == 0 {
-		return profileRefusal("profile_empty", "nessuno dei pacchetti scelti e' disponibile su "+osID)
+		return profileRefusal("profile_empty", "nessuno dei pacchetti scelti è disponibile su "+osID)
 	}
 
 	// 3. the target node
@@ -154,11 +154,11 @@ func (h *Handler) prepareProfile(ctx context.Context, c profileAPI, idx int, cl 
 	}
 	if got != file.Hash {
 		if p.Profile != "" { // D183: never a different content than the one the page shows
-			return profileRefusal("profile_not_synced", "lo snippet del template avanzato non e' aggiornato sul nodo "+p.TargetNode+": sincronizza gli snippet dalla pagina Preparazione nodi")
+			return profileRefusal("profile_not_synced", "lo snippet del template avanzato non è aggiornato sul nodo "+p.TargetNode+": sincronizza gli snippet dalla pagina Preparazione nodi")
 		}
 		lock := syncOpLock(idx)
 		if !lock.TryLock() {
-			return profileRefusal("busy", "una sincronizzazione e' in corso su questo cluster: riprova tra poco")
+			return profileRefusal("busy", "una sincronizzazione è in corso su questo cluster: riprova tra poco")
 		}
 		err := h.deliverOne(ctx, target.Address, file)
 		lock.Unlock()

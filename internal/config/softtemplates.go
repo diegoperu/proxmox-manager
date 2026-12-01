@@ -35,7 +35,7 @@ var (
 
 var (
 	ErrSoftTemplateNotFound = errors.New("template avanzato non trovato")
-	ErrSoftTemplateName     = errors.New("esiste gia' un template avanzato con questo nome")
+	ErrSoftTemplateName     = errors.New("esiste già un template avanzato con questo nome")
 	ErrSoftTemplateLimit    = errors.New("troppi template avanzati")
 )
 

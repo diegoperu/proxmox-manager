@@ -52,7 +52,7 @@ func formatAndMountBlank(c agentExecer, node string, vmid int, mount string, sti
 	}
 	switch {
 	case len(candidates) == 0:
-		return coldMsg("il disco non e' comparso nel guest: si formatta dal pannello della VM (Aggiungi disco)")
+		return coldMsg("il disco non è comparso nel guest: si formatta dal pannello della VM (Aggiungi disco)")
 	case len(candidates) > 1:
 		return coldMsg(fmt.Sprintf("%d dischi vuoti nel guest: non si sa quale sia il nuovo, nessuna modifica", len(candidates)))
 	}

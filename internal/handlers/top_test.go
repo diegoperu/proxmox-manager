@@ -42,7 +42,7 @@ func TestRankTopWindowAndFilters(t *testing.T) {
 		{Name: "idle", VMID: 2, Cores: 2, Points: pts(100, 10, 0, 0, 0)},                          // nessun lavoro
 		{Name: "nocores", VMID: 3, Cores: 0, Points: pts(100, 10, 0.5)},                           // core ignoti
 		{Name: "nodata", VMID: 4, Cores: 2},                                                       // nessun campione
-		{Name: "ok", VMID: 5, Cores: 2, Points: append(pts(0, 10, 1), pts(100, 10, 0.2, 0.4)...)}, // il campione a t=0 e' fuori
+		{Name: "ok", VMID: 5, Cores: 2, Points: append(pts(0, 10, 1), pts(100, 10, 0.2, 0.4)...)}, // il campione a t=0 è fuori
 	}
 	got := rankTop(cands, 50, 10)
 	if len(got) != 1 || got[0].Name != "ok" {

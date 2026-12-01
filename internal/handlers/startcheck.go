@@ -43,15 +43,15 @@ func (r *startRefusal) Message() string {
 	for _, re := range r.Reasons {
 		switch re.Code {
 		case balance.PlaceRAM:
-			return fmt.Sprintf("RAM insufficiente su %s: la VM %s (%d) richiede %d GB e ne mancano %d (assegnabile %d GB, gia' assegnati alle VM accese %d GB)",
+			return fmt.Sprintf("RAM insufficiente su %s: la VM %s (%d) richiede %d GB e ne mancano %d (assegnabile %d GB, già assegnati alle VM accese %d GB)",
 				r.Node, r.Name, r.VMID, gbCeil(r.Mem), gbCeil(re.Missing), gbCeil(r.Assignable), gbCeil(r.Load))
 		case balance.PlaceVCPUThreads:
 			return fmt.Sprintf("il nodo %s non ha abbastanza thread per la VM %s (%d): ne servono %d, ne ha %d", r.Node, r.Name, r.VMID, re.Need, re.Have)
 		case balance.PlaceOffline:
-			return fmt.Sprintf("il nodo %s e' fuori linea", r.Node)
+			return fmt.Sprintf("il nodo %s è fuori linea", r.Node)
 		}
 	}
-	return "il nodo non puo' avviare la VM"
+	return "il nodo non può avviare la VM"
 }
 
 func (r *startRefusal) MissingBytes() int64 {

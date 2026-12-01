@@ -612,7 +612,7 @@ func provPrecheck(c provAPI, cluster int, label string, p *provPlan, now time.Ti
 	// with its data into a VM with new users and keys
 	tname, _ := tcfg["name"].(string)
 	if !isTemplateRes(map[string]interface{}{"template": tcfg["template"], "name": tname}) {
-		return "", &provRefusal{Reason: "not_template", Msg: "la sorgente non e' un template"}
+		return "", &provRefusal{Reason: "not_template", Msg: "la sorgente non è un template"}
 	}
 	disk, _ := tcfg[p.DiskDevice].(string)
 	i := strings.IndexByte(disk, ':')
@@ -631,7 +631,7 @@ func provPrecheck(c provAPI, cluster int, label string, p *provPlan, now time.Ti
 		p.curDisk = gb
 	}
 	if p.DiskGB > 0 && p.curDisk > 0 && p.DiskGB < p.curDisk {
-		return "", &provRefusal{Reason: "disk_smaller", Msg: fmt.Sprintf("il disco non si puo' ridurre: il template ha %d GB", p.curDisk)}
+		return "", &provRefusal{Reason: "disk_smaller", Msg: fmt.Sprintf("il disco non si può ridurre: il template ha %d GB", p.curDisk)}
 	}
 	if len(p.groups) > 0 && !p.GroupNew {
 		known, err := knownGroups(c)
@@ -673,7 +673,7 @@ func provPrecheck(c provAPI, cluster int, label string, p *provPlan, now time.Ti
 			for _, r := range n.Reasons {
 				codes = append(codes, r.Code)
 			}
-			return "", &provRefusal{Reason: "node_not_eligible", Msg: "il nodo scelto non puo' ricevere la VM", Reasons: codes, Items: n.Reasons}
+			return "", &provRefusal{Reason: "node_not_eligible", Msg: "il nodo scelto non può ricevere la VM", Reasons: codes, Items: n.Reasons}
 		}
 		if p.GPUMapping == "" {
 			return "", nil
@@ -681,7 +681,7 @@ func provPrecheck(c provAPI, cluster int, label string, p *provPlan, now time.Ti
 		for _, cd := range adv.Cards {
 			if cd.Node == p.TargetNode && containsStr(cd.Mappings, p.GPUMapping) {
 				if !cd.Selectable {
-					return "", &provRefusal{Reason: "card_unavailable", Msg: "la scheda scelta non e' disponibile", Reasons: cd.Reasons}
+					return "", &provRefusal{Reason: "card_unavailable", Msg: "la scheda scelta non è disponibile", Reasons: cd.Reasons}
 				}
 				return cardKey(cluster, cd.Node, cd.Addr), nil
 			}
@@ -923,7 +923,7 @@ func runProv(c provAPI, j *provJob, p provPlan, createLock *sync.Mutex, optionsF
 	}
 	if !p.start {
 		if p.disk2 != nil { // formatting needs the guest: the disk stays attached and empty
-			j.warn("mount_skipped", provPhMount, coldMsg("la VM non e' stata avviata: il disco e' collegato ma non formattato"))
+			j.warn("mount_skipped", provPhMount, coldMsg("la VM non è stata avviata: il disco è collegato ma non formattato"))
 		}
 		if p.DHCP {
 			j.warn("dhcp_ip_unknown", provPhAgent, nil)
@@ -993,7 +993,7 @@ func runProv(c provAPI, j *provJob, p provPlan, createLock *sync.Mutex, optionsF
 		needSettle = p.DHCP || diskProbeErr == nil
 	}
 	if needSettle && !waitGuestSettled(c, node, vmid, provTiming.Settle, provTiming.SettlePoll) {
-		j.warn("cloud_init_timeout", provPhAgent, coldMsg("cloud-init non e' terminato in tempo: nella VM non ho toccato niente, utente e disco si fanno dal pannello della VM"))
+		j.warn("cloud_init_timeout", provPhAgent, coldMsg("cloud-init non è terminato in tempo: nella VM non ho toccato niente, utente e disco si fanno dal pannello della VM"))
 		if p.DHCP {
 			j.warn("dhcp_ip_unknown", provPhAgent, nil)
 		}
@@ -1018,11 +1018,11 @@ func runProv(c provAPI, j *provJob, p provPlan, createLock *sync.Mutex, optionsF
 		case err != nil:
 			j.warn("user_failed", provPhUser, agentError(err))
 		case res.ExitCode == 3:
-			j.warn("user_exists", provPhUser, coldMsg("l'utente esiste gia' nella VM: nessuna modifica"))
+			j.warn("user_exists", provPhUser, coldMsg("l'utente esiste già nella VM: nessuna modifica"))
 		case res.ExitCode == 4:
-			j.warn("user_failed", provPhUser, coldMsg("sudo non e' installato nella VM: l'utente non e' stato creato"))
+			j.warn("user_failed", provPhUser, coldMsg("sudo non è installato nella VM: l'utente non è stato creato"))
 		case res.ExitCode != 0:
-			j.warn("user_failed", provPhUser, coldMsg(fmt.Sprintf("lo script e' uscito con codice %d (l'utente non e' stato lasciato a meta')", res.ExitCode)))
+			j.warn("user_failed", provPhUser, coldMsg(fmt.Sprintf("lo script è uscito con codice %d (l'utente non è stato lasciato a meta')", res.ExitCode)))
 		default:
 			j.step(provPhUser, true, p.ExtraUser.Username)
 		}
@@ -1185,7 +1185,7 @@ func startProv(c provAPI, idx int, label string, plan provPlan, optionsFor func(
 	} else if used, err := vmidInUse(c, plan.NewVMID); err != nil {
 		return nil, err
 	} else if used {
-		return nil, &provRefusal{Reason: "vmid_taken", Msg: "VMID gia' in uso"}
+		return nil, &provRefusal{Reason: "vmid_taken", Msg: "VMID già in uso"}
 	}
 	j, err := newProvJob(idx, now)
 	if err != nil {
@@ -1196,8 +1196,8 @@ func startProv(c provAPI, idx int, label string, plan provPlan, optionsFor func(
 	addPending(j.ID, pendingVM{Cluster: idx, Node: plan.TargetNode, VMID: plan.NewVMID, Mem: int64(plan.Memory) << 20, VCPU: plan.Cores})
 	if card != "" {
 		if !reserveCard(card, j.ID) {
-			j.fail(provPhClone, coldMsg("la scheda e' stata appena prenotata da un'altra creazione"))
-			return nil, &provRefusal{Reason: "card_reserved", Msg: "la scheda e' in uso da un'altra creazione in corso"}
+			j.fail(provPhClone, coldMsg("la scheda è stata appena prenotata da un'altra creazione"))
+			return nil, &provRefusal{Reason: "card_reserved", Msg: "la scheda è in uso da un'altra creazione in corso"}
 		}
 		j.card = card
 	}

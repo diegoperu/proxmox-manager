@@ -102,17 +102,17 @@ func ValidNetworkSettings(n *NetworkSettings) error {
 			return fmt.Errorf("rete %d: gateway IPv4 non valido", row)
 		}
 		if !nw.Contains(gw) {
-			return fmt.Errorf("rete %d: il gateway non e' dentro la rete", row)
+			return fmt.Errorf("rete %d: il gateway non è dentro la rete", row)
 		}
 		if gw.Equal(nw.IP) {
-			return fmt.Errorf("rete %d: il gateway non puo' essere l'indirizzo di rete", row)
+			return fmt.Errorf("rete %d: il gateway non può essere l'indirizzo di rete", row)
 		}
 		broadcast := make(net.IP, net.IPv4len)
 		for i := range broadcast {
 			broadcast[i] = nw.IP.To4()[i] | ^nw.Mask[i]
 		}
 		if gw.Equal(broadcast) {
-			return fmt.Errorf("rete %d: il gateway non puo' essere l'indirizzo di broadcast", row)
+			return fmt.Errorf("rete %d: il gateway non può essere l'indirizzo di broadcast", row)
 		}
 		parsed = append(parsed, nw)
 		networks = append(networks, VMNetwork{CIDR: nw.String(), Gateway: gw.String()})

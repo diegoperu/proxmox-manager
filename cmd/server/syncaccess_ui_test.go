@@ -77,7 +77,7 @@ const pending=[];global.api=(path,options)=>new Promise((resolve,reject)=>{asser
  pending[2].reject(new Error('old failure'));await first;assert.equal(ui.d.cluster,'Second');assert.equal(painted.length,2);
  first=ui.load();ui.leave();App.cur='nodes';pending[4].resolve(report);await first;assert.equal(painted.length,2);
  App.cur='nodeprep';first=ui.load();pending[5].reject({status:429,message:'busy'});await first;
- assert(get('np-sync').innerHTML.includes(esc("Controllo gia' in corso")));assert.equal(get('np-sync').attrs['aria-busy'],'false');
+ assert(get('np-sync').innerHTML.includes(esc("Controllo già in corso")));assert.equal(get('np-sync').attrs['aria-busy'],'false');
  first=ui.load();pending[6].reject(new Error('<server unavailable>'));await first;assert.equal(get('np-sync').innerHTML,'&lt;server unavailable&gt;');
  first=ui.load();Auth.epoch++;pending[7].resolve(report);await first;assert.equal(painted.length,2);
  first=ui.load();Auth.locked=true;pending[8].resolve(report);await first;assert.equal(painted.length,2);Auth.locked=false;
@@ -210,7 +210,7 @@ const flush=()=>new Promise(setImmediate);
  pending[3].resolve(ready);await flush();assert.equal(get('np-cluster').textContent,'Controlli pronti');
  assert(get('np-recheck').disabled,'recheck waits for both reports');
  pending[2].reject({status:429,message:'busy'});planLoads[1]();await second;
- assert(get('np-sync').innerHTML.includes(esc("Controllo gia' in corso")));assert.equal(get('np-cluster').textContent,'Controlli pronti');
+ assert(get('np-sync').innerHTML.includes(esc("Controllo già in corso")));assert.equal(get('np-cluster').textContent,'Controlli pronti');
  assert(!get('np-recheck').disabled);assert(!get('np-only').disabled);
 })().catch(error=>{console.error(error);process.exitCode=1;});
 `)

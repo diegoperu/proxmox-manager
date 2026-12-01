@@ -87,7 +87,7 @@ func ValidRAMLimits(r *RAMLimits) error {
 		r.Mode = RAMModeFixed
 	}
 	if r.Mode != RAMModeFixed && r.Mode != RAMModePercent {
-		return errors.New("limiti RAM: modalita' non valida (fixed o percent)")
+		return errors.New("limiti RAM: modalità non valida (fixed o percent)")
 	}
 	if !okGB(r.HostGB, ramMaxGB) {
 		return errors.New("limiti RAM: riserva fissa fuori dai limiti (0-512 GB)")
@@ -99,7 +99,7 @@ func ValidRAMLimits(r *RAMLimits) error {
 		return errors.New("limiti RAM: minimo e massimo fuori dai limiti (0-512 GB)")
 	}
 	if r.Mode == RAMModePercent && r.MaxGB < r.MinGB {
-		return errors.New("limiti RAM: il massimo e' sotto il minimo")
+		return errors.New("limiti RAM: il massimo è sotto il minimo")
 	}
 	if !okGB(r.PerOSDGB, ramMaxPerOSDGB) {
 		return errors.New("limiti RAM: riserva per OSD fuori dai limiti (0-64 GB)")

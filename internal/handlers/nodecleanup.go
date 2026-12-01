@@ -260,9 +260,9 @@ func cleanupManual() []string {
 	return []string{
 		"Verifica e pulisci a mano le vecchie copie degli script in /root: /root/cloud-images, /root/old-scripts-backup-*, rsync_snippets.sh e /root/pmgr-scripts.",
 		"Verifica e dismetti la vecchia sincronizzazione nodo-nodo: /var/lib/pmgr-sync/sync.conf e la chiave sorgente pmgr-sync sul precedente nodo sorgente.",
-		"Verifica e rimuovi le chiavi di sviluppo non piu' necessarie dagli accessi autorizzati.",
+		"Verifica e rimuovi le chiavi di sviluppo non più necessarie dagli accessi autorizzati.",
 		"CONSERVA /etc/pmgr/cluster.conf, /etc/pmgr/ssh_keys.pub e /etc/pmgr/template-password: servono alla creazione dei template.",
-		"CONSERVA /var/lib/pmgr-sync: e' la home dell'utente pmgr-sync.",
+		"CONSERVA /var/lib/pmgr-sync: è la home dell'utente pmgr-sync.",
 	}
 }
 
@@ -286,7 +286,7 @@ func (h *Handler) serveNodeCleanup(w http.ResponseWriter, r *http.Request, idx i
 	lock := syncOpLock(idx)
 	if !lock.TryLock() {
 		w.Header().Set("Retry-After", "10")
-		writeError(w, errors.New("un'altra operazione di sincronizzazione e' in corso"), http.StatusTooManyRequests)
+		writeError(w, errors.New("un'altra operazione di sincronizzazione è in corso"), http.StatusTooManyRequests)
 		return
 	}
 	defer lock.Unlock()

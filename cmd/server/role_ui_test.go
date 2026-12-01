@@ -180,7 +180,7 @@ for(const role of ['reader','operator','admin']){
  for(const page of ['provision','batch']){App.nav(page);assert.equal(App.cur,page);}
  const pages=Palette.base().filter(it=>it.group==='Pagine');
  assert(pages.some(it=>it.label==='Template avanzati'));
- for(const label of ['Nuova VM','Batch'])assert.equal(pages.some(it=>it.label===label),role!=='reader');
+ for(const label of ['Nuova VM','Azioni di massa'])assert.equal(pages.some(it=>it.label===label),role!=='reader');
  assert.equal(pages.some(it=>it.label==='Utenti'),role==='admin');assert.equal(pages.some(it=>it.label==='Registro'),role==='admin');
 }
 let ran=false;Auth.role='reader';Palette.shown=[{minRole:'admin',run(){ran=true;}}];Palette.run(0);assert(!ran);

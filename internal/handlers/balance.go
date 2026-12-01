@@ -753,7 +753,7 @@ func (h *Handler) GetBalance(w http.ResponseWriter, r *http.Request) {
 	g := reportGate(idx)
 	if !g.TryLock() {
 		w.Header().Set("Retry-After", "10")
-		writeError(w, errors.New("un altro calcolo e' in corso su questo cluster: riprova tra qualche secondo"), http.StatusTooManyRequests)
+		writeError(w, errors.New("un altro calcolo è in corso su questo cluster: riprova tra qualche secondo"), http.StatusTooManyRequests)
 		return
 	}
 	defer g.Unlock()

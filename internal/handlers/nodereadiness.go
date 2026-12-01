@@ -236,7 +236,7 @@ func readinessStorageChecks(c readinessAPI, node string, templates []readinessTe
 			}
 		}
 		if !readinessFlag(s.Active, false) || !readinessFlag(s.Enabled, true) {
-			issues = append(issues, "lo storage "+name+" non e' attivo o abilitato")
+			issues = append(issues, "lo storage "+name+" non è attivo o abilitato")
 			bad[name] = true
 		}
 	}
@@ -299,7 +299,7 @@ func readinessStorageChecks(c readinessAPI, node string, templates []readinessTe
 		fc.Detail = "Dipende da snippets_storage."
 	} else if unknown || !complete {
 		fc.Status = "unknown"
-		fc.Detail = "Elenco illeggibile, di solito perche' lo storage non ha il contenuto snippets o manca Datastore.AllocateSpace."
+		fc.Detail = "Elenco illeggibile, di solito perché lo storage non ha il contenuto snippets o manca Datastore.AllocateSpace."
 	} else {
 		fc.Detail = fmt.Sprintf("%d file snippet presenti.", count)
 	}
@@ -527,7 +527,7 @@ func BuildReadiness(c readinessAPI, cluster int, label, token string, now time.T
 	tc := readinessCheckOf("templates", "ok", "Template", fmt.Sprintf("%d template disponibili.", count))
 	if count == 0 {
 		tc.Status = "unknown"
-		tc.Detail = "nessun template: la Nuova VM non e' utilizzabile"
+		tc.Detail = "nessun template: la Nuova VM non è utilizzabile"
 	}
 	if !complete {
 		tc.Status = "unknown"
@@ -570,7 +570,7 @@ type readinessEntry struct {
 }
 
 var readinessEntries sync.Map
-var errReadinessBusy = errors.New("controllo gia' in corso")
+var errReadinessBusy = errors.New("controllo già in corso")
 
 func cachedReadiness(entry *readinessEntry, c readinessAPI, idx int, label, token, identity string, fresh bool) (readinessResult, error) {
 	if !entry.TryLock() {
@@ -621,7 +621,7 @@ func (h *Handler) GetNodeReadiness(w http.ResponseWriter, r *http.Request) {
 
 // withTLSCheck adds the TLS verification state of the cluster (D163) to a copy of the readiness result.
 func withTLSCheck(res readinessResult, configured bool) readinessResult {
-	check := readinessCheckOf("tls", "ok", "Verifica TLS", "Il certificato del cluster e' verificato con la CA configurata.")
+	check := readinessCheckOf("tls", "ok", "Verifica TLS", "Il certificato del cluster è verificato con la CA configurata.")
 	if !configured {
 		check.Status = "warn"
 		check.Detail = "Il certificato del cluster non viene verificato. Attivalo in Impostazioni, Infrastruttura, Verifica TLS del cluster: \"Leggi la CA dal cluster\" e conferma con il comando sul nodo."

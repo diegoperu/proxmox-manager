@@ -467,7 +467,7 @@ func (h *Handler) GetReport(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if errors.Is(err, errReportBusy) {
 			w.Header().Set("Retry-After", "10")
-			writeError(w, errors.New("un altro report e' in corso su questo cluster: riprova tra qualche secondo"), http.StatusTooManyRequests)
+			writeError(w, errors.New("un altro report è in corso su questo cluster: riprova tra qualche secondo"), http.StatusTooManyRequests)
 			return
 		}
 		if err.Error() == errTooManyGuests {

@@ -89,7 +89,7 @@ func buildTLSStatus(cl config.ClusterConfig) tlsStatus {
 		st.NotAfter = ca.NotAfter.UTC().Format("2006-01-02")
 	}
 	if err != nil {
-		st.Check, st.Message = "failed", "Verifica non riuscita: "+err.Error()+". Le connessioni a questo cluster sono bloccate finche' la CA non e' corretta. Se la CA e' stata ruotata (pvecm ca rotate), usa \"Oppure incolla il certificato della CA a mano\" qui sotto."
+		st.Check, st.Message = "failed", "Verifica non riuscita: "+err.Error()+". Le connessioni a questo cluster sono bloccate finché la CA non è corretta. Se la CA è stata ruotata (pvecm ca rotate), usa \"Oppure incolla il certificato della CA a mano\" qui sotto."
 		return st
 	}
 	st.Check, st.Message = "ok", "Certificato del cluster verificato con la CA configurata."
@@ -151,14 +151,14 @@ func (h *Handler) PutClusterTLS(w http.ResponseWriter, r *http.Request) {
 		}
 		if cand.Fingerprint != want {
 			log.Printf("tls: CA fingerprint MISMATCH for cluster %d (%s): node %s, received %s", idx, cl.Label, want, cand.Fingerprint)
-			writeError(w, errors.New("DISCREPANZA: l'impronta letta sul nodo non corrisponde alla CA ricevuta dal cluster (possibile intercettazione, oppure il comando e' stato eseguito su un altro cluster). Nulla e' stato salvato"), http.StatusConflict)
+			writeError(w, errors.New("DISCREPANZA: l'impronta letta sul nodo non corrisponde alla CA ricevuta dal cluster (possibile intercettazione, oppure il comando è stato eseguito su un altro cluster). Nulla è stato salvato"), http.StatusConflict)
 			return
 		}
 		norm = cand.pem
 	}
 	// Never store a CA the cluster does not actually use: the check is made now, before saving.
 	if _, err := probeTLS(cl.URL, norm); err != nil {
-		writeError(w, errors.New("la CA non corrisponde al cluster: "+err.Error()+"; nulla e' stato salvato"), http.StatusConflict)
+		writeError(w, errors.New("la CA non corrisponde al cluster: "+err.Error()+"; nulla è stato salvato"), http.StatusConflict)
 		return
 	}
 	if err := config.SetClusterTLSCA(idx, norm); err != nil {
@@ -206,7 +206,7 @@ func (h *Handler) tlsCandidate(ctx context.Context, cl config.ClusterConfig) (tl
 	raw, err := c.Get("/nodes")
 	if err != nil {
 		if cl.TLSCA != "" {
-			return tlsCandidate{}, errors.New("il cluster non supera la verifica con la CA configurata: se la CA e' stata ruotata usa l'incolla manuale del certificato (non invia il token)")
+			return tlsCandidate{}, errors.New("il cluster non supera la verifica con la CA configurata: se la CA è stata ruotata usa l'incolla manuale del certificato (non invia il token)")
 		}
 		return tlsCandidate{}, errors.New("impossibile leggere i nodi del cluster")
 	}

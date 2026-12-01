@@ -136,7 +136,7 @@ func syncStateOf(err error) (state, message string) {
 	case errors.Is(err, nodessh.ErrGateDenied):
 		return "gate_denied", "Il comando ristretto del nodo ha rifiutato la richiesta: rilancia il comando di preparazione."
 	case errors.Is(err, nodessh.ErrHostKeyChanged):
-		return "host_key_changed", "ATTENZIONE: la chiave del nodo non e' piu' quella confermata. Verifica sul nodo prima di confermarne una nuova."
+		return "host_key_changed", "ATTENZIONE: la chiave del nodo non è più quella confermata. Verifica sul nodo prima di confermarne una nuova."
 	case errors.Is(err, nodessh.ErrUnreachable):
 		return "unreachable", "Nodo non raggiungibile via SSH dal manager (porta 22)."
 	}
@@ -159,7 +159,7 @@ var setupScriptSHA256 = func() string {
 func setupCommands(key nodessh.PublicKey, from []string, build buildinfo.BuildInfo) syncSetup {
 	s := syncSetup{Commands: []string{}, ScriptSHA256: setupScriptSHA256,
 		Note: "Da eseguire come root su OGNI nodo. L'ultimo comando controlla che lo script sia esattamente quello di questa versione del manager (SHA-256) e solo allora lo esegue. " +
-			"Il comando riscrive le chiavi ammesse per pmgr-sync: dopo, solo il manager puo' scrivere su quel nodo (D159)."}
+			"Il comando riscrive le chiavi ammesse per pmgr-sync: dopo, solo il manager può scrivere su quel nodo (D159)."}
 	if key.Line == "" {
 		s.Reason = "Chiave del manager non disponibile."
 		return s
@@ -173,8 +173,8 @@ func setupCommands(key nodessh.PublicKey, from []string, build buildinfo.BuildIn
 		s.Commands = append(s.Commands, "curl -fsSL --proto '=https' --tlsv1.2 -o "+setupScriptPath+
 			" https://raw.githubusercontent.com/"+updateRepo+"/"+build.Commit+"/tools/pmgr-sync/pmgr-sync-setup.sh")
 	} else {
-		s.Note += " Questa versione del manager non e' una build di un commit pubblicato: copia a mano tools/pmgr-sync/pmgr-sync-setup.sh della stessa versione in " +
-			setupScriptPath + " (e' anche allegato a ogni release)."
+		s.Note += " Questa versione del manager non è una build di un commit pubblicato: copia a mano tools/pmgr-sync/pmgr-sync-setup.sh della stessa versione in " +
+			setupScriptPath + " (è anche allegato a ogni release)."
 	}
 	s.Commands = append(s.Commands,
 		"printf '%s\\n' '"+key.Line+"' > /root/pmgr-manager.pub",
@@ -265,7 +265,7 @@ func checkSyncNode(ctx context.Context, ssh nodeSSH, n syncNode, haveKey bool) (
 	st.Files, st.Truncated, st.Invalid, st.Digest = len(listing.Entries), listing.Truncated, listing.Invalid, listing.Digest()
 	st.Message = fmt.Sprintf("Il comando ristretto risponde: %d file in snippets e pmgr-scripts.", st.Files)
 	if st.Invalid > 0 || st.Truncated {
-		st.Message += " Alcune righe dell'elenco non sono valide o l'elenco e' troncato."
+		st.Message += " Alcune righe dell'elenco non sono valide o l'elenco è troncato."
 	}
 	return st, listing
 }
@@ -341,7 +341,7 @@ func (h *Handler) GetSyncAccess(w http.ResponseWriter, r *http.Request) {
 	e := v.(*syncAccessEntry)
 	if !e.TryLock() {
 		w.Header().Set("Retry-After", "10")
-		writeError(w, errors.New("controllo gia' in corso"), http.StatusTooManyRequests)
+		writeError(w, errors.New("controllo già in corso"), http.StatusTooManyRequests)
 		return
 	}
 	defer e.Unlock()
@@ -521,7 +521,7 @@ func (h *Handler) syncForgetTarget(w http.ResponseWriter, r *http.Request, node 
 	return addr, true
 }
 
-var errSyncForgetChanged = errors.New("l'indirizzo del nodo e' cambiato: ricontrolla")
+var errSyncForgetChanged = errors.New("l'indirizzo del nodo è cambiato: ricontrolla")
 
 func syncForgetAddress(c clusterStatusAPI, node, fallback string) (string, error) {
 	if !nodeNamePattern.MatchString(node) || !nodessh.ValidAddress(fallback) {

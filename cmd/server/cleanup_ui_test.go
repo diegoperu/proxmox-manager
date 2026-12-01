@@ -25,7 +25,7 @@ func TestCleanupHelpers(t *testing.T) {
 const assert=require('node:assert/strict'),{classWord,nodeSummary}=CleanupHelpers;
 assert.equal(classWord('removable'),'rimovibile');assert.equal(classWord('in_use'),'IN USO: non cancellare');
 for(const value of ['unknown','constructor','__proto__','<script>',null])assert.equal(classWord(value),'non verificabile: non cancellare');
-assert.equal(nodeSummary({state:'ok',files:[]}),"nessun file in piu'");
+assert.equal(nodeSummary({state:'ok',files:[]}),"nessun file in più");
 assert.equal(nodeSummary({state:'ok',files:[{}],removable:2,in_use:3,unknown:4}),'2 rimovibili · 3 in uso · 4 non verificabili');
 assert.equal(nodeSummary({state:'offline',message:'Spento'}),'Spento');assert.equal(nodeSummary(null),'Nodo non pronto.');
 `)
@@ -53,7 +53,7 @@ const pending=[];global.api=(path,options)=>new Promise((resolve,reject)=>{
  pending[2].reject(new Error('old failure'));await first;assert.equal(ui.d.cluster,'Next');
  first=ui.load();ui.leave();App.cur='nodes';pending[4].resolve(cleanup);await first;assert.equal(ui.d,null);
  App.cur='nodeprep';first=ui.load();pending[5].reject({status:429,message:'busy'});await first;
- assert(walk(get('np-cleanup')).some(n=>n.textContent.includes("Operazione gia' in corso")));
+ assert(walk(get('np-cleanup')).some(n=>n.textContent.includes("Operazione già in corso")));
  assert.equal(get('np-cleanup').attrs['aria-busy'],'false');
  const retry=walk(get('np-cleanup')).find(n=>n.tag==='button');retry.events.click();
  pending[6].reject(new Error('<img src=x onerror=alert(1)>'));await new Promise(setImmediate);
@@ -82,7 +82,7 @@ for(const role of ['reader','operator','admin']){
  assert(all.some(n=>n.textContent==='VM e template: '+hostile+' · e altri 20'));
  assert(all.some(n=>n.textContent==='3 configurazioni di VM e template lette · 1 non verificate'));
  assert(all.some(n=>n.attrs.role==='alert'&&n.textContent.includes('gli snippet non possono essere rimossi')));
- assert(all.some(n=>n.textContent==="nessun file in piu'"));
+ assert(all.some(n=>n.textContent==="nessun file in più"));
  for(const word of ['✓ rimovibile','✕ IN USO: non cancellare','? non verificabile: non cancellare'])assert(all.some(n=>n.textContent.trim()===word));
  assert(all.some(n=>n.textContent==='Da eseguire come root su '+hostile+': copia di sicurezza, poi cancellazione dei soli file rimovibili'));
  assert(all.some(n=>n.tag==='details'&&!n.open));

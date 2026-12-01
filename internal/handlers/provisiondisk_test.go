@@ -13,7 +13,7 @@ func TestProvisionMountWarningCarriesTheReason(t *testing.T) {
 		blank []string
 		want  string
 	}{
-		"no disk":   {[]string{}, "non e' comparso"},
+		"no disk":   {[]string{}, "non è comparso"},
 		"two disks": {[]string{"vdb", "vdc"}, "2 dischi vuoti"},
 	} {
 		f := newFakeProv()
