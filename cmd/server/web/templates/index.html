@@ -5662,9 +5662,16 @@ const HomeHelpers={
   },
   // una barra a larghezza piena, un segmento per nodo: forma (righe, tratteggio) oltre al colore
   nodeBar(c){
-    const word=s=>s==='hot'?'carico alto':s==='down'?'non risponde':'in linea';
     const list=c.reachable?(c.nodes||[]):[{name:'',state:'down'},{name:'',state:'down'},{name:'',state:'down'}];
-    return list.map(x=>`<i class="${x.state==='ok'?'':esc(x.state)}"${x.name?` title="${esc(x.name)} · ${word(x.state)}"`:''}></i>`).join('');
+    // solo i segmenti con un problema hanno il motivo (title); un nodo in linea e senza carico alto non ne ha
+    const why=x=>{
+      if(!x.name)return '';
+      if(x.state==='down')return x.name+' non risponde';
+      if(x.state!=='hot')return '';
+      const hot=(c.hot||[]).filter(h=>h.node===x.name).map(h=>`${h.what==='ram'?'RAM':'CPU'} al ${h.pct}%`);
+      return x.name+': '+(hot.join(', ')||'carico alto');
+    };
+    return list.map(x=>{const t=why(x);return `<i class="${x.state==='ok'?'':esc(x.state)}"${t?` title="${esc(t)}"`:''}></i>`;}).join('');
   },
   partial(parts){
     const words=parts.map(p=>p==='tasks'?'task':p==='ceph'?'Ceph':'GPU');
