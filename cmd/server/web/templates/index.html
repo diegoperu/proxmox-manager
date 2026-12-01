@@ -274,7 +274,7 @@ button.nd-name{background:none;border:0;color:inherit;padding:0;cursor:pointer;t
 .home-nodes-t{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--text3);margin-top:5px;min-height:1.4em}
 .home-chips{display:flex;gap:8px;margin-top:auto}
 .home-chips>span{flex:1;min-width:0;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:5px 8px;display:flex;flex-direction:column;line-height:1.25;font-variant-numeric:tabular-nums}
-.home-chips small{color:var(--text3);font-size:10px}
+.home-chips small{color:var(--text3);font-size:11px}
 .home-chips b{font-size:13.5px;font-weight:600;color:var(--text)}
 .home-partial{font-size:11px;color:var(--text3)}
 .npanel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-card);overflow:hidden;margin-bottom:26px}
@@ -1128,7 +1128,9 @@ body.auth-pending :is(#topbar,#sidebar,#main,#skip-link,#con-wrap){visibility:hi
 #user-popup{z-index:1100}
 @media(max-width:1180px){.topbar .pal-btn{min-width:0}.topbar .pal-btn span,.topbar .pal-btn kbd,.topbar .conn span{display:none}.topbar .brand{width:auto}#user-button{max-width:160px}}
 @media(max-width:850px){.topbar .brand,#refresh-sel{display:none}.topbar .rl-lbl{display:none}}
-@media(max-width:650px){.topbar{gap:6px}.topbar .conn{display:none}.topbar .pal-btn{margin-left:auto}#cluster-select{min-width:70px!important;max-width:84px}.topbar .crumb{display:none}#user-button{max-width:112px}.auth-screen{padding:12px}.auth-card{padding:20px}}
+@media(max-width:650px){.topbar{gap:6px}.topbar .conn{display:none}.topbar .pal-btn{margin-left:auto}#cluster-select{min-width:70px!important;max-width:84px}.topbar .crumb{display:none}#user-button{max-width:96px;overflow:hidden;text-overflow:ellipsis}.topbar>*{min-width:0}.auth-screen{padding:12px}.auth-card{padding:20px}}
+@media(max-width:400px){#user-button{max-width:72px}#cluster-select{max-width:72px!important}.topbar{gap:4px;padding:0 8px}}
+@media(max-width:340px){#arch-chip{display:none}#cluster-select{max-width:64px!important}}
 @media(pointer:coarse){.user-menu [role=menuitem],.topbar .pal-btn{min-height:44px}.topbar .pal-btn{min-width:44px}}
 /* Role visibility is a convenience; routeAccess remains the authority. */
 html:not(.role-operator):not(.role-admin) [data-min-role="operator"],
@@ -1797,6 +1799,11 @@ html.role-admin .role-readonly{display:none!important}
     <div class="page" id="page-users">
       <div class="panel"><div class="panel-h"><h2>Account del manager</h2><button type="button" class="btn ba sm" data-min-role="admin" onclick="Users.newUser()">Nuovo utente</button></div>
       <div class="tw"><table id="users-table"><caption class="sr">Utenti del manager</caption><thead><tr><th scope="col">Nome</th><th scope="col">Ruolo</th><th scope="col">Stato</th><th scope="col">Creato</th><th scope="col">Azioni</th></tr></thead><tbody id="users-body"></tbody></table></div></div>
+      <div class="panel" id="users-roles"><div class="panel-h"><h2>Cosa può fare ogni ruolo</h2></div><dl class="dl" style="padding:4px 16px 14px">
+        <dt>Lettore</dt><dd>consulta tutte le pagine (nodi, VM, Ceph, GPU, report) ma non può cambiare nulla.</dd>
+        <dt>Operatore</dt><dd>in più avvia, spegne e riavvia le VM, ne crea di nuove, usa le azioni di massa, gli snapshot, la console, i dischi e gli utenti dentro le VM e i gruppi.</dd>
+        <dt>Amministratore</dt><dd>in più sposta le VM (Bilanciamento), assegna le GPU, gestisce nodi, cluster, impostazioni, template avanzati, utenti e registro. Le azioni più delicate (eliminare una VM, riavviare un nodo, modificare account o cluster) chiedono anche il codice dell'app di autenticazione.</dd>
+      </dl></div>
     </div>
     <div class="page" id="page-settings">
       <div class="set">
