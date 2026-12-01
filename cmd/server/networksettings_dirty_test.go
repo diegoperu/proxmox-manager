@@ -26,6 +26,7 @@ global.location={hash:'#/settings/infra'};
 global.history={pushState(a,b,h){location.hash=h;},replaceState(a,b,h){location.hash=h;}};
 let confirmation,confirmations=0;
 global.askConfirm=(options,ok)=>{confirmation={options,ok};confirmations++;};
+global.apiCached=async()=>[];
 global.toast=()=>{};global.closeModal=()=>{};global.errBox=message=>esc(message);
 global.Ceph={stop(){},probe(){}};global.Gpu={probe(){}};
 global.VMs={clearCache(){},detail(){}};global.Nodes={};global.Batch={};
@@ -52,6 +53,8 @@ ui.render=settings=>{
  nodes.set('ns-manager-from',{...element(),children:(settings.manager_from??[]).map(managerRow),querySelectorAll(){return this.children;},insertAdjacentHTML(){this.children.push(managerRow(''));this.lastElementChild=this.children.at(-1);}});
  get('ns-profile').value=settings.snippet_profile||'standard';
  get('ns-ip-mode').value=settings.ip_mode||'static';
+ const ram=validateRAMLimits(settings.ram);get('ns-ram-mode').value=ram.mode;
+ for(const key of ['host_gb','percent','min_gb','max_gb','per_osd_gb'])get('ns-ram-'+key).value=String(ram[key]);
  render(settings);
 };
 const edit=(id,value)=>{get(id).value=value;get('ns-form').events.input();};
@@ -69,6 +72,24 @@ let saved=empty();global.api=async()=>structuredClone(saved);
  assert(get('ns-editor').innerHTML.includes('Indirizzi delle VM nuove'));
  assert(get('ns-editor').innerHTML.includes('data-ip-mode="static" class="on" aria-pressed="true"'));
  assert.equal(ui.read().ip_mode,'static');
+ assert(get('ns-editor').innerHTML.includes('Memoria riservata ai nodi'));
+ const fieldIDs=[...get('ns-editor').innerHTML.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(fieldIDs).size,fieldIDs.length,'unique control IDs');
+ assert(get('ns-editor').innerHTML.includes('data-min-role="admin" type="button" data-ram-mode="fixed"'));
+ assert.deepEqual(ui.read().ram,defaultRAMLimits());
+ const ramButton=ramMode=>({target:{closest:()=>({hasAttribute:a=>a==='data-ram-mode',dataset:{ramMode}})}});
+ for(const role of ['reader','operator']){Auth.role=role;ui.click(ramButton('percent'));assert.equal(ui.read().ram.mode,'fixed');assert(!ui.isDirty());}
+ Auth.role='admin';ui.click(ramButton('invalid'));assert(!ui.isDirty());
+ ui.click(ramButton('percent'));assert(ui.isDirty());assert.equal(ui.read().ram.mode,'percent');
+ assert(get('ns-ram-fixed-fields').hidden);assert(!get('ns-ram-percent-fields').hidden);assert(ui.guardLeave(()=>{}));
+ let ramWrites=0;global.api=async(path,options)=>{ramWrites++;saved=JSON.parse(options.body);return {status:'ok'};};
+ await ui.save();assert.equal(ramWrites,1);assert.equal(saved.ram.mode,'percent');assert(!ui.isDirty());
+ edit('ns-ram-percent','51');await ui.save();assert.equal(ramWrites,1);assert(get('ns-save-error').textContent.includes('percentuale'));
+ global.api=async()=>structuredClone(saved);await ui.cancel();assert.equal(ui.read().ram.percent,12.5);assert(!ui.isDirty());
+ global.api=async(path,options)=>{saved=JSON.parse(options.body);return {status:'ok'};};
+ ui.click(ramButton('fixed'));await ui.save();assert.equal(saved.ram.mode,'fixed');
+ edit('ns-ram-host_gb','9');assert(ui.isDirty());edit('ns-ram-host_gb','8');assert(!ui.isDirty());
+ saved=empty();ui.render(saved);
+
  for(const role of ['reader','operator']){Auth.role=role;ui.click(modeButton('dhcp'));assert.equal(ui.read().ip_mode,'static');assert(!ui.isDirty());}
  Auth.role='admin';ui.click(modeButton('unexpected'));assert(!ui.isDirty());
  for(const mode of ['dhcp','both']){

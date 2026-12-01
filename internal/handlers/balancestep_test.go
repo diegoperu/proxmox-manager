@@ -272,7 +272,7 @@ func TestStepRefusesReservesUnderTheExecutionMinimum(t *testing.T) {
 	}
 	// exactly the minimum, and per-OSD 0, are executable
 	ok, _ := parseBalanceQuery(query("cold", "1", "host_reserve_gb", "8", "per_osd_gb", "0", "reserve", "n2:8"))
-	if !ok.execReserveOK() {
+	if !ok.execReserveOK(nil) {
 		t.Fatal("8 GB must be executable")
 	}
 }

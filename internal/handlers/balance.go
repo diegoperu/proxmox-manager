@@ -53,20 +53,52 @@ type balanceQuery struct {
 	P        balance.Params
 	Reserves map[string]int64 // node -> bytes (explicit reserve, replaces host + per OSD)
 	Fresh    bool             // ignore the cached static facts
+	// Explicit: host_reserve_gb or per_osd_gb came with the request (simulation over the cluster's configured limits).
+	Explicit bool
 }
 
-// balanceMinExecReserve: a plan computed with a smaller host reserve (0 is allowed: "what if") is a simulation only.
-// Executing it could fill a node up to its physical RAM, so POST /api/balance/step refuses it (decision 2026-11-04).
-const balanceMinExecReserve = 8 * balance.GiB
+// balanceExecFloor: whatever the configuration says, a plan with a smaller reserve than this is a simulation only
+// (0 is allowed as "what if"). Executing it could fill a node up to its physical RAM (decision 2026-11-04, D180).
+const balanceExecFloor = 1 * balance.GiB
 
-// execReserveOK: the host reserve and every explicit per-node reserve must be at least balanceMinExecReserve.
-// The per-OSD part only adds to the host reserve, so it cannot bring a node under the minimum.
-func (q balanceQuery) execReserveOK() bool {
-	if q.P.HostReserve < balanceMinExecReserve {
+// execMinReserve (D180): the minimum reserve to EXECUTE a plan is the value the administrator configured for the
+// cluster (fixed: the host reserve; percent: its minimum), never below balanceExecFloor.
+func execMinReserve(lim *config.RAMLimits) int64 {
+	d := config.DefaultRAMLimits()
+	if lim == nil {
+		lim = &d
+	}
+	min := lim.HostGB
+	if lim.Mode == config.RAMModePercent {
+		min = lim.MinGB
+	}
+	b := int64(math.Round(min * float64(balance.GiB)))
+	if b < balanceExecFloor {
+		b = balanceExecFloor
+	}
+	return b
+}
+
+// execReserveOK: an explicit host reserve and every explicit per-node reserve of the request must reach the
+// minimum of the cluster. Without explicit values the configured reserves are used and they are the minimum.
+// The per-OSD part only adds, so it cannot bring a node under the minimum.
+func (q balanceQuery) execReserveOK(lim *config.RAMLimits) bool {
+	min := execMinReserve(lim)
+	if q.Explicit && q.P.HostReserve < min {
 		return false
 	}
-	for _, b := range q.Reserves {
-		if b < balanceMinExecReserve {
+	for n, b := range q.Reserves {
+		m := min
+		if lim != nil {
+			if gb, ok := lim.Nodes[n]; ok {
+				if v := int64(math.Round(gb * float64(balance.GiB))); v > balanceExecFloor {
+					m = v
+				} else {
+					m = balanceExecFloor
+				}
+			}
+		}
+		if b < m {
 			return false
 		}
 	}
@@ -90,7 +122,7 @@ func (q balanceQuery) key() string {
 		}
 		return strings.Join(out, ",")
 	}
-	return fmt.Sprintf("%d|%d|%t|%t|%d|%g|%g|%g|%s|%s|%s|%s", q.P.HostReserve, q.P.PerOSD, q.P.CountStopped, q.P.Cold, q.P.MaxSteps,
+	return fmt.Sprintf("%t|%d|%d|%t|%t|%d|%g|%g|%g|%s|%s|%s|%s", q.Explicit, q.P.HostReserve, q.P.PerOSD, q.P.CountStopped, q.P.Cold, q.P.MaxSteps,
 		q.P.VCPUPerCore, q.P.CPUWarnPct, q.P.MinGainPts, strings.Join(ev, ","), strings.Join(rs, ","), ids(q.P.Only), ids(q.P.ColdVMs))
 }
 
@@ -120,6 +152,7 @@ func parseBalanceQuery(q func(string) string) (balanceQuery, error) {
 		}
 		return int64(math.Round(v * float64(balance.GiB))), nil
 	}
+	out.Explicit = q("host_reserve_gb") != "" || q("per_osd_gb") != ""
 	if out.P.HostReserve, err = gb("host_reserve_gb", out.P.HostReserve, 512); err != nil {
 		return out, err
 	}
@@ -565,7 +598,7 @@ func buildBalance(c balanceAPI, clusterLabel string, idx int, q balanceQuery, no
 	}
 
 	meta := balanceMeta{Cluster: clusterLabel, GeneratedAt: now.Unix(), Partial: []string{},
-		ExecAllowed: q.execReserveOK(), ExecMinReserveGB: balanceMinExecReserve / balance.GiB}
+		ExecAllowed: q.execReserveOK(clusterRAMLimits(idx)), ExecMinReserveGB: (execMinReserve(clusterRAMLimits(idx)) + balance.GiB - 1) / balance.GiB}
 
 	// HA: a guest under HA is placed by the HA manager, not by us
 	haSet := map[string]bool{}
@@ -647,11 +680,14 @@ func buildBalance(c balanceAPI, clusterLabel string, idx int, q balanceQuery, no
 	}
 	runLimited(jobs)
 
+	lim := clusterRAMLimits(idx)
 	in := make([]balance.Node, 0, len(nodes))
 	for i, n := range nodes {
 		res := int64(-1)
 		if b, ok := q.Reserves[n.name]; ok {
 			res = b
+		} else if !q.Explicit {
+			res = lim.Reserve(n.name, n.mem, osds[n.name])
 		}
 		if nodeCPU[i] >= 0 {
 			meta.CPUKnown = true

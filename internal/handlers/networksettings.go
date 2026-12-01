@@ -45,6 +45,10 @@ func (h *Handler) GetNetworkSettings(w http.ResponseWriter, r *http.Request) {
 	if settings.IPMode == "" {
 		settings.IPMode = "static"
 	}
+	if settings.RAM == nil {
+		d := config.DefaultRAMLimits()
+		settings.RAM = &d
+	}
 	writeJSON(w, settings)
 }
 

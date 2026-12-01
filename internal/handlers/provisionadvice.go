@@ -300,12 +300,13 @@ func buildAdvice(c balanceAPI, inv *GPUInventory, label string, q adviceQuery, r
 		}
 	}
 	runLimited(jobs)
+	lim := clusterRAMLimits(q.Cluster)
 	in := make([]balance.Node, 0, len(nodes))
 	for i, n := range nodes {
 		if cpu[i] >= 0 {
 			meta.CPUKnown = true
 		}
-		in = append(in, balance.Node{Name: n.name, Online: n.online, MemTotal: n.mem, Cores: int(n.cores), OSDs: osds[n.name], CPUP95: cpu[i], Reserve: -1, Arch: arch[i]})
+		in = append(in, balance.Node{Name: n.name, Online: n.online, MemTotal: n.mem, Cores: int(n.cores), OSDs: osds[n.name], CPUP95: cpu[i], Reserve: lim.Reserve(n.name, n.mem, osds[n.name]), Arch: arch[i]})
 	}
 	// D168: the clone runs on the template's architecture, the one of the node holding the template
 	tplArch := ""

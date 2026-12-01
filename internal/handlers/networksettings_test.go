@@ -20,7 +20,7 @@ func TestNetworkSettingsAPI(t *testing.T) {
 	r.Put("/api/clusters/{idx}", h.UpdateCluster)
 	path := "/api/clusters/0/network-settings"
 	w := reportRequest(r, "GET", path, "")
-	if w.Code != 200 || w.Body.String() != `{"networks":[],"dns":[],"search_domain":"","manager_from":[],"snippet_profile":"standard","ip_mode":"static"}`+"\n" {
+	if w.Code != 200 || w.Body.String() != `{"networks":[],"dns":[],"search_domain":"","manager_from":[],"snippet_profile":"standard","ip_mode":"static","ram":{"mode":"fixed","host_gb":8,"percent":12.5,"min_gb":2,"max_gb":8,"per_osd_gb":4,"nodes":{}}}`+"\n" {
 		t.Fatalf("empty %d %s", w.Code, w.Body)
 	}
 	body := `{"networks":[{"cidr":"10.75.4.0/24","gateway":"10.75.4.254"}],"dns":["2001:0DB8::1"],"search_domain":"EXAMPLE.COM"}`
@@ -61,7 +61,10 @@ func TestNetworkSettingsAPI(t *testing.T) {
 	}
 	w = reportRequest(r, "GET", path, "")
 	var got config.NetworkSettings
-	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || !reflect.DeepEqual(&got, want) {
+	wantGet := *want
+	d := config.DefaultRAMLimits() // GET shows the built-in limits when none are saved
+	wantGet.RAM = &d
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || !reflect.DeepEqual(&got, &wantGet) {
 		t.Fatalf("GET %v %+v", err, got)
 	}
 	for _, mode := range []string{"dhcp", "both", "static", ""} {
