@@ -43,7 +43,7 @@ var routeAccess = map[string]access{
 	"GET /static/*": open_,
 
 	// Accounts: login and first-start setup are public by nature; me/logout check the session themselves.
-	"POST /api/auth/login": open_, "POST /api/auth/logout": open_, "GET /api/auth/me": open_,
+	"POST /api/auth/login": open_, "POST /api/auth/logout": open_, "GET /api/auth/me": open_, "GET /api/auth/logo": open_, "PUT /api/branding/login-logo": admin,
 	"GET /api/auth/setup": open_, "POST /api/auth/setup/totp": open_, "POST /api/auth/setup/complete": open_,
 	"POST /api/auth/password": reader,
 

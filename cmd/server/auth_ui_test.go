@@ -138,7 +138,8 @@ function response(status,body,headers={}){responses.push(()=>({status,ok:status>
 func TestAuthUILifecycle(t *testing.T) {
 	source := authUISource(t, "// pmgr:auth-ui:begin", "// Librerie incorporate") +
 		authUISource(t, "const FOCUSABLE=", "// Riga di errore") +
-		authUISource(t, "const App={", "// DMESG:")
+		authUISource(t, "const App={", "// DMESG:") +
+		authUISource(t, "// pmgr:login-logo:begin", "// pmgr:login-logo:end")
 	runAuthUI(t, source+`
 const assert=require('node:assert/strict');
 const nodes=new Map(),toasts=[],requests=[],replies=[];let reloads=0,stops=0,boots=0;
@@ -187,11 +188,13 @@ function form(values){
  // Fresh login runs the normal boot.
  reply(200,me);await Auth.login(form({username:'dev',password:'private-password',code:'123456'}));assert.equal(boots,2);
  // Session expiration keeps DOM data underneath, stops refresh, rejects the request, and never replays it.
+ LoginLogoUI.busy=true;LoginLogoUI.reading=true;LoginLogoUI.image='previous-image';LoginLogoUI.sync();assert(get('login-logo-file').disabled);
  get('main').innerHTML='current page';reply(401,{login:true});const before=requests.length;
  await assert.rejects(api('/nodes',{method:'POST',body:'{}',quiet:true}),e=>e.status===401);
  assert(Auth.locked);assert(!AutoRefreshUI.started);assert.equal(get('main').innerHTML,'current page');assert(get('main').inert);assert.equal(get('auth-screen').attrs.role,'dialog');assert.equal(get('auth-title').textContent,'Sessione scaduta');
  reply(200,me);await Auth.login(form({username:'dev',password:'private-password',code:'123456'}));
  assert.equal(requests.length-before,2);assert.equal(boots,2);assert(!AutoRefreshUI.started);assert.equal(get('main').innerHTML,'current page');assert(!get('main').inert);assert.equal(_tc.size,0);
+ assert(!LoginLogoUI.busy);assert(!LoginLogoUI.reading);assert.equal(LoginLogoUI.image,'');assert(!get('login-logo-file').disabled);
  // Modal cancellation and submission settle the original challenge and clear the input.
  const cancel=Auth.promptStep();get('auth-step-code').value='123456';closeModal('mauth-step');await assert.rejects(cancel,/Azione annullata/);assert.equal(get('auth-step-code').value,'');
  const challenge=Auth.promptStep();Auth.submitStep(form({code:'654321'}));assert.equal(await challenge,'654321');assert.equal(Auth.step,null);
@@ -214,8 +217,10 @@ function form(values){
  Auth.accept(me);const password=form({old:'old-password',new:'new-password',repeat:'new-password',code:'654321'});
  reply(403,{error:'password attuale o codice non validi'});await Auth.password(password);assert.equal(password.error.textContent,'password attuale o codice non validi');assert.equal(password.elements.old.value,'');assert.equal(password.elements.code.value,'');
  // Logout is CSRF-protected; reload clears every closure cache and pending task.
+ LoginBrand.update({mode:'replace',version:'321'});
  _tc.set('old',{});Palette.data={old:true};reply(200,{ok:true});await Auth.logout();
  assert.equal(requests.at(-1).url,'/api/auth/logout');assert.equal(requests.at(-1).headers.get('X-CSRF-Token'),me.csrf);assert.equal(Auth.csrf,'');assert.equal(Auth.username,'');assert.equal(_tc.size,0);assert.equal(Palette.data,null);assert.equal(reloads,2);assert.equal(replies.length,0);
+ assert.equal(document.documentElement.dataset.loginLogoV,'321');assert(get('auth-brand').innerHTML.includes('src="/api/auth/logo?v=321"'));assert(get('auth-brand').innerHTML.includes('class="sr"'));
 })().catch(e=>{console.error(e);process.exitCode=1;});
 `)
 }

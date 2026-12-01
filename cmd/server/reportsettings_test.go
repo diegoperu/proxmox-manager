@@ -191,6 +191,7 @@ func TestSettingsTabsAndClusterBinding(t *testing.T) {
 const assert=require('node:assert/strict');
 const elements=new Map(),listeners={};
 global.Auth={locked:false};global._IS_CONSOLE=false;
+global.LoginLogoUI={revision:0,receive(){}};
 global.document={getElementById(id){if(!elements.has(id))elements.set(id,{innerHTML:'',value:'',style:{},options:[],classList:{contains:()=>false,toggle(){}},setAttribute(k,v){this[k]=v;}});return elements.get(id);},querySelectorAll:()=>[]};
 global.window={addEventListener:(event,fn)=>listeners[event]=fn};
 global.location={hash:'#/settings'};

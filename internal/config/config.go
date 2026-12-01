@@ -54,6 +54,8 @@ type Config struct {
 	GPUModels map[string]GPUModel `json:"gpu_models,omitempty"`
 	// SoftTemplates: saved cloud-init package profiles (ROADMAP 29), see softtemplates.go.
 	SoftTemplates []SoftTemplate `json:"soft_templates,omitempty"`
+	// LoginLogo: custom logo of the login page (the image itself is stored by internal/branding); nil = none.
+	LoginLogo *LoginLogo `json:"login_logo,omitempty"`
 	// SSHDir holds the manager's SSH key for the nodes (pmgr-sync) and the pinned node host keys (onboarding
 	// step 3). Created with mode 0700 on first use; relative paths are relative to the working directory.
 	SSHDir string `json:"ssh_dir,omitempty"`
@@ -104,6 +106,9 @@ func ValidRefresh(n int) bool {
 	}
 	return false
 }
+
+// Path is the configuration file (the logo of the login page is stored in a folder next to it).
+func Path() string { return cfgPath }
 
 var cfgPath = "config.json" // a variable only so that tests can point it to a temporary directory
 
@@ -219,6 +224,10 @@ func Get() Config {
 	}
 	c.GPUModels = copyGPUModels(current.GPUModels)
 	c.SoftTemplates = copySoft(current.SoftTemplates)
+	if current.LoginLogo != nil {
+		v := *current.LoginLogo
+		c.LoginLogo = &v
+	}
 	return c
 }
 

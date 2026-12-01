@@ -10,6 +10,7 @@ import (
 	"net/netip"
 	"os"
 	"path"
+	"strconv"
 	"strings"
 	"time"
 
@@ -149,6 +150,16 @@ func injectRootClasses(page []byte, theme, density string) []byte {
 	return bytes.Replace(page, []byte(`<html lang="it">`), []byte(`<html lang="it" class="`+strings.Join(classes, " ")+`">`), 1)
 }
 
+// injectLoginLogo marks the page when a custom login logo is set: the login screen (drawn before any API call)
+// reads data-login-logo ("beside" | "replace") and data-login-logo-v (cache busting) from <html>.
+func injectLoginLogo(page []byte, l *config.LoginLogo) []byte {
+	if l == nil || !config.ValidLogoMode(l.Mode) || l.Version <= 0 {
+		return page
+	}
+	attrs := ` data-login-logo="` + l.Mode + `" data-login-logo-v="` + strconv.FormatInt(l.Version, 10) + `"`
+	return bytes.Replace(page, []byte(`<html lang="it"`), []byte(`<html lang="it"`+attrs), 1)
+}
+
 func serveIndex(w http.ResponseWriter, r *http.Request) {
 	b, err := fs.ReadFile(staticFiles, "web/templates/index.html")
 	if err != nil {
@@ -157,6 +168,7 @@ func serveIndex(w http.ResponseWriter, r *http.Request) {
 	}
 	cfg := config.Get()
 	b = injectRootClasses(b, cfg.Theme, cfg.Density)
+	b = injectLoginLogo(b, cfg.LoginLogo)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Cache-Control", "no-cache") // the page varies with the saved theme and density
@@ -192,6 +204,8 @@ func buildRouter(h *handlers.Handler, authH *auth.Handlers, accounts *auth.Store
 		r.Post("/auth/login", authH.Login)
 		r.Post("/auth/logout", authH.Logout)
 		r.Get("/auth/me", authH.Me)
+		r.Get("/auth/logo", h.GetLoginLogo)
+		r.Put("/branding/login-logo", h.PutLoginLogo)
 		r.Post("/auth/password", authH.ChangePassword)
 		r.Get("/auth/setup", authH.SetupStatus)
 		r.Post("/auth/setup/totp", authH.SetupTOTP)

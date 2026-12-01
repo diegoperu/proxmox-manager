@@ -1116,6 +1116,15 @@ body.auth-pending :is(#topbar,#sidebar,#main,#skip-link,#con-wrap){visibility:hi
 .auth-card{width:min(440px,100%);min-width:0;margin:auto;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-card);padding:24px;overflow-wrap:anywhere}
 .auth-card h1{font-size:26px;line-height:1.12;margin:12px 0}
 .auth-card .brand{width:auto}.auth-card .brand span{display:inline!important}
+.login-brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0;max-width:100%}
+.logo-plate{display:inline-flex;align-items:center;justify-content:center;min-width:0;max-width:100%;padding:6px 10px;border-radius:10px;background:#fff}
+.logo-plate img{display:block;min-width:0;max-width:100%;max-height:56px;object-fit:contain}
+.login-brand-replace .logo-plate img{max-height:64px}
+.login-logo-preview{display:flex;align-items:center;flex-wrap:wrap;gap:12px;min-width:0;margin-bottom:12px}
+.login-logo-controls .inp{max-width:100%;min-width:0}
+.login-logo-controls .seg{max-width:100%;flex-wrap:wrap}
+.login-logo-controls .seg button{white-space:normal}
+.login-logo-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .auth-form{display:flex;flex-direction:column;gap:14px;margin-top:20px}
 .auth-form .fg{margin:0}.auth-form .inp{width:100%;min-width:0}
 .auth-form .mf{margin-top:4px;flex-wrap:wrap}
@@ -1154,7 +1163,7 @@ html.role-admin .role-readonly{display:none!important}
 <body class="auth-pending">
 <section id="auth-screen" class="auth-screen" role="main" aria-labelledby="auth-title" tabindex="-1">
   <div class="auth-card">
-    <div class="brand">Proxmox<span>Manager</span></div>
+    <div id="auth-brand" class="login-brand"><div class="brand">Proxmox<span>Manager</span></div></div>
     <h1 id="auth-title">Accesso</h1>
     <div id="auth-body"><p role="status">Verifica della sessione…</p></div>
   </div>
@@ -1843,6 +1852,14 @@ html.role-admin .role-readonly{display:none!important}
             <div class="hint">La compatta riduce spaziature e altezza delle righe: più VM visibili nelle tabelle. La scelta si salva subito.</div>
           </div>
         </div>
+        <div class="panel" id="login-logo-panel">
+          <div class="panel-h"><h2>Logo della pagina di accesso</h2></div>
+          <div class="panel-b">
+            <div id="login-logo-current" class="login-logo-preview">Nessun logo personalizzato</div>
+            <p class="hint role-readonly">Solo gli amministratori possono cambiare il logo della pagina di accesso.</p>
+            <div id="login-logo-controls" class="login-logo-controls"></div>
+          </div>
+        </div>
         <div class="panel">
           <div class="panel-h"><h2>Aggiornamento automatico</h2></div>
           <div class="panel-b">
@@ -2151,6 +2168,40 @@ const RoleUI={
   canPage(page){return canDo(Auth.role,this.pageRole(page));}
 };
 
+// pmgr:login-brand:begin
+const LoginBrand={
+  text:'<div class="brand">Proxmox<span>Manager</span></div>',
+  metadata(mode,version){
+    return ['beside','replace'].includes(mode)&&typeof version==='string'&&version.length>0&&version.length<=20&&!/[^0-9]/.test(version)?{mode,version}:null;
+  },
+  fromConfig(value){
+    if(!value||typeof value!=='object')return null;
+    const version=typeof value.version==='number'&&Number.isInteger(value.version)&&value.version>0?String(value.version):'';
+    return this.metadata(value.mode,version);
+  },
+  url(meta){return '/api/auth/logo?v='+meta.version;},
+  html(dataset={}){
+    const meta=this.metadata(dataset?.loginLogo,dataset?.loginLogoV);
+    if(!meta)return this.text;
+    const replace=meta.mode==='replace';
+    return `<span class="logo-plate"><img src="${esc(this.url(meta))}" alt="${esc(replace?'ProxmoxManager':'Logo')}" onerror="LoginBrand.fallback(this)"></span>`+
+      (replace?'<span class="sr">ProxmoxManager</span>':this.text);
+  },
+  render(){
+    const host=document.getElementById('auth-brand'),dataset=document.documentElement.dataset;
+    host.classList.toggle('login-brand-replace',this.metadata(dataset?.loginLogo,dataset?.loginLogoV)?.mode==='replace');
+    host.innerHTML=this.html(dataset);
+  },
+  fallback(image){image.parentElement.parentElement.innerHTML=this.text;},
+  update(meta){
+    const dataset=document.documentElement.dataset;
+    if(meta){dataset.loginLogo=meta.mode;dataset.loginLogoV=meta.version;}
+    else{delete dataset.loginLogo;delete dataset.loginLogoV;}
+    this.render();
+  }
+};
+// pmgr:login-brand:end
+
 const Auth={
   username:'',role:'',csrf:'',expires:0,locked:true,epoch:0,requests:new Set(),credentialsPending:false,overlay:false,previous:null,setup:null,step:null,
   roleLabel(role){return {reader:'Lettore',operator:'Operatore',admin:'Amministratore'}[role]||'Sconosciuto';},
@@ -2174,6 +2225,7 @@ const Auth={
     _syncModals();
   },
   screen(title,html,overlay=false){
+    LoginBrand.render();
     this.overlay=overlay;
     const screen=document.getElementById('auth-screen');screen.hidden=false;
     screen.classList.toggle('auth-overlay',overlay);screen.setAttribute('role',overlay?'dialog':'main');
@@ -2184,6 +2236,7 @@ const Auth={
     (screen.querySelector('input:not([type=hidden])')||screen.querySelector('button')||screen).focus();
   },
   reveal(){
+    LoginLogoUI.resume();
     document.getElementById('auth-screen').hidden=true;document.getElementById('auth-body').replaceChildren();
     document.body.classList.remove('auth-pending');this.setup=null;_syncModals();
     const top=_modalStack.at(-1);(top?document.getElementById(top.id).querySelector(FOCUSABLE):document.getElementById(_IS_CONSOLE?'con-term':'content'))?.focus();
@@ -2232,6 +2285,7 @@ const Auth={
     });
   },
   async init(){
+    LoginBrand.render();
     try{
       const d=await api('/auth/me',{quiet:true});this.accept(d);this.reveal();await App.boot();
     }catch(e){
@@ -2356,7 +2410,7 @@ const Auth={
 async function api(path, opts={}) {
   const publicAuth=['/auth/me','/auth/login','/auth/setup','/auth/setup/totp','/auth/setup/complete'].includes(path);
   if(!publicAuth&&(Auth.locked||Auth.credentialsPending))throw new Error('Accesso richiesto. Accedi e ripeti l’azione.');
-  const NO_CLUSTER_ROUTES=['/auth/','/users','/audit','/clusters','/overview','/config','/version','/update-status','/update-check','/package-catalog','/soft-templates'];
+  const NO_CLUSTER_ROUTES=['/auth/','/branding/','/users','/audit','/clusters','/overview','/config','/version','/update-status','/update-check','/package-catalog','/soft-templates'];
   const needsCluster=!NO_CLUSTER_ROUTES.some(p=>path.startsWith(p));
   let fullPath='/api'+path;
   if(needsCluster&&!new URLSearchParams(path.split('?')[1]||'').has('cluster')){
@@ -3112,6 +3166,7 @@ const AUDIT_LABELS={
   "POST /api/nodes/{node}/qemu/{vmid}/gpu":"Assegnazione GPU",
   "DELETE /api/nodes/{node}/qemu/{vmid}/gpu/{slot}":"Rimozione GPU",
   "PUT /api/gpu-models":"Modifica modelli GPU",
+  "PUT /api/branding/login-logo":"Logo della pagina di accesso",
   "POST /api/soft-templates":"Nuovo template avanzato",
   "PUT /api/soft-templates/{id}":"Modifica template avanzato",
   "DELETE /api/soft-templates/{id}":"Elimina template avanzato",
@@ -9570,6 +9625,152 @@ const UpdateUI={
   }
 };
 
+// pmgr:login-logo:begin
+const LoginLogoUI={
+  current:null,mode:'beside',image:'',reading:false,busy:false,fileError:'',revision:0,sequence:0,session:null,
+  fileCheck(file){
+    if(!file||!['image/png','image/jpeg'].includes(file.type))return 'Scegli un’immagine PNG o JPEG.';
+    if(!Number.isInteger(file.size)||file.size<=0)return 'Il file è vuoto o non leggibile.';
+    return file.size>1048576?'Il file supera il limite di 1 MiB.':'';
+  },
+  validImage(value){
+    return typeof value==='string'&&value.length<=1398127&&/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)&&!/\s/.test(value);
+  },
+  requestBody(mode,image='',remove=false){
+    if(remove)return {remove:true};
+    if(!['beside','replace'].includes(mode))throw new Error('Modalità del logo non valida.');
+    if(typeof image!=='string'||image&&!this.validImage(image))throw new Error('Immagine non valida. Scegli un file PNG o JPEG.');
+    return image?{mode,image}:{mode};
+  },
+  readFile(file){
+    const error=this.fileCheck(file);
+    if(error)return Promise.reject(new Error(error));
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onerror=()=>reject(new Error('Impossibile leggere il file. Scegli un’altra immagine.'));
+      reader.onabort=()=>reject(new Error('Lettura del file interrotta. Scegli di nuovo l’immagine.'));
+      reader.onload=()=>{
+        const data=reader.result;
+        if(!this.validImage(data)){reject(new Error('Immagine non valida. Scegli un file PNG o JPEG.'));return;}
+        const image=new Image();
+        image.onerror=()=>reject(new Error('Il file non contiene un’immagine PNG o JPEG leggibile.'));
+        image.onload=()=>{
+          if(image.naturalWidth<16||image.naturalWidth>1600||image.naturalHeight<16||image.naturalHeight>1600){
+            reject(new Error('L’immagine deve misurare da 16 a 1600 pixel per lato.'));return;
+          }
+          resolve(data);
+        };
+        image.src=data;
+      };
+      try{reader.readAsDataURL(file);}
+      catch{reject(new Error('Impossibile leggere il file. Scegli un’altra immagine.'));}
+    });
+  },
+  hasDraft(){return this.reading||!!this.image||!!this.fileError||this.mode!==(this.current?.mode||'beside');},
+  canSave(){return canDo(Auth.role,'admin')&&!Auth.locked&&!this.busy&&!this.reading&&!this.fileError&&(!!this.image||!!this.current&&this.mode!==this.current.mode);},
+  controlsHTML(){
+    if(!canDo(Auth.role,'admin'))return '';
+    return `<div class="fg"><label class="fl" for="login-logo-file">Immagine del logo</label>
+      <input ${roleAttrs('admin')} type="file" class="inp" id="login-logo-file" accept="image/png,image/jpeg" aria-describedby="login-logo-help login-logo-error" onchange="LoginLogoUI.choose(this)">
+      <p class="hint" id="login-logo-help">PNG o JPEG, massimo 1 MiB, da 16 a 1600 pixel per lato. Uno sfondo trasparente funziona meglio.</p></div>
+      <div id="login-logo-chosen" class="login-logo-preview" aria-live="polite"></div>
+      <div class="fl" id="login-logo-mode-label">Posizione del logo</div>
+      <div class="seg" role="group" aria-labelledby="login-logo-mode-label">
+        <button ${roleAttrs('admin')} type="button" data-logo-mode="beside" onclick="LoginLogoUI.pickMode('beside')">Accanto al nome</button>
+        <button ${roleAttrs('admin')} type="button" data-logo-mode="replace" onclick="LoginLogoUI.pickMode('replace')">Al posto del nome</button>
+      </div>
+      <p class="auth-error" id="login-logo-error" role="alert"></p>
+      <div class="login-logo-actions">
+        <button ${roleAttrs('admin')} type="button" class="btn ba" id="login-logo-save" disabled onclick="LoginLogoUI.save()">Salva</button>
+        <button ${roleAttrs('admin')} type="button" class="btn bg2" id="login-logo-remove" disabled onclick="LoginLogoUI.remove()">Rimuovi il logo</button>
+      </div>`;
+  },
+  previewHTML(source,alt){
+    return `<span class="logo-plate"><img src="${esc(source)}" alt="${esc(alt)}" onerror="LoginLogoUI.previewFailed(this)"></span>`;
+  },
+  previewFailed(image){
+    const host=image.parentElement.parentElement;
+    host.textContent='Anteprima del logo non disponibile.';
+  },
+  render(){
+    document.getElementById('login-logo-current').innerHTML=this.current?this.previewHTML(LoginBrand.url(this.current),'Logo attuale'):'Nessun logo personalizzato';
+    document.getElementById('login-logo-controls').innerHTML=this.controlsHTML();
+    this.sync();
+  },
+  sync(){
+    if(!canDo(Auth.role,'admin'))return;
+    const file=document.getElementById('login-logo-file');
+    if(!file)return;
+    file.disabled=this.busy;
+    document.querySelectorAll('[data-logo-mode]').forEach(button=>{
+      const on=button.dataset.logoMode===this.mode;
+      button.classList.toggle('on',on);button.setAttribute('aria-pressed',String(on));button.disabled=this.busy;
+    });
+    document.getElementById('login-logo-save').disabled=!this.canSave();
+    document.getElementById('login-logo-remove').disabled=this.busy||this.reading||!this.current;
+    document.getElementById('login-logo-chosen').innerHTML=this.reading?'Lettura dell’immagine…':this.image?this.previewHTML(this.image,'Anteprima del logo scelto'):'';
+  },
+  resume(){
+    // Invalidate pending work when the session changes, including an expired-session overlay.
+    const dataset=document.documentElement.dataset;
+    this.session=Auth.epoch;this.sequence++;this.revision++;
+    this.image='';this.fileError='';this.reading=false;this.busy=false;
+    this.current=LoginBrand.metadata(dataset?.loginLogo,dataset?.loginLogoV);this.mode=this.current?.mode||'beside';
+    this.render();
+  },
+  receive(value,revision){
+    if(this.session!==Auth.epoch)this.resume();
+    else if(revision!==this.revision||this.busy||this.hasDraft())return;
+    this.current=LoginBrand.fromConfig(value);this.mode=this.current?.mode||'beside';
+    LoginBrand.update(this.current);this.render();
+  },
+  pickMode(mode){
+    if(Auth.locked||!canDo(Auth.role,'admin')||this.busy||!['beside','replace'].includes(mode))return;
+    this.mode=mode;this.revision++;this.sync();
+  },
+  async choose(input){
+    if(Auth.locked||!canDo(Auth.role,'admin')||this.busy)return;
+    const sequence=++this.sequence,epoch=Auth.epoch,file=input.files?.[0];this.revision++;
+    this.image='';this.fileError='';this.reading=!!file;
+    document.getElementById('login-logo-error').textContent='';this.sync();
+    const active=()=>sequence===this.sequence&&epoch===Auth.epoch&&!Auth.locked&&canDo(Auth.role,'admin');
+    if(!file)return;
+    try{
+      const data=await this.readFile(file);
+      if(active())this.image=data;
+    }catch(e){
+      if(active()){this.fileError=e.message;document.getElementById('login-logo-error').textContent=e.message;input.value='';}
+    }finally{if(active()){this.reading=false;this.sync();}}
+  },
+  async save(){
+    if(!this.canSave())return;
+    await this.write(this.requestBody(this.mode,this.image),false);
+  },
+  remove(){
+    if(Auth.locked||!canDo(Auth.role,'admin')||this.busy||this.reading||!this.current)return;
+    const epoch=Auth.epoch,revision=this.revision;
+    askConfirm({minRole:'admin',title:'Rimuovi il logo della pagina di accesso',level:'warn',okLabel:'Rimuovi il logo',
+      consequence:'La pagina di accesso mostrerà il nome ProxmoxManager.'},()=>{
+      if(epoch===Auth.epoch&&revision===this.revision)return this.write(this.requestBody(this.mode,'',true),true);
+    });
+  },
+  async write(body,remove){
+    if(Auth.locked||!canDo(Auth.role,'admin')||this.busy)return;
+    const epoch=Auth.epoch;this.busy=true;this.revision++;this.sync();
+    document.getElementById('login-logo-error').textContent='';
+    try{
+      const result=await api('/branding/login-logo',{method:'PUT',body:JSON.stringify(body),quiet:true,timeoutMs:30000});
+      if(Auth.locked||epoch!==Auth.epoch)return;
+      const meta=LoginBrand.fromConfig(result);
+      if(remove?result?.has_logo!==false:result?.has_logo!==true||!meta)throw new Error('Risposta del logo non valida. Ricarica le impostazioni.');
+      this.current=remove?null:meta;this.mode=this.current?.mode||'beside';this.image='';this.fileError='';this.sequence++;
+      LoginBrand.update(this.current);this.render();toast(remove?'Logo rimosso':'Logo salvato','ok');
+    }catch(e){if(!Auth.locked&&epoch===Auth.epoch)document.getElementById('login-logo-error').textContent=e.message;}
+    finally{if(epoch===Auth.epoch){this.busy=false;this.revision++;this.sync();}}
+  }
+};
+// pmgr:login-logo:end
+
 const Settings={
   tab:'general', generation:0,
   hash(tab){return tab==='infra'?'#/settings/infra':tab==='report'?'#/settings/report':'#/settings';},
@@ -9593,19 +9794,20 @@ const Settings={
   async load(){
     if(SettingsGuard.isDirty())return;
     if(this.tab==='general')UpdateUI.load();
-    const generation=++this.generation;
+    const generation=++this.generation,logoRevision=LoginLogoUI.revision,epoch=Auth.epoch;
     ReportSettingsUI.clear();NetworkSettingsUI.clear();
     await ClusterMgr.renderList();
     if(generation!==this.generation||SettingsGuard.isDirty())return;
     ReportSettingsUI.heading();NetworkSettingsUI.heading();
     if(this.tab==='infra')NetworkSettingsUI.load();
     if(this.tab==='report')ReportSettingsUI.load();
-    const cfg=await api('/config',{quiet:true}).catch(()=>null); if(!cfg||generation!==this.generation)return;
+    const cfg=await api('/config',{quiet:true}).catch(()=>null); if(!cfg||generation!==this.generation||Auth.locked||epoch!==Auth.epoch)return;
     const t=cfg.theme||'', d=cfg.density||'';
     document.getElementById('ctheme').value=t;
     document.getElementById('cdensity').value=d;
     applyTheme(t); applyDensity(d); Settings.syncAppearance();
     AutoRefreshUI.configure(cfg.refresh_seconds);
+    LoginLogoUI.receive(cfg.login_logo,logoRevision);
   },
   applyTheme(t){applyTheme(t);},
   applyDensity(d){applyDensity(d);},
