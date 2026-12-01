@@ -55,6 +55,11 @@ assert.deepEqual(h.nodeSummary({...a,nodes_online:1,nodes:[{name:'n1',state:'hot
 assert.deepEqual(h.nodeSummary({...a,nodes_online:1,nodes:[{name:'n1',state:'ok'},{name:'n2',state:'down'}]}),{text:'1 su 2 nodi in linea',extra:'1 non risponde'});
 assert.equal((h.nodeBar({...a,reachable:false}).match(/<i /g)||[]).length,3);
 assert(h.nodeBar({...a,nodes:[{name:'<b>',state:'hot'}]}).includes('&lt;b&gt;'));
+assert(h.nodeBar({...a,nodes:[{name:'n1',state:'ok'}]}).indexOf('title')<0,'a green segment has no hover');
+assert(h.nodeBar({...a,nodes:[{name:'n1',state:'hot'}],hot:[{node:'n1',what:'ram',pct:92},{node:'n1',what:'cpu',pct:88.5}]}).includes('title="n1: RAM al 92%, CPU al 88.5%"'));
+assert(h.nodeBar({...a,nodes:[{name:'n1',state:'hot'}]}).includes('title="n1: carico alto"'));
+assert(h.nodeBar({...a,nodes:[{name:'n2',state:'down'}]}).includes('title="n2 non risponde"'));
+assert(h.nodeBar({...a,reachable:false}).indexOf('title')<0);
 assert(!h.nodeBar({...a,nodes:[{name:'n1',state:'ok'}]}).includes('class="ok"'));
 assert.equal(Sparkline.points([20,40,30]),'0.0,24.0 100.0,2.0 200.0,13.0');
 assert.equal(Sparkline.points([42,42]),'0.0,24.0 200.0,24.0');
