@@ -19,13 +19,12 @@ import (
 )
 
 const (
-	overviewCritPct    = 85.0 // node RAM or CPU at or above this = needs attention (same as the page's Dashboard.CRIT)
-	overviewTTL        = 30 * time.Second
-	overviewFailTTL    = 15 * time.Second
-	overviewCap        = 8 * time.Second
-	overviewPartCap    = 6 * time.Second
-	overviewSparkNodes = 16
-	overviewSparkPts   = 48
+	overviewCritPct  = 85.0 // node RAM or CPU at or above this = needs attention (same as the page's Dashboard.CRIT)
+	overviewTTL      = 30 * time.Second
+	overviewFailTTL  = 15 * time.Second
+	overviewCap      = 8 * time.Second
+	overviewPartCap  = 6 * time.Second
+	overviewMaxNodes = 64
 )
 
 type overviewAPI interface {
@@ -33,7 +32,6 @@ type overviewAPI interface {
 	gpuAPI
 	GetClusterResources(resType string) (json.RawMessage, error)
 	GetClusterTasks() (json.RawMessage, error)
-	GetNodeRRD(node, tf string) (json.RawMessage, error)
 }
 
 var _ overviewAPI = (*api.Client)(nil)
@@ -49,23 +47,28 @@ type overviewHot struct {
 }
 
 type overviewCluster struct {
-	Index     int           `json:"index"`
-	Label     string        `json:"label"`
-	Reachable bool          `json:"reachable"`
-	LastOK    int64         `json:"last_ok"` // unix time of the last good reading (0 = never)
-	Level     string        `json:"level"`   // ok | warn | bad
-	NodesOn   int           `json:"nodes_online"`
-	NodesAll  int           `json:"nodes_total"`
-	Down      []string      `json:"down"`
-	Hot       []overviewHot `json:"hot"`
-	VMsOn     int           `json:"vms_running"`
-	VMsAll    int           `json:"vms_total"`
-	RAMPct    float64       `json:"ram_assigned_pct"` // RAM given to running guests / RAM of the online nodes
-	Failed    int           `json:"failed_tasks"`     // failed tasks in the last 24 hours
-	Ceph      *overviewCeph `json:"ceph"`
-	GPU       *overviewGPU  `json:"gpu"`
-	Spark     []float64     `json:"spark"`   // cluster RAM use over 24 hours, percent
-	Partial   []string      `json:"partial"` // parts that could not be read this time: tasks, ceph, gpu, spark
+	Index     int            `json:"index"`
+	Label     string         `json:"label"`
+	Reachable bool           `json:"reachable"`
+	LastOK    int64          `json:"last_ok"` // unix time of the last good reading (0 = never)
+	Level     string         `json:"level"`   // ok | warn | bad
+	NodesOn   int            `json:"nodes_online"`
+	NodesAll  int            `json:"nodes_total"`
+	Down      []string       `json:"down"`
+	Hot       []overviewHot  `json:"hot"`
+	VMsOn     int            `json:"vms_running"`
+	VMsAll    int            `json:"vms_total"`
+	RAMPct    float64        `json:"ram_assigned_pct"` // RAM given to running guests / RAM of the online nodes
+	Failed    int            `json:"failed_tasks"`     // failed tasks in the last 24 hours
+	Ceph      *overviewCeph  `json:"ceph"`
+	GPU       *overviewGPU   `json:"gpu"`
+	Nodes     []overviewNode `json:"nodes"`   // every node with its state, for the segmented bar
+	Partial   []string       `json:"partial"` // parts that could not be read this time: tasks, ceph, gpu
+}
+
+type overviewNode struct {
+	Name  string `json:"name"`
+	State string `json:"state"` // ok | hot (RAM or CPU at the critical level) | down
 }
 
 type overviewCeph struct {
@@ -115,12 +118,21 @@ func overviewCondition(c overviewCluster) string {
 	return "ok"
 }
 
+// markNode sets the state of a node already listed (a hot node is never marked over a down one).
+func (c *overviewCluster) markNode(name, state string) {
+	for i := range c.Nodes {
+		if c.Nodes[i].Name == name && c.Nodes[i].State != "down" {
+			c.Nodes[i].State = state
+		}
+	}
+}
+
 func resStr(r map[string]interface{}, k string) string { s, _ := r[k].(string); return s }
 
 // readOverview reads one cluster. Parts that fail are listed in Partial; the cluster is unreachable only when
 // the resources (the base of everything) cannot be read.
 func readOverview(c overviewAPI, idx int, label string, now time.Time) overviewCluster {
-	out := overviewCluster{Index: idx, Label: label, Level: "bad", Down: []string{}, Hot: []overviewHot{}, Spark: []float64{}, Partial: []string{}}
+	out := overviewCluster{Index: idx, Label: label, Level: "bad", Down: []string{}, Hot: []overviewHot{}, Nodes: []overviewNode{}, Partial: []string{}}
 	raw, err := c.GetClusterResources("")
 	if err != nil {
 		return out
@@ -131,7 +143,6 @@ func readOverview(c overviewAPI, idx int, label string, now time.Time) overviewC
 	}
 	out.Reachable = true
 	var memAssigned, memTotal int64
-	var onlineNodes []string
 	for _, r := range list {
 		switch resStr(r, "type") {
 		case "node":
@@ -140,12 +151,15 @@ func readOverview(c overviewAPI, idx int, label string, now time.Time) overviewC
 				continue
 			}
 			out.NodesAll++
+			if len(out.Nodes) < overviewMaxNodes {
+				out.Nodes = append(out.Nodes, overviewNode{Name: name, State: "ok"})
+			}
 			if resStr(r, "status") != "online" {
 				out.Down = append(out.Down, name)
+				out.markNode(name, "down")
 				continue
 			}
 			out.NodesOn++
-			onlineNodes = append(onlineNodes, name)
 			maxmem := intField(r, "maxmem")
 			memTotal += maxmem
 			if maxmem > 0 {
@@ -168,6 +182,10 @@ func readOverview(c overviewAPI, idx int, label string, now time.Time) overviewC
 		}
 	}
 	sort.Strings(out.Down)
+	for _, h := range out.Hot {
+		out.markNode(h.Node, "hot")
+	}
+	sort.Slice(out.Nodes, func(i, j int) bool { return naturalLess(out.Nodes[i].Name, out.Nodes[j].Name) })
 	sort.Slice(out.Hot, func(i, j int) bool {
 		if out.Hot[i].Node != out.Hot[j].Node {
 			return naturalLess(out.Hot[i].Node, out.Hot[j].Node)
@@ -268,20 +286,6 @@ func readOverview(c overviewAPI, idx int, label string, now time.Time) overviewC
 		}
 		return true
 	})
-	part("spark", func() bool {
-		names := onlineNodes
-		if len(names) > overviewSparkNodes {
-			names = names[:overviewSparkNodes]
-		}
-		sp, ok := clusterRAMCurve(c, names, now)
-		if !ok {
-			return false
-		}
-		mu.Lock()
-		out.Spark = sp
-		mu.Unlock()
-		return true
-	})
 	wg.Wait()
 	sort.Strings(out.Partial)
 	out.Level = overviewCondition(out)
@@ -289,74 +293,6 @@ func readOverview(c overviewAPI, idx int, label string, now time.Time) overviewC
 }
 
 func hasPrefix(s, p string) bool { return len(s) >= len(p) && s[:len(p)] == p }
-
-// clusterRAMCurve: RAM use of the cluster over the last 24 hours (RRD "day"), averaged in 30-minute buckets.
-func clusterRAMCurve(c interface {
-	GetNodeRRD(node, tf string) (json.RawMessage, error)
-}, nodes []string, now time.Time) ([]float64, bool) {
-	type pt struct {
-		Time     rrdF `json:"time"`
-		MemUsed  rrdF `json:"memused"`
-		MemTotal rrdF `json:"memtotal"`
-	}
-	type acc struct{ used, total float64 }
-	var mu sync.Mutex
-	buckets := map[int64]*acc{}
-	var wg sync.WaitGroup
-	sem := make(chan struct{}, 4)
-	okAny := false
-	cutoff := now.Unix() - 24*3600
-	for _, n := range nodes {
-		wg.Add(1)
-		sem <- struct{}{}
-		go func(node string) {
-			defer func() { <-sem; wg.Done() }()
-			raw, err := c.GetNodeRRD(node, "day")
-			if err != nil {
-				return
-			}
-			var pts []pt
-			if json.Unmarshal(raw, &pts) != nil {
-				return
-			}
-			mu.Lock()
-			defer mu.Unlock()
-			okAny = true
-			for _, p := range pts {
-				if !p.Time.ok || !p.MemUsed.ok || !p.MemTotal.ok || p.MemTotal.v <= 0 || int64(p.Time.v) < cutoff {
-					continue
-				}
-				b := (int64(p.Time.v) / 1800) * 1800
-				a := buckets[b]
-				if a == nil {
-					a = &acc{}
-					buckets[b] = a
-				}
-				a.used += p.MemUsed.v
-				a.total += p.MemTotal.v
-			}
-		}(n)
-	}
-	wg.Wait()
-	if !okAny {
-		return nil, false
-	}
-	keys := make([]int64, 0, len(buckets))
-	for k := range buckets {
-		keys = append(keys, k)
-	}
-	sort.Slice(keys, func(i, j int) bool { return keys[i] < keys[j] })
-	if len(keys) > overviewSparkPts {
-		keys = keys[len(keys)-overviewSparkPts:]
-	}
-	out := make([]float64, 0, len(keys))
-	for _, k := range keys {
-		if buckets[k].total > 0 {
-			out = append(out, round1v(buckets[k].used*100/buckets[k].total))
-		}
-	}
-	return out, true
-}
 
 type overviewAnswer struct {
 	Level    string            `json:"level"` // worst of the clusters: ok | warn | bad
@@ -392,7 +328,7 @@ func (h *Handler) GetOverview(w http.ResponseWriter, r *http.Request) {
 				defer func() {
 					if v := recover(); v != nil {
 						log.Printf("overview: cluster %d: %v", i, v)
-						done <- overviewCluster{Index: i, Label: cl.Label, Level: "bad", Down: []string{}, Hot: []overviewHot{}, Spark: []float64{}, Partial: []string{}}
+						done <- overviewCluster{Index: i, Label: cl.Label, Level: "bad", Down: []string{}, Hot: []overviewHot{}, Nodes: []overviewNode{}, Partial: []string{}}
 					}
 				}()
 				done <- readOverview(overviewClient(cl), i, cl.Label, time.Now())
@@ -401,7 +337,7 @@ func (h *Handler) GetOverview(w http.ResponseWriter, r *http.Request) {
 			select {
 			case res = <-done:
 			case <-time.After(overviewCap):
-				res = overviewCluster{Index: i, Label: cl.Label, Level: "bad", Down: []string{}, Hot: []overviewHot{}, Spark: []float64{}, Partial: []string{}}
+				res = overviewCluster{Index: i, Label: cl.Label, Level: "bad", Down: []string{}, Hot: []overviewHot{}, Nodes: []overviewNode{}, Partial: []string{}}
 			}
 			t := time.Now()
 			if res.Reachable {

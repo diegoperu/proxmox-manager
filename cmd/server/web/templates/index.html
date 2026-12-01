@@ -27,6 +27,7 @@
   --cyan:#4fd1e0;--purple:#c58bff;
   --warn:#f2a93b;
   --text:#e9eef7;--text2:#a9b6cc;--text3:#8394b0;
+  --on-band:#08121f;
   --sky-glow:#1d3560;--hover:rgba(255,255,255,.045);--scrim:rgba(4,9,18,.62);
   --shadow-pop:0 24px 60px -12px rgba(0,0,0,.55),0 2px 10px rgba(0,0,0,.3);
   --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--cond:var(--sans);
@@ -246,20 +247,28 @@ button.nd-name{background:none;border:0;color:inherit;padding:0;cursor:pointer;t
 /* Home multi-cluster: stessi glifi e token di condizione del Bollettino. */
 #home-cond{margin-bottom:20px}
 #home-cond>div{min-width:0;overflow-wrap:anywhere}
-.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:var(--gap);align-items:start}
-.home-card{display:flex;flex-direction:column;gap:14px;width:100%;min-width:0;background:var(--bg2);color:var(--text);font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));grid-auto-rows:1fr;gap:var(--gap);align-items:stretch}
+.home-card{display:flex;flex-direction:column;padding:0;overflow:hidden;min-height:300px;width:100%;min-width:0;background:var(--bg2);color:var(--text);font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
 .home-card:hover{border-color:var(--accent)}
-.home-label{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:600}
-.home-card .cond{gap:12px;padding-bottom:12px;align-items:flex-start}
-.home-card .cond-ico{width:32px;height:32px}
-.home-card .cond>span{min-width:0}
-.home-state{display:block;font-size:17px;font-weight:600}
-.home-reasons{display:block;margin-top:4px;color:var(--text2);font-size:13px}
-.home-numbers{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:var(--text2);font-variant-numeric:tabular-nums}
-.home-numbers b{color:var(--text);font-weight:600}
-.home-spark{display:block;width:100%;font-size:12px;color:var(--text3)}
-.home-spark svg{display:block;width:100%;height:28px;margin-top:6px}
-.home-partial{font-size:12px;color:var(--text3)}
+.home-band{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--green);color:var(--on-band);font-size:16px;font-weight:700;flex-shrink:0}
+.home-band.warn{background:var(--warn)}.home-band.bad{background:var(--red)}
+.home-ico{width:26px;height:26px;flex-shrink:0}
+.home-word{flex:1;min-width:0}
+.home-band .arch-chip{color:var(--on-band);border-color:var(--on-band);background:transparent;font-weight:700}
+.home-body{display:flex;flex-direction:column;gap:11px;padding:14px 16px 16px;flex:1;min-width:0}
+.home-name{font-size:15px;font-weight:600}
+.home-reasons{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em;font-size:12.5px;color:var(--text2)}
+.home-more{color:var(--text3)}
+.home-bar{display:flex;gap:3px;height:16px}
+.home-bar i{flex:1;min-width:3px;border-radius:3px;background:var(--green)}
+.home-bar i.hot{background:var(--warn) repeating-linear-gradient(135deg,transparent 0 4px,rgba(0,0,0,.25) 4px 6px)}
+.home-bar i.down{background:transparent;border:2px dashed var(--red)}
+.home-nodes-t{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--text3);margin-top:5px;min-height:1.4em}
+.home-chips{display:flex;gap:8px;margin-top:auto}
+.home-chips>span{flex:1;min-width:0;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:5px 8px;display:flex;flex-direction:column;line-height:1.25;font-variant-numeric:tabular-nums}
+.home-chips small{color:var(--text3);font-size:10px}
+.home-chips b{font-size:13.5px;font-weight:600;color:var(--text)}
+.home-partial{font-size:11px;color:var(--text3)}
 .npanel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-card);overflow:hidden;margin-bottom:26px}
 .nrow{display:grid;grid-template-columns:minmax(112px,150px) 116px minmax(110px,1fr) minmax(110px,1fr) minmax(140px,230px);align-items:center;gap:18px;min-height:var(--row-h);padding:var(--cell-y) 18px;border-top:1px solid var(--border)}
 .nrow:first-child{border-top:0}
@@ -975,7 +984,7 @@ html.light{
   --green:#0e7436;--red:#b92222;--blue:#5b50e0;--cyan:#05697b;--purple:#8a35d8;--warn:#9a5600;
   --red-dim:rgba(185,34,34,.10);--green-dim:rgba(14,116,54,.10);--blue-dim:rgba(91,80,224,.10);
   --text:#0d1b33;--text2:#3a4a66;--text3:#53637f;
-  --sky-glow:#dbe7fb;--hover:rgba(13,27,51,.04);--scrim:rgba(13,27,51,.4);
+  --on-band:#ffffff;--sky-glow:#dbe7fb;--hover:rgba(13,27,51,.04);--scrim:rgba(13,27,51,.4);
   --shadow-pop:0 24px 60px -12px rgba(13,27,51,.28),0 2px 10px rgba(13,27,51,.12);
   color-scheme:light;
 }
@@ -987,7 +996,7 @@ html.light{
   --green:#0e7436;--red:#b92222;--blue:#5b50e0;--cyan:#05697b;--purple:#8a35d8;--warn:#9a5600;
   --red-dim:rgba(185,34,34,.10);--green-dim:rgba(14,116,54,.10);--blue-dim:rgba(91,80,224,.10);
   --text:#0d1b33;--text2:#3a4a66;--text3:#53637f;
-  --sky-glow:#dbe7fb;--hover:rgba(13,27,51,.04);--scrim:rgba(13,27,51,.4);
+  --on-band:#ffffff;--sky-glow:#dbe7fb;--hover:rgba(13,27,51,.04);--scrim:rgba(13,27,51,.4);
   --shadow-pop:0 24px 60px -12px rgba(13,27,51,.28),0 2px 10px rgba(13,27,51,.12);
   color-scheme:light;
 }}
@@ -5628,10 +5637,10 @@ const HomeHelpers={
     const level=clusters.some(c=>this.level(c)==='bad')?'bad':affected?'warn':'ok';
     return {level,text:this.word(level)+' · '+(affected?`${affected} cluster ${affected===1?'richiede':'richiedono'} attenzione`:`${clusters.length} cluster`)};
   },
-  reasons(c){
+  reasonParts(c){
     if(!c.reachable){
       const last=c.last_ok?`ultimo dato ${new Date(c.last_ok*1000).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`:'mai letto';
-      return 'non raggiungibile · '+last;
+      return ['non raggiungibile · '+last];
     }
     const parts=[];
     if(c.down.length)parts.push(c.down.join(', ')+(c.down.length===1?' non risponde':' non rispondono'));
@@ -5642,10 +5651,23 @@ const HomeHelpers={
       parts.push(`Ceph ${health} · capacità al ${c.ceph.capacity_pct}%`);
     }
     if(c.gpu?.problems)parts.push(`${c.gpu.problems} GPU da correggere`);
-    return parts.join(' · ')||'Nessuna anomalia rilevata';
+    return parts;
+  },
+  reasons(c){return this.reasonParts(c).join(' · ')||'Nessuna anomalia rilevata';},
+  // un motivo in evidenza (il piu' grave e' il primo) e quanti altri ce ne sono
+  headline(c){const p=this.reasonParts(c);return {first:p[0]||'Nessuna anomalia rilevata',more:Math.max(0,p.length-1)};},
+  nodeSummary(c){
+    const n=c.nodes||[],hot=n.filter(x=>x.state==='hot').length,down=n.filter(x=>x.state==='down').length;
+    return {text:`${c.nodes_online} su ${c.nodes_total} nodi in linea`,extra:hot?`${hot} con carico alto`:down?`${down} non ${down===1?'risponde':'rispondono'}`:''};
+  },
+  // una barra a larghezza piena, un segmento per nodo: forma (righe, tratteggio) oltre al colore
+  nodeBar(c){
+    const word=s=>s==='hot'?'carico alto':s==='down'?'non risponde':'in linea';
+    const list=c.reachable?(c.nodes||[]):[{name:'',state:'down'},{name:'',state:'down'},{name:'',state:'down'}];
+    return list.map(x=>`<i class="${x.state==='ok'?'':esc(x.state)}"${x.name?` title="${esc(x.name)} · ${word(x.state)}"`:''}></i>`).join('');
   },
   partial(parts){
-    const words=parts.map(p=>p==='tasks'?'task':p==='ceph'?'Ceph':p==='gpu'?'GPU':'storico RAM');
+    const words=parts.map(p=>p==='tasks'?'task':p==='ceph'?'Ceph':'GPU');
     return words.length?'alcuni dati non disponibili ('+words.join(', ')+')':'';
   }
 };
@@ -5669,7 +5691,8 @@ const Home={
         !['nodes_online','nodes_total','vms_running','vms_total','failed_tasks'].every(k=>count(c[k]))||
         c.nodes_online>c.nodes_total||c.vms_running>c.vms_total||!number(c.ram_assigned_pct)||
         !list(c.down,4096,text)||!list(c.hot,8192,h=>h&&text(h.node)&&['ram','cpu'].includes(h.what)&&number(h.pct))||
-        !list(c.spark,4096,number)||!list(c.partial,4,p=>['tasks','ceph','gpu','spark'].includes(p)))invalid();
+        !list(c.nodes,64,n=>n&&text(n.name)&&['ok','hot','down'].includes(n.state))||
+        !list(c.partial,3,p=>['tasks','ceph','gpu'].includes(p)))invalid();
       if(c.ceph!==null&&(!c.ceph||!levels.includes(c.ceph.level)||!text(c.ceph.health)||!number(c.ceph.capacity_pct)))invalid();
       if(c.gpu!==null&&(!c.gpu||!['total','assigned','problems'].every(k=>count(c.gpu[k]))||c.gpu.assigned>c.gpu.total))invalid();
       seen.add(c.index);
@@ -5708,10 +5731,13 @@ const Home={
       const level=HomeHelpers.level(c),word=HomeHelpers.word(level),reason=HomeHelpers.reasons(c),partial=HomeHelpers.partial(c.partial);
       const summary=word+' · '+reason;
       button.setAttribute('aria-label',`${c.label} · ${summary}${partial?' · '+partial:''} · Apri la panoramica`);
-      button.innerHTML=`<span class="home-label">${esc(c.label)} <span class="arch-chip" id="home-arch-${c.index}" hidden></span></span>
-        <span class="cond">${this.icon(level)}<span><span class="home-state">${esc(word)}</span><span class="home-reasons">${esc(reason)}</span></span></span>
-        ${c.reachable?`<span class="home-numbers"><span>Nodi in linea <b>${esc(c.nodes_online)}/${esc(c.nodes_total)}</b></span><span>VM in esecuzione <b>${esc(c.vms_running)}/${esc(c.vms_total)}</b></span><span>RAM assegnata <b>${esc(c.ram_assigned_pct)}%</b></span>${c.gpu?`<span>GPU assegnate <b>${esc(c.gpu.assigned)}/${esc(c.gpu.total)}</b></span>`:''}</span>${c.spark.length>=2?`<span class="home-spark">RAM · ultime 24 h${Dashboard.spark(c.spark)}</span>`:''}`:''}
-        ${partial?`<span class="home-partial">${esc(partial)}</span>`:''}`;
+      const head=HomeHelpers.headline(c),ns=HomeHelpers.nodeSummary(c),dash='<b>—</b>';
+      button.innerHTML=`<span class="home-band ${esc(level)}">${this.icon(level,'home-ico')}<span class="home-word">${esc(word)}</span><span class="arch-chip" id="home-arch-${c.index}" hidden></span></span>
+        <span class="home-body"><span class="home-name">${esc(c.label)}</span>
+        <span class="home-reasons" title="${esc(reason)}">${esc(head.first)}${head.more?` <span class="home-more">e altre ${head.more} ${head.more===1?'segnalazione':'segnalazioni'}</span>`:''}</span>
+        <span><span class="home-bar" role="img" aria-label="${c.reachable?esc(ns.text+(ns.extra?', '+ns.extra:'')):'Stato dei nodi non leggibile'}">${HomeHelpers.nodeBar(c)}</span><span class="home-nodes-t"><span>${c.reachable?esc(ns.text):'nodi non leggibili'}</span><span>${esc(ns.extra)}</span></span></span>
+        <span class="home-chips"><span><small>VM</small>${c.reachable?`<b>${esc(c.vms_running)} / ${esc(c.vms_total)}</b>`:dash}</span><span><small>RAM assegnata</small>${c.reachable?`<b>${esc(c.ram_assigned_pct)}%</b>`:dash}</span><span><small>GPU</small>${!c.reachable?dash:c.gpu?`<b>${esc(c.gpu.assigned)} / ${esc(c.gpu.total)}</b>`:'<b>nessuna</b>'}</span></span>
+        ${partial?`<span class="home-partial">${esc(partial)}</span>`:''}</span>`;
       wanted.add(button);
       const position=wanted.size-1;if(host.children[position]!==button)host.insertBefore(button,host.children[position]||null);
     }
@@ -5719,7 +5745,7 @@ const Home={
     if(wanted.has(focused)&&document.activeElement!==focused)focused.focus({preventScroll:true});
     ArchUI.paint();
   },
-  icon(level){return `<svg class="cond-ico ${level}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${Dashboard.ICONS[level]}</svg>`;}
+  icon(level,cls='cond-ico'){return `<svg class="${cls} ${level}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${Dashboard.ICONS[level]}</svg>`;}
 };
 // pmgr:home-ui:end
 

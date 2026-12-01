@@ -14,13 +14,13 @@ func homeHelpersSource(t *testing.T) string {
 
 const homeFixture = `
 const report=()=>({level:'ok',clusters:[0,1,2].map(index=>({index,label:'Cluster '+index,reachable:true,last_ok:1700000000,level:'ok',
- nodes_online:2,nodes_total:2,down:[],hot:[],vms_running:3,vms_total:5,ram_assigned_pct:42.5,failed_tasks:0,
- ceph:null,gpu:null,spark:[20,40,30],partial:[]}))});
+ nodes_online:2,nodes_total:2,nodes:[{name:'n1',state:'ok'},{name:'n2',state:'ok'}],down:[],hot:[],vms_running:3,vms_total:5,ram_assigned_pct:42.5,failed_tasks:0,
+ ceph:null,gpu:null,partial:[]}))});
 `
 
 func TestHomePureHelpers(t *testing.T) {
 	runSettingsJS(t, homeHelpersSource(t)+homeFixture+`
-const assert=require('node:assert/strict'),h=HomeHelpers;
+const assert=require('node:assert/strict'),h=HomeHelpers;const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const a=report().clusters[0],cases=[
  {...a,label:'Cluster 10',level:'warn'}, {...a,label:'Cluster 10',level:'bad'},
  {...a,label:'Cluster 10',level:'ok'}, {...a,label:'Cluster 2',level:'bad'},
@@ -48,7 +48,14 @@ assert.equal(h.reasons({...a,failed_tasks:1}),'1 task fallito nelle ultime 24 h'
 for(const [health,words] of [['HEALTH_WARN','con avvisi'],['HEALTH_OK','operativo'],['UNKNOWN','con stato sconosciuto']])
  assert.equal(h.reasons({...a,ceph:{level:'warn',health,capacity_pct:88}}),'Ceph '+words+' · capacità al 88%');
 assert.equal(h.partial([]),'');
-assert.equal(h.partial(['tasks','gpu','ceph','spark']),'alcuni dati non disponibili (task, GPU, Ceph, storico RAM)');
+assert.equal(h.partial(['tasks','gpu','ceph']),'alcuni dati non disponibili (task, GPU, Ceph)');
+assert.deepEqual(h.headline(a),{first:'Nessuna anomalia rilevata',more:0});
+assert.deepEqual(h.headline({...a,hot:[{node:'n1',what:'ram',pct:91}],failed_tasks:2,gpu:{total:3,assigned:2,problems:1}}),{first:'n1: RAM al 91%',more:2});
+assert.deepEqual(h.nodeSummary({...a,nodes_online:1,nodes:[{name:'n1',state:'hot'},{name:'n2',state:'down'}]}),{text:'1 su 2 nodi in linea',extra:'1 con carico alto'});
+assert.deepEqual(h.nodeSummary({...a,nodes_online:1,nodes:[{name:'n1',state:'ok'},{name:'n2',state:'down'}]}),{text:'1 su 2 nodi in linea',extra:'1 non risponde'});
+assert.equal((h.nodeBar({...a,reachable:false}).match(/<i /g)||[]).length,3);
+assert(h.nodeBar({...a,nodes:[{name:'<b>',state:'hot'}]}).includes('&lt;b&gt;'));
+assert(!h.nodeBar({...a,nodes:[{name:'n1',state:'ok'}]}).includes('class="ok"'));
 assert.equal(Sparkline.points([20,40,30]),'0.0,24.0 100.0,2.0 200.0,13.0');
 assert.equal(Sparkline.points([42,42]),'0.0,24.0 200.0,24.0');
 assert.equal(Sparkline.points([100,0]),'0.0,2.0 200.0,24.0');
@@ -96,7 +103,7 @@ for(const patch of [
  {index:-1},{index:3},{index:'0'},{label:{}},{label:'x'.repeat(1025)}, {reachable:1},{level:'__proto__'},
  {last_ok:-1},{last_ok:8640000000001},{nodes_online:3},{nodes_total:NaN},{vms_running:6},{failed_tasks:-1},
  {ram_assigned_pct:Infinity},{down:null},{down:[{}]}, {hot:[{node:'n',what:'disk',pct:99}]},
- {hot:[{node:'n',what:'ram',pct:'99'}]}, {spark:[NaN]},{spark:['42']},{spark:Array(4097).fill(0)},
+ {hot:[{node:'n',what:'ram',pct:'99'}]}, {nodes:[{name:'n',state:'weird'}]},{nodes:[{name:5,state:'ok'}]},{nodes:Array(65).fill({name:'n',state:'ok'})},{nodes:null},{partial:['spark']},
  {partial:['unknown']},{partial:['tasks','tasks','tasks','tasks','tasks']},
  {ceph:{}},{ceph:{level:'bad',health:{},capacity_pct:1}}, {gpu:{total:2,assigned:3,problems:0}},
  {gpu:{total:2,assigned:1,problems:-1}}
@@ -136,7 +143,7 @@ func TestHomeCardsAreSafeAndAccessible(t *testing.T) {
 const unsafe='<img src=x onerror="alert(1)"> & \'quoted\'',d=report();
 Object.assign(d.clusters[0],{label:unsafe,level:'warn',hot:[{node:unsafe,what:'ram',pct:91}],gpu:{total:3,assigned:2,problems:1},partial:['tasks','ceph']});
 Object.assign(d.clusters[1],{reachable:false,last_ok:0});
-Object.assign(d.clusters[2],{spark:[42]});
+Object.assign(d.clusters[2],{nodes:[{name:'n1',state:'ok'},{name:'n2',state:'down'}],nodes_online:1});
 Home.paint(d);
 assert(condition.innerHTML.includes('Attenzione · 2 cluster richiedono attenzione'));
 assert.deepEqual(host.children.map(c=>c.id),['home-cluster-1','home-cluster-0','home-cluster-2']);
@@ -144,13 +151,13 @@ const [offline,warn,ok]=host.children;
 for(const button of host.children){assert.equal(button.tag,'button');assert.equal(button.type,'button');assert(button.attrs['aria-label'].includes('Apri la panoramica'));assert(!button.innerHTML.includes('data-min-role'));}
 assert(warn.innerHTML.includes(esc(unsafe)));assert(!warn.innerHTML.includes('<img'));assert(warn.innerHTML.includes('RAM al 91%'));
 assert(warn.attrs['aria-label'].includes(unsafe));assert(warn.attrs['aria-label'].includes('Quasi sereno'));
-assert(warn.innerHTML.includes('Nodi in linea <b>2/2</b>'));assert(warn.innerHTML.includes('VM in esecuzione <b>3/5</b>'));
-assert(warn.innerHTML.includes('RAM assegnata <b>42.5%</b>'));assert(warn.innerHTML.includes('GPU assegnate <b>2/3</b>'));
-assert(warn.innerHTML.includes('RAM · ultime 24 h'));assert(warn.innerHTML.includes('polyline'));
+assert(warn.innerHTML.includes('2 su 2 nodi in linea'));assert(warn.innerHTML.includes('<b>3 / 5</b>'));
+assert(warn.innerHTML.includes('<b>42.5%</b>'));assert(warn.innerHTML.includes('<b>2 / 3</b>'));
+assert(warn.innerHTML.includes('home-band warn'));assert(warn.innerHTML.includes('home-bar'));
 assert(warn.innerHTML.includes('alcuni dati non disponibili (task, Ceph)'));
 assert(offline.innerHTML.includes('non raggiungibile · mai letto'));assert(offline.attrs['aria-label'].includes('Attenzione'));
-assert(!offline.innerHTML.includes('home-numbers'));assert(!offline.innerHTML.includes('home-spark'));
-assert(!ok.innerHTML.includes('GPU assegnate'));assert(!ok.innerHTML.includes('home-spark'));
+assert(offline.innerHTML.includes('home-band bad'));assert(offline.innerHTML.includes('nodi non leggibili'));assert(!offline.innerHTML.includes('<b>3 / 5</b>'));
+assert(ok.innerHTML.includes('<b>nessuna</b>'));assert(ok.innerHTML.includes('1 non risponde'));assert(ok.innerHTML.includes('<i class="down"'));
 warn.events.click();assert.deepEqual(ClusterMgr.switched,[0,true]);
 ClusterMgr.switched=null;Auth.locked=true;warn.events.click();assert.equal(ClusterMgr.switched,null);Auth.locked=false;
 warn.focus();d.clusters[0].level='bad';d.clusters[1].reachable=true;Home.paint(d);
