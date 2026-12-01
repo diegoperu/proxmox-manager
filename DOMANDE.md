@@ -1682,85 +1682,85 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Realizzato (2026-11-26)**: vincoli nel Bilanciamento, nella Nuova VM e nella migrazione manuale, controllo in Preparazione nodi, etichetta nella pagina (dettaglio nel registro di `CLAUDE.md`).
 
 ### D169 — Configuratore di template: scopo e perimetro (idea del 2026-11-26)
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: no (nessun codice finche' non si discute)
 **Domanda**: il manager deve poter creare template nuovi a partire da una release di base (Ubuntu, Debian, Rocky, x86 o ARM) con un elenco di pacchetti e poche configurazioni incluse, per clonare VM gia' pronte per un compito (es. "server web", "nodo di calcolo con CUDA", "strumenti di rete")?
 **Perché conta**: oggi i template sono 8 sistemi "nudi" e ogni VM nuova installa i pacchetti al primo avvio (minuti di attesa, e cloud-init che installa in ogni clone). Un template con i pacchetti gia' dentro riduce i tempi, ma aggiunge un oggetto da mantenere (aggiornarlo, rigenerarlo) e un nuovo modo di far girare codice come root nelle VM future.
 **Opzioni**: A) "profili di pacchetti" dichiarativi: il manager prepara un template come oggi (immagine ufficiale + snippet) piu' un elenco di pacchetti scelto da cataloghi chiusi e preinstallato una volta sola; B) solo un elenco di pacchetti da aggiungere al cloud-init di ogni clone (nessun template nuovo, piu' lento ma niente da mantenere); C) fuori dal manager, solo negli script.
 **Suggerimento**: A, in piccolo: pochi profili definiti nel repository (firmati con la release), pacchetti a elenco chiuso per famiglia, un template per profilo e sistema operativo, ricreato con gli strumenti esistenti.
-**Risposta utente**: (vuoto)
+**Risposta utente**: (2026-12-01) Si' ma NON come template veri: **profili ("soft template") salvati nel manager** in `config.json` (nome, sistemi operativi supportati, pacchetti dal catalogo, opzioni predefinite, valori predefiniti di core/RAM/disco). Scelti in Nuova VM come "template avanzato"; il manager imposta `cicustom vendor=` sullo snippet del profilo dopo il clone. Da affrontare dopo la home multi-cluster.
 
 ### D170 — Configuratore di template: come si costruisce il template
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: no
 **Domanda**: l'immagine nuova nasce (a) da un template esistente, avviando una VM, installando i pacchetti e ritrasformandola in template (come fanno gli strumenti per le immagini "golden"), oppure (b) da un'immagine cloud ufficiale personalizzata offline (`virt-customize`/`virt-sysprep`) senza avviare niente?
 **Perché conta**: (a) funziona ovunque ma serve una VM in esecuzione sul cluster, rete, tempo, e va "pulita" (machine-id, chiavi SSH, cloud-init) prima di diventare template; (b) e' riproducibile e non esegue nulla nel cluster ma richiede `libguestfs-tools` sul nodo e funziona male per ARM da x86.
 **Opzioni**: A) avvio di una VM temporanea con cloud-init, installazione, pulizia con `cloud-init clean`, spegnimento, trasformazione in template; B) personalizzazione offline dell'immagine; C) entrambe, per famiglia.
 **Suggerimento**: A: e' la via gia' usata dagli strumenti attuali (immagine + snippet), si limita ad aggiungere i pacchetti allo snippet del passo di creazione e a un passo di pulizia.
-**Risposta utente**: (vuoto)
+**Risposta utente**: (2026-12-01) Nessuna immagine nuova: l'immagine resta quella del template di base e i pacchetti si installano al primo avvio con lo snippet cloud-init del profilo (`vendor_<os>_<profilo>.yaml` = snippet base + blocco `apt/dnf install`), quindi sempre aggiornati. Consegna ai nodi con la sincronizzazione esistente.
 
 ### D171 — Configuratore di template: da dove vengono i pacchetti
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: no
 **Domanda**: l'utente sceglie pacchetti da un catalogo definito nel repository (per famiglia: nomi `apt`/`dnf` validati), o puo' scrivere nomi liberi, repository esterni e script di post-installazione?
 **Perché conta**: i pacchetti vengono installati come root e finiscono in tutte le VM clonate: un nome libero o un repository esterno e' una porta per codice non verificato (catena di fornitura), uno script libero e' esecuzione arbitraria come root da una pagina web.
 **Opzioni**: A) solo catalogo chiuso nel repository, con profili predefiniti (e nomi aggiungibili solo con una modifica del repository); B) nomi di pacchetti liberi ma validati a whitelist di caratteri, solo dai repository gia' configurati nell'immagine; C) anche repository e script.
 **Suggerimento**: A, eventualmente B per l'amministratore con TOTP; mai C dalla pagina.
-**Risposta utente**: (vuoto)
+**Risposta utente**: (2026-12-01) Come suggerito: catalogo chiuso nel repository (firmato con la release), nome logico -> pacchetto apt/dnf per famiglia; nessun testo libero dalla pagina. Prima versione: solo pacchetti, niente repository esterni (Docker, CUDA) ne' opzioni oltre ai pacchetti.
 
 ### D172 — Configuratore di template: aggiornamento dei template
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: no
 **Domanda**: un template con pacchetti dentro invecchia (aggiornamenti di sicurezza non installati): chi lo ricrea e quando?
 **Perché conta**: un clone di un template vecchio parte con pacchetti da aggiornare (gli snippet fanno gia' l'aggiornamento al primo avvio, ma e' lento e ripetuto in ogni clone); la voce 14 (aggiornamento template dal manager) e' gia' in roadmap.
 **Opzioni**: A) ricreazione a richiesta dalla pagina (come "Ricrea template" della voce 14), con la data di creazione ben visibile e un avviso oltre N giorni; B) ricreazione programmata; C) mai automatica, solo a mano dagli script.
 **Suggerimento**: A, con l'avviso dell'eta' del template nella pagina Nuova VM.
-**Risposta utente**: (vuoto)
+**Risposta utente**: (2026-12-01) Superata: i pacchetti si installano all'istanziazione, il profilo non invecchia.
 
 ### D173 — Configuratore di template: pagina e permessi
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: no
 **Domanda**: dove vive il configuratore e chi lo usa?
 **Perché conta**: creare un template e' una scrittura sul cluster con effetti su tutte le VM future (come l'invio degli snippet): serve il ruolo amministratore, la conferma TOTP e il registro delle azioni, e il nodo deve avere gli strumenti consegnati.
 **Opzioni**: A) pagina "Template" sotto Operazioni (elenco dei template con eta', profilo e architettura, pulsanti Nuovo e Ricrea; solo amministratori); B) dentro Preparazione nodi; C) solo da riga di comando sul nodo.
 **Suggerimento**: A, riusando l'esecuzione sul nodo gia' prevista dalla voce 14 (comandi compilati da incollare da root finche' non c'e' un esecutore dedicato).
-**Risposta utente**: (vuoto)
+**Risposta utente**: (2026-12-01) Come suggerito: l'amministratore crea e modifica i profili, tutti gli altri ruoli li scelgono in Nuova VM. Un solo insieme di profili per tutti i cluster, consegnato ai cluster che lo usano. **Prima verifica su Magi**: se il token PMGRManager puo' impostare `cicustom` su una VM; se no, serve un'altra via.
 
 ### D174 — Home multi-cluster: regola di apertura
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: no (nessun codice finche' non si discute)
 **Domanda**: con piu' di un cluster configurato, l'app si apre sulla pagina "tutti i cluster"; con un cluster solo si apre sulla panoramica di oggi. La panoramica del singolo cluster resta raggiungibile con piu' cluster (clic sulla scheda del cluster, o dal selettore), e la pagina "tutti i cluster" da un'apposita voce di menu?
 **Perché conta**: cambia il punto di arrivo di ogni utente e il significato del selettore del cluster in alto (oggi sceglie il cluster per tutte le pagine).
 **Opzioni**: A) come descritto: pagina `#/home` (con piu' cluster) come apertura e prima voce di menu "Tutti i cluster"; il selettore in alto resta e un clic su una scheda sceglie quel cluster e apre la sua panoramica; B) la pagina "tutti i cluster" e' solo una voce di menu, l'app si apre sempre sulla panoramica del cluster predefinito; C) come A ma con una preferenza (apri sempre sul cluster predefinito) salvata nel config.
 **Suggerimento**: A, senza preferenza (niente `localStorage`, per la regola del progetto): si valuta C solo se serve.
-**Risposta utente**: (vuoto)
+**Risposta utente**: come suggerito (2026-12-01)
 
 ### D175 — Home multi-cluster: cosa mostra ogni cluster
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: no
 **Domanda**: quali informazioni ha la scheda di un cluster?
 **Perché conta**: e' la pagina piu' vista: deve dare la risposta "va tutto bene?" in un secondo, senza diventare un cruscotto illeggibile; ogni dato in piu' e' una chiamata a Proxmox per ogni cluster.
 **Opzioni**: A) stile Bollettino: nome e architettura ("x86-64"/"ARM64"), frase di condizione con il glifo meteo (sereno / quasi sereno / attenzione, stessa regola della panoramica: nodi fuori linea, RAM e CPU >= 85%, task falliti in 24 ore, Ceph, schede GPU da correggere), una riga di numeri (nodi in linea/totali, VM in esecuzione, RAM assegnata %, GPU assegnate/totali), una sparkline di CPU o RAM su 24 ore; B) solo condizione e nodi; C) come A con in piu' task in corso e ultimo backup.
 **Suggerimento**: A. Se un cluster non risponde la scheda dice "non raggiungibile" con l'ora dell'ultimo dato, mai un errore che blocca la pagina.
-**Risposta utente**: (vuoto)
+**Risposta utente**: come suggerito (2026-12-01)
 
 ### D176 — Home multi-cluster: da dove arrivano i dati
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: no
 **Domanda**: il browser chiede i dati cluster per cluster con le chiamate della panoramica di oggi, oppure il server prepara un riepilogo unico (`GET /api/overview`) con cache breve?
 **Perché conta**: con 4 cluster la pagina farebbe decine di chiamate; un cluster lento o spento non deve rallentare gli altri; il riepilogo lato server si puo' limitare nei tempi (come `GET /api/clusters/arch`: 8 secondi per cluster) e non espone nulla di piu' di quello che i ruoli gia' vedono.
 **Opzioni**: A) endpoint unico `GET /api/overview` (tutti i ruoli, sola lettura): un oggetto per cluster con condizione, numeri e andamento, lettura in parallelo con tetto di tempo per cluster e cache di 30 secondi; B) chiamate dal browser; C) endpoint unico ma con la condizione calcolata nel browser.
 **Suggerimento**: A, con la regola di condizione scritta una volta sola in Go (la panoramica del singolo cluster potra' usarla in seguito, oggi la calcola il browser).
-**Risposta utente**: (vuoto)
+**Risposta utente**: come suggerito (2026-12-01)
 
 ### D177 — Home multi-cluster: condizione generale e ordine delle schede
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: no
 **Domanda**: in cima alla pagina c'e' una frase di condizione generale ("Tutti i cluster sereni" / "N cluster richiedono attenzione") e come si ordinano le schede?
 **Perché conta**: la prima riga e' quella che si legge; l'ordine decide cosa si vede per primo quando i cluster sono molti.
 **Opzioni**: A) frase generale = il caso peggiore; schede ordinate con i problemi per primi (attenzione, quasi sereno, sereno), poi per nome; B) ordine fisso della configurazione; C) A ma con il cluster predefinito sempre per primo.
 **Suggerimento**: A: chi ha un problema sale in alto. Un cluster non raggiungibile conta come "attenzione".
-**Risposta utente**: (vuoto)
+**Risposta utente**: come suggerito (2026-12-01)
 
 ### D178 — Limiti di RAM: dove si configurano
 **Stato**: APERTA
