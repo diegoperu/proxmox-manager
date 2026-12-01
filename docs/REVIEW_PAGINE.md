@@ -18,9 +18,12 @@ Metodo: anteprima con dati finti, 21 pagine × 5 temi + 390 px. **Controlli auto
 | 5 | Terminologia mista (Ferme / spente / stopped, "VM & Container" / "VM e container") | **Fatto** (PR #105 e seguente): una parola sola per lo stato delle VM, **"Spenta"** (badge, filtri, riepiloghi), con "In esecuzione" e "In pausa"; "ferma" resta solo per le schede GPU inattive e per i verbi ("restano ferme"); "VM e container" ovunque |
 | 6 | Preparazione nodi apre con 3 richieste simultanee e 3 risposte 429 ("un calcolo alla volta") | **Fatto**: era in gran parte un artefatto (il mio script riapriva la pagina cinque volte di seguito); resta reale solo se si esce e si rientra in pochi secondi: le letture di Preparazione nodi e Bilanciamento ora riprovano da sole una volta dopo 3,5 s invece di mostrare un errore |
 | 7 | Bilanciamento: la colonna "Scarto" del piano è tagliata a 1440 px | **Fatto**: la tabella del piano ora sta nel riquadro a 1440 px (da/a su due righe, "modo" su più righe) |
-| 8 | Home: etichette dei riquadri a 10 px (minimo del progetto: 11) | Aperto (bassa) |
-| 9 | Barra in alto a 390 px: il pulsante dell'utente esce di 7 px con più cluster | Aperto (bassa) |
-| 10 | Utenti con un solo account: pagina spoglia, nessuna spiegazione dei ruoli | Aperto (bassa) |
+| 8 | Home: etichette dei riquadri a 10 px (minimo del progetto: 11) | **Fatto**: 11 px |
+| 9 | Barra in alto a 390 px: il pulsante dell'utente esce di 7 px con più cluster | **Fatto**: nessuna uscita da 430 a 320 px |
+| 10 | Utenti con un solo account: pagina spoglia, nessuna spiegazione dei ruoli | **Fatto**: riquadro "Cosa può fare ogni ruolo" |
 
 ## Regola per i testi nuovi
 Italiano corrente, senza esotismi: restano snapshot, template, log, report, cluster, nodo, storage. Sempre gli accenti, mai l'apostrofo al loro posto (negli script che girano nelle VM resta ASCII).
+
+## Chiusura del primo giro
+Tutti i punti della diagnosi sono chiusi (1, 2, 4, 5, 6, 7, 8, 9, 10; il 3 era un artefatto). Un secondo giro può guardare le pagine non riviste a occhio (Panoramica, Impostazioni, Aggiungi/Rimuovi nodo, Template avanzati) quando serve.
