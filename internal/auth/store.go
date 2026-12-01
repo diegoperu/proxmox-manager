@@ -73,10 +73,10 @@ var (
 	ErrTooManyAttempts    = errors.New("troppi tentativi da questo indirizzo: riprova tra qualche minuto")
 	ErrNoSession          = errors.New("sessione assente o scaduta")
 	ErrBadUsername        = errors.New("nome utente non valido (minuscole, cifre, . _ -, da 2 a 32 caratteri, inizia con una lettera)")
-	ErrUserExists         = errors.New("l'utente esiste gia'")
+	ErrUserExists         = errors.New("l'utente esiste già")
 	ErrNoUser             = errors.New("utente inesistente")
 	ErrBadCode            = errors.New("codice non valido")
-	ErrSetupClosed        = errors.New("la configurazione iniziale non e' disponibile (esiste gia' un amministratore, o il codice e' scaduto: riavvia il servizio per averne uno nuovo)")
+	ErrSetupClosed        = errors.New("la configurazione iniziale non è disponibile (esiste già un amministratore, o il codice è scaduto: riavvia il servizio per averne uno nuovo)")
 	ErrLastAdmin          = errors.New("operazione negata: deve restare almeno un amministratore attivo")
 )
 

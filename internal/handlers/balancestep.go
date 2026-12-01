@@ -38,9 +38,9 @@ type balanceStepReq struct {
 	Mode   string `json:"mode"` // "" or "live" = as Proxmox does it; "cold" = running QEMU VM: shutdown, migrate, start (D50)
 }
 
-var errStepChanged = errors.New("il piano e' cambiato: ricontrolla i passi")
-var errStepBusy = errors.New("c'e' ancora una migrazione in corso su questo cluster")
-var errStepReserve = errors.New("riserva sotto il minimo per eseguire (8 GB per nodo): questo piano e' solo una simulazione")
+var errStepChanged = errors.New("il piano è cambiato: ricontrolla i passi")
+var errStepBusy = errors.New("c'è ancora una migrazione in corso su questo cluster")
+var errStepReserve = errors.New("riserva sotto il minimo per eseguire (8 GB per nodo): questo piano è solo una simulazione")
 
 // last migration started from the page, per cluster: guards "one at a time".
 var balanceRunning = struct {
@@ -219,7 +219,7 @@ func (h *Handler) PostBalanceStep(w http.ResponseWriter, r *http.Request) {
 	g := reportGate(idx)
 	if !g.TryLock() {
 		w.Header().Set("Retry-After", "10")
-		writeError(w, errors.New("un altro calcolo e' in corso su questo cluster: riprova tra qualche secondo"), http.StatusTooManyRequests)
+		writeError(w, errors.New("un altro calcolo è in corso su questo cluster: riprova tra qualche secondo"), http.StatusTooManyRequests)
 		return
 	}
 	defer g.Unlock()

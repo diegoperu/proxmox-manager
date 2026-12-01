@@ -7,7 +7,7 @@ func TestUpdateStatusText(t *testing.T) {
 const assert=require('node:assert/strict');
 for(const [state,text] of Object.entries({
  up_to_date:'Aggiornato',behind:'6 commit indietro rispetto a main',
- ahead_of_main:"Versione piu' recente di main",diverged:'Divergente da main',
+ ahead_of_main:"Versione più recente di main",diverged:'Divergente da main',
  unknown_commit:'Versione non confrontabile (compilazione locale)',
  no_build_info:'Versione non confrontabile (compilazione locale)',
  disabled:'Controllo spento',pending:'In attesa del primo controllo',

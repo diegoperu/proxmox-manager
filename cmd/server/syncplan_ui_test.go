@@ -76,7 +76,7 @@ const pending=[];global.api=(path,options)=>new Promise((resolve,reject)=>{
  pending[2].reject(new Error('old failure'));await first;assert.equal(ui.d.cluster,'Other');assert.equal(ui.error,'');
  first=ui.load();ui.leave();App.cur='nodes';pending[4].resolve(plan);await first;assert.equal(ui.d,null);
  App.cur='nodeprep';first=ui.load();pending[5].reject({status:429,message:'busy'});await first;
- assert(ui.error.includes("Operazione gia' in corso"));assert.equal(get('np-delivery').attrs['aria-busy'],'false');
+ assert(ui.error.includes("Operazione già in corso"));assert.equal(get('np-delivery').attrs['aria-busy'],'false');
  first=ui.load();pending[6].reject(new Error('<server unavailable>'));await first;
  assert(walk(get('np-delivery')).some(n=>n.innerHTML==='&lt;server unavailable&gt;'));
  first=ui.load();Auth.epoch++;pending[7].resolve(plan);await first;assert.equal(ui.d,null);

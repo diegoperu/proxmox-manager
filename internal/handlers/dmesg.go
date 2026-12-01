@@ -187,7 +187,7 @@ func readDmesg(c dmesgAPI, node string, vmid, lines int, level string) (dmesgRes
 	}
 
 	out, truncated := sanitizeDmesg(res.Out, dmesgMaxBytes)
-	if len(out) > lines { // un guest ostile puo' ignorare `tail`: si tengono comunque le ultime `lines` righe
+	if len(out) > lines { // un guest ostile può ignorare `tail`: si tengono comunque le ultime `lines` righe
 		out = out[len(out)-lines:]
 		truncated = true
 	}

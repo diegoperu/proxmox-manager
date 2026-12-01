@@ -918,7 +918,7 @@ td.ck,th.ck{width:36px;padding-right:0}
 .tcond{display:inline-flex;align-items:center;gap:8px;font-weight:500;white-space:nowrap}
 .tcond svg{width:24px;height:24px;flex-shrink:0}
 .tcond.ok{color:var(--green)}.tcond.warn{color:var(--warn)}.tcond.bad{color:var(--red)}
-/* Sotto 1600px la tabella sarebbe piu' larga del pannello: colonne fisse, il testo lungo del nome si tronca;
+/* Sotto 1600px la tabella sarebbe più larga del pannello: colonne fisse, il testo lungo del nome si tronca;
    sotto 1320px si toglie anche la RAM (resta nella lista VM e nel pannello). Sopra 1600px (es. 4K al 100%) non cambia nulla. */
 @media(max-width:1600px){
   .toptbl{table-layout:fixed}
@@ -933,7 +933,7 @@ td.ck,th.ck{width:36px;padding-right:0}
   .toptbl .tid .nsub{overflow:hidden;text-overflow:ellipsis}
 }
 @media(max-width:1320px){.toptbl th:nth-child(6),.toptbl td:nth-child(6){display:none}}
-/* Righe nodo: sotto 1320px i pallini VM vanno su una seconda riga invece di uscire dal pannello (la fascia sotto 700px ha gia' il suo layout). */
+/* Righe nodo: sotto 1320px i pallini VM vanno su una seconda riga invece di uscire dal pannello (la fascia sotto 700px ha già il suo layout). */
 @media(min-width:701px) and (max-width:1320px){.nrow{grid-template-columns:minmax(112px,150px) 116px minmax(90px,1fr) minmax(90px,1fr)}.nrow .vdots{grid-column:1/-1}}
 @media(max-width:650px){.toptbl th .cw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.toptbl th:nth-child(7),.toptbl td:nth-child(7){width:44px}.toptbl th:nth-child(4),.toptbl td:nth-child(4){width:64px}.toptbl .tsp{width:30%}}
 @media(max-width:650px){.toptbl th:nth-child(5),.toptbl td:nth-child(5),.toptbl th:nth-child(6),.toptbl td:nth-child(6),.tcond .cw{display:none}.toptbl .tsp{min-width:90px;width:30%}.toptbl .tid .nsub{white-space:normal}.toptbl th{white-space:normal}.tnum span{display:none}.toptbl td,.toptbl th{padding-left:8px;padding-right:8px}.toptbl .rk{padding-left:12px}}
@@ -1068,8 +1068,8 @@ html.catppuccino{
   --sky-glow:#2a2a44;
 }
 
-/* ══ SPIDER-MAN ══ blu del costume come fondo, rosso come marchio. Il rosso e' anche il colore del pericolo negli altri temi:
-   qui il pericolo e' rosa acceso (--red) e l'attenzione oro (--warn), cosi' il marchio non si confonde con gli stati
+/* ══ SPIDER-MAN ══ blu del costume come fondo, rosso come marchio. Il rosso è anche il colore del pericolo negli altri temi:
+   qui il pericolo è rosa acceso (--red) e l'attenzione oro (--warn), così il marchio non si confonde con gli stati
    (come in eva01 per il lime). Contrasti verificati >= 4.5:1 su --bg2/--bg3 per ogni colore usato come testo. */
 html.spiderman{
   --bg:#070d1f;--bg2:#0f1a3a;--bg3:#16254f;--bg4:#1e3166;
@@ -1181,7 +1181,7 @@ html.role-admin .role-readonly{display:none!important}
       <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>Nodi
     </button>
     <button type="button" class="ni" data-page="vms">
-      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>VM &amp; Container
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>VM e container
     </button>
     <button type="button" class="ni" data-page="ceph" hidden>
       <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Ceph
@@ -1197,7 +1197,7 @@ html.role-admin .role-readonly{display:none!important}
       <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Nuova VM
     </button>
     <button data-min-role="operator" type="button" class="ni" data-page="batch">
-      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 10h16M4 14h10"/><circle cx="17" cy="17" r="3"/><path d="m19.5 19.5 2 2"/></svg>Batch
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 10h16M4 14h10"/><circle cx="17" cy="17" r="3"/><path d="m19.5 19.5 2 2"/></svg>Azioni di massa
     </button>
     <button type="button" class="ni" data-page="cluster">
       <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>Cluster
@@ -1295,7 +1295,7 @@ html.role-admin .role-readonly{display:none!important}
         <button data-min-role="operator" type="button" class="btn bg2 sm" onclick="Groups.tickAll(false)">Togli le spunte</button>
         <button data-min-role="operator" type="button" class="btn ba" id="grp-apply" onclick="Groups.apply()" disabled>Applica</button>
       </div>
-      <p class="cnote" style="margin:-4px 0 12px">Il gruppo e' il tag <span class="tm">gruppo-nome</span> della VM in Proxmox. Per le VM senza tag il campo propone il prefisso del nome: controllalo (non tutti i prefissi sono gruppi) e spunta solo le righe giuste. Nessuna VM viene riavviata; gli altri tag restano.</p>
+      <p class="cnote" style="margin:-4px 0 12px">Il gruppo è il tag <span class="tm">gruppo-nome</span> della VM in Proxmox. Per le VM senza tag il campo propone il prefisso del nome: controllalo (non tutti i prefissi sono gruppi) e spunta solo le righe giuste. Nessuna VM viene riavviata; gli altri tag restano.</p>
       <div id="grp-body"></div>
       <datalist id="grp-dl"></datalist>
     </div>
@@ -1317,12 +1317,12 @@ html.role-admin .role-readonly{display:none!important}
         <summary>Parametri del piano</summary>
         <div class="bal-params">
           <label>Passi al massimo<input class="inp" type="number" id="bal-steps" min="1" max="50" value="10" onchange="Balance.changed()"></label>
-          <label>Riserva host (GB)<input class="inp" type="number" id="bal-host" min="0" max="512" step="1" placeholder="come da cluster" title="Vuoto: si usano i limiti del cluster (Impostazioni, Infrastruttura). Un valore qui e' una simulazione sopra i limiti salvati." onchange="Balance.changed()"></label>
+          <label>Riserva host (GB)<input class="inp" type="number" id="bal-host" min="0" max="512" step="1" placeholder="come da cluster" title="Vuoto: si usano i limiti del cluster (Impostazioni, Infrastruttura). Un valore qui è una simulazione sopra i limiti salvati." onchange="Balance.changed()"></label>
           <label>Riserva per OSD Ceph (GB)<input class="inp" type="number" id="bal-osd" min="0" max="64" step="0.5" placeholder="come da cluster" title="Vuoto: si usano i limiti del cluster." onchange="Balance.changed()"></label>
           <label>vCPU per core (avviso)<input class="inp" type="number" id="bal-vcpu" min="0.5" max="64" step="0.5" value="4" onchange="Balance.changed()"></label>
           <label>CPU p95 oltre il (%, avviso)<input class="inp" type="number" id="bal-cpu" min="1" max="100" step="1" value="80" onchange="Balance.changed()"></label>
         </div>
-        <p class="cnote">Il blocco duro e' solo la RAM: un nodo non riceve mai VM oltre la sua RAM fisica meno la riserva. Gli avvisi di CPU non bloccano nulla.</p>
+        <p class="cnote">Il blocco duro è solo la RAM: un nodo non riceve mai VM oltre la sua RAM fisica meno la riserva. Gli avvisi di CPU non bloccano nulla.</p>
       </details>
       <div id="bal-body"></div>
     </div>
@@ -1341,7 +1341,7 @@ html.role-admin .role-readonly{display:none!important}
         <section class="panel" id="np-sync" aria-labelledby="np-sync-heading" aria-busy="false"></section>
         <h2 class="sec" id="np-delivery-heading">Snippet e script sui nodi</h2>
         <section class="panel" id="np-delivery" aria-labelledby="np-delivery-heading" aria-busy="false"></section>
-        <h2 class="sec" id="np-cleanup-heading">Pulizia dei file in piu'</h2>
+        <h2 class="sec" id="np-cleanup-heading">Pulizia dei file in più</h2>
         <section class="panel" id="np-cleanup" aria-labelledby="np-cleanup-heading" aria-busy="false"></section>
         <h2 class="sec">Nodi</h2><div id="np-nodes"></div>
       </div>
@@ -1355,7 +1355,7 @@ html.role-admin .role-readonly{display:none!important}
       <div id="na-body" aria-live="polite" aria-busy="false"></div>
     </div>
     <div class="page" id="page-noderemove">
-      <p class="ns-warning" role="note">La rimozione di un nodo e' definitiva. Segui i passi nell'ordine: ogni passo si sblocca quando il precedente e' fatto.</p>
+      <p class="ns-warning" role="note">La rimozione di un nodo è definitiva. Segui i passi nell'ordine: ogni passo si sblocca quando il precedente è fatto.</p>
       <div class="toolbar">
         <label for="nr-select">Nodo da rimuovere</label><select class="inp" id="nr-select"><option value="">Scegli un nodo</option></select>
         <button type="button" class="btn bg2 sm" id="nr-check" disabled>Controlla</button>
@@ -1453,10 +1453,10 @@ html.role-admin .role-readonly{display:none!important}
         <span class="sb-n" id="sb-n" aria-live="polite"></span>
         <span class="sb-h" id="sb-h"></span>
         <span class="sb-sep" aria-hidden="true"></span>
-        <button data-min-role="operator" type="button" class="btn bsuc sm" onclick="VMs.toBatch('start')">Start</button>
-        <button data-min-role="operator" type="button" class="btn bg2 sm" onclick="VMs.toBatch('shutdown')">Shutdown</button>
-        <button data-min-role="operator" type="button" class="btn bg2 sm" onclick="VMs.toBatch('reboot')">Reboot</button>
-        <button data-min-role="operator" type="button" class="btn bg2 sm" onclick="VMs.toBatch('')">Altre azioni in Batch</button>
+        <button data-min-role="operator" type="button" class="btn bsuc sm" onclick="VMs.toBatch('start')">Avvia</button>
+        <button data-min-role="operator" type="button" class="btn bg2 sm" onclick="VMs.toBatch('shutdown')">Spegni</button>
+        <button data-min-role="operator" type="button" class="btn bg2 sm" onclick="VMs.toBatch('reboot')">Riavvia</button>
+        <button data-min-role="operator" type="button" class="btn bg2 sm" onclick="VMs.toBatch('')">Altre azioni di massa</button>
         <button type="button" class="btn bg2 sm" onclick="VMs.clearPick()">Deseleziona</button>
       </div>
     </div>
@@ -1510,7 +1510,7 @@ html.role-admin .role-readonly{display:none!important}
               <input class="inp w" id="pv-group" type="text" maxlength="32" autocomplete="off" spellcheck="false" placeholder="Filtra o scrivi un nome…" oninput="Groups.filterChips();Provision.summary()">
               <div class="gchips" id="pv-group-chips" role="group" aria-label="Gruppi esistenti"></div><p class="hint" id="pv-group-new" role="status" hidden></p><div class="hint" id="pv-group-hint">Scegli un gruppo esistente (clic di nuovo per toglierlo) o scrivine uno nuovo. Scrive il tag gruppo-nome sulla VM: i report la contano in quel gruppo.</div>
             </div></section>
-<section id="pv-panel-3" class="pv-panel" aria-labelledby="pv-heading-3" hidden><h2 class="sec" id="pv-heading-3" tabindex="-1">Nodo e GPU</h2><p class="hint mb12">nodo consigliato in base alla RAM delle VM accese (le spente non contano); si puo' cambiare tra i nodi idonei</p><label class="pv-opt" for="pv-gpu"><input type="checkbox" class="chk" id="pv-gpu" onchange="Provision.onGpu()"> La VM avra' una scheda video (GPU)</label><div class="pv-where" id="pv-where" aria-live="polite"><span class="td">Scegli un template e indica core e RAM.</span></div></section>
+<section id="pv-panel-3" class="pv-panel" aria-labelledby="pv-heading-3" hidden><h2 class="sec" id="pv-heading-3" tabindex="-1">Nodo e GPU</h2><p class="hint mb12">nodo consigliato in base alla RAM delle VM accese (le spente non contano); si può cambiare tra i nodi idonei</p><label class="pv-opt" for="pv-gpu"><input type="checkbox" class="chk" id="pv-gpu" onchange="Provision.onGpu()"> La VM avra' una scheda video (GPU)</label><div class="pv-where" id="pv-where" aria-live="polite"><span class="td">Scegli un template e indica core e RAM.</span></div></section>
 <section id="pv-panel-4" class="pv-panel" aria-labelledby="pv-heading-4" hidden><h2 class="sec" id="pv-heading-4" tabindex="-1">Rete</h2><div class="fr" id="pv-address-choice" hidden>
               <span class="fl" id="pv-address-label">Indirizzo</span>
               <div class="seg" role="group" aria-labelledby="pv-address-label">
@@ -1554,7 +1554,7 @@ html.role-admin .role-readonly{display:none!important}
               <label class="fl" for="pv-xkey">Chiave pubblica SSH <span class="td">(opzionale)</span></label>
               <textarea class="inp w" id="pv-xkey" rows="2" placeholder="ssh-ed25519 AAAA... (vuota = password iniziale)" style="resize:vertical;font-family:monospace;font-size:11px"></textarea>
             </div>
-            <div class="hint" id="pv-xhint">Si crea con il guest agent, come il pulsante "Aggiungi utente" della VM: senza chiave la password iniziale e' <code>p4ssw0rd</code> e scade al primo accesso. Serve che la VM si avvii e l'agent risponda (si attende fino a 20 minuti, il primo avvio puo' essere lento; se non risponde la VM resta creata e l'utente si aggiunge dal pannello).</div>
+            <div class="hint" id="pv-xhint">Si crea con il guest agent, come il pulsante "Aggiungi utente" della VM: senza chiave la password iniziale è <code>p4ssw0rd</code> e scade al primo accesso. Serve che la VM si avvii e l'agent risponda (si attende fino a 20 minuti, il primo avvio può essere lento; se non risponde la VM resta creata e l'utente si aggiunge dal pannello).</div>
           </div><div class="pv-addon"><h3 class="sec">Disco aggiuntivo <small>opzionale, un secondo disco creato, formattato e montato nella VM</small></h3>
             <label class="pv-opt" for="pv-d2on"><input type="checkbox" class="chk" id="pv-d2on" onchange="Provision.onDisk2()"> Aggiungi un secondo disco</label>
             <div id="pv-d2" hidden style="margin-top:12px">
@@ -1588,12 +1588,12 @@ html.role-admin .role-readonly{display:none!important}
             <button type="button" class="btn bg2" id="pv-back" onclick="Provision.move(-1)" disabled>Indietro</button>
             <span id="pv-step-count">Passo 1 di 7</span>
             <button type="button" class="btn ba" id="pv-next" onclick="Provision.move(1)">Avanti</button>
-            <button type="button" data-min-role="operator" class="btn ba" onclick="Provision.run()" id="pv-btn" hidden>Provisiona VM</button>
+            <button type="button" data-min-role="operator" class="btn ba" onclick="Provision.run()" id="pv-btn" hidden>Crea la VM</button>
           </div>
         </div>
         <aside class="card pv-side" aria-labelledby="pv-summary-title">
           <h2 class="sec" id="pv-summary-title">Riepilogo</h2>
-          <div id="pv-summary" class="pv-summary"><span class="td">Configura i parametri e clicca Provisiona.</span></div>
+          <div id="pv-summary" class="pv-summary"><span class="td">Configura i parametri e clicca Crea la VM.</span></div>
         </aside>
       </div>
     </div>
@@ -1617,7 +1617,7 @@ html.role-admin .role-readonly{display:none!important}
           <div class="flex g8 ac fw" style="flex-shrink:0">
             <input class="inp" id="bsearch" aria-label="Cerca per nome, IP o VMID" type="text" placeholder="Cerca nome, IP, VMID…" style="flex:2;min-width:160px" oninput="Batch.filterBy()">
             <select class="inp" id="btype" aria-label="Filtra per tipo" style="flex:1;min-width:100px"><option value="">Tutti i tipi</option><option value="qemu">QEMU</option><option value="lxc">LXC</option></select>
-            <select class="inp" id="bstatus" aria-label="Filtra per stato" style="flex:1;min-width:130px"><option value="">Tutti gli stati</option><option value="running">Running</option><option value="stopped">Stopped</option></select>
+            <select class="inp" id="bstatus" aria-label="Filtra per stato" style="flex:1;min-width:130px"><option value="">Tutti gli stati</option><option value="running">In esecuzione</option><option value="stopped">Ferme</option></select>
             <label class="flex ac" style="gap:5px;font-size:11px;color:var(--text2);cursor:pointer"><input type="checkbox" id="btpl" onchange="Batch.filterBy()" style="accent-color:var(--amber)">Mostra template</label>
             <button class="btn bg2 sm" onclick="Batch.selAll()">Tutti</button>
             <button class="btn bg2 sm" onclick="Batch.selNone()">Deseleziona</button>
@@ -1643,18 +1643,18 @@ html.role-admin .role-readonly{display:none!important}
               <label class="fl" for="baction">Azione</label>
               <select class="inp w" id="baction" onchange="batchActionChanged()">
                 <optgroup label="Ciclo vita">
-                  <option value="start">Start</option>
-                  <option value="stop">Stop (forzato)</option>
-                  <option value="shutdown">Shutdown (graceful)</option>
-                  <option value="reboot">Reboot</option>
-                  <option value="suspend">Suspend</option>
-                  <option value="resume">Resume</option>
-                  <option value="reset">Reset (hard)</option>
+                  <option value="start">Avvia</option>
+                  <option value="stop">Arresto forzato</option>
+                  <option value="shutdown">Spegni (ordinato)</option>
+                  <option value="reboot">Riavvia</option>
+                  <option value="suspend">Sospendi</option>
+                  <option value="resume">Riprendi</option>
+                  <option value="reset">Riavvio forzato</option>
                 </optgroup>
               </select>
             </div>
             <div id="binfo" class="sel-sum">Nessuna VM selezionata</div>
-            <button data-min-role="operator" class="btn ba wf" id="brun" onclick="Batch.run()">Esegui operazione batch</button>
+            <button data-min-role="operator" class="btn ba wf" id="brun" onclick="Batch.run()">Esegui l'operazione</button>
           </div>
           <h2 class="sec" style="margin-bottom:0">Log</h2>
           <div class="plog" id="blog" style="flex:1;min-height:80px;max-height:none"><span class="td">In attesa...</span></div>
@@ -1951,7 +1951,7 @@ html.role-admin .role-readonly{display:none!important}
 <div class="ov" id="mgrp"><div class="modal" style="min-width:min(480px,calc(100vw - 24px))">
   <div class="mt" id="mgrpT">Gruppo</div>
   <div class="td" id="mgrpS" style="margin-bottom:12px"></div>
-  <div class="fr mb12"><label class="fl" for="grp-in">Gruppo <span class="td">(piu' gruppi separati da spazio: la VM e' condivisa)</span></label>
+  <div class="fr mb12"><label class="fl" for="grp-in">Gruppo <span class="td">(più gruppi separati da spazio: la VM è condivisa)</span></label>
     <input class="inp w" id="grp-in" type="text" list="grp-dl" autocomplete="off" spellcheck="false" maxlength="200" placeholder="es. rossi" oninput="Groups.msg('')"></div>
   <p class="cnote">Lettere minuscole e cifre, fino a 32 caratteri. Scrive solo il tag <span class="tm">gruppo-nome</span>: gli altri tag non cambiano e la VM non viene riavviata.</p>
   <div id="grp-msg" role="status" style="margin-top:10px"></div>
@@ -2092,7 +2092,7 @@ html.role-admin .role-readonly{display:none!important}
 </div></div>
 <div class="ov" id="musers-credentials" inert><div class="modal" aria-describedby="users-credentials-warning">
   <h2 class="mt">Credenziali monouso</h2>
-  <p class="auth-note" id="users-credentials-warning">consegnali di persona, non verranno piu' mostrati</p>
+  <p class="auth-note" id="users-credentials-warning">consegnali di persona, non verranno più mostrati</p>
   <div id="users-credentials-body"></div>
   <div class="mf"><button type="button" class="btn ba" onclick="Users.acknowledge()">Ho copiato</button></div>
 </div></div>
@@ -2387,7 +2387,7 @@ async function api(path, opts={}) {
     if(!r.ok){
       const kind=classifyApiError(r.status,d);
       if(!publicAuth&&r.status===401)Auth.expired();
-      const message=kind==='step_up'?"Codice non valido o gia' usato: attendi il codice successivo dell'app e riprova":kind==='role'?`Il tuo ruolo (${Auth.roleLabel(Auth.role)}) non permette questa azione`:typeof d?.error==='string'?d.error:r.statusText||`HTTP ${r.status}`;
+      const message=kind==='step_up'?"Codice non valido o già usato: attendi il codice successivo dell'app e riprova":kind==='role'?`Il tuo ruolo (${Auth.roleLabel(Auth.role)}) non permette questa azione`:typeof d?.error==='string'?d.error:r.statusText||`HTTP ${r.status}`;
       const e=new Error(message);e.body=d;e.status=r.status;
       const retry=r.headers.get('Retry-After');
       e.retryAfter=retry&&/^\d+$/.test(retry)?Number(retry):retry?Math.max(0,(Date.parse(retry)-Date.now())/1000):Number(d?.retry_after);
@@ -2515,13 +2515,13 @@ function askConfirm({title,lines=[],consequence='',items=[],level='warn',typed=n
 
 // Azioni ciclo di vita VM/LXC: etichetta, livello e conseguenza mostrata nella conferma.
 const VM_ACTIONS={
-  start:   {label:'Start',        level:'safe',   cons:'La VM viene avviata.'},
-  resume:  {label:'Resume',       level:'safe',   cons:'La VM sospesa riprende l\'esecuzione.'},
-  suspend: {label:'Suspend',      level:'warn',   cons:'La VM viene sospesa: i servizi non rispondono finché non viene ripresa.'},
-  shutdown:{label:'Shutdown',     level:'warn',   cons:'Spegnimento ordinato del sistema operativo guest.'},
-  reboot:  {label:'Reboot',       level:'warn',   cons:'Riavvio ordinato del sistema operativo guest.'},
-  stop:    {label:'Stop forzato', level:'danger', cons:'Spegnimento immediato, come togliere la corrente: i dati non salvati nel guest vanno persi.'},
-  reset:   {label:'Reset',        level:'danger', cons:'Riavvio hardware immediato: i dati non salvati nel guest vanno persi.'},
+  start:   {label:'Avvia',        level:'safe',   cons:'La VM viene avviata.'},
+  resume:  {label:'Riprendi',       level:'safe',   cons:'La VM sospesa riprende l\'esecuzione.'},
+  suspend: {label:'Sospendi',      level:'warn',   cons:'La VM viene sospesa: i servizi non rispondono finché non viene ripresa.'},
+  shutdown:{label:'Spegni',     level:'warn',   cons:'Spegnimento ordinato del sistema operativo guest.'},
+  reboot:  {label:'Riavvia',       level:'warn',   cons:'Riavvio ordinato del sistema operativo guest.'},
+  stop:    {label:'Arresto forzato', level:'danger', cons:'Spegnimento immediato, come togliere la corrente: i dati non salvati nel guest vanno persi.'},
+  reset:   {label:'Riavvio forzato',        level:'danger', cons:'Riavvio hardware immediato: i dati non salvati nel guest vanno persi.'},
 };
 // Tastiera: Esc chiude il modal in cima (o il selettore nodi); Invio/Spazio attivano intestazioni
 // ordinabili e elementi role=button; frecce spostano tra le tab.
@@ -2620,7 +2620,7 @@ const OS_NAMES={'Red Hat Enterprise Linux':'RHEL','Rocky Linux':'Rocky','AlmaLin
 const OSTYPES={l26:'Linux',l24:'Linux 2.4',win11:'Windows 11',win10:'Windows 10',win8:'Windows 8',win7:'Windows 7',wvista:'Windows Vista',wxp:'Windows XP',w2k:'Windows 2000',w2k3:'Windows Server 2003',w2k8:'Windows Server 2008',w2k12:'Windows Server 2012',w2k16:'Windows Server 2016',w2k19:'Windows Server 2019',w2k22:'Windows Server 2022',w2k25:'Windows Server 2025',solaris:'Solaris',other:'Altro',archlinux:'Arch Linux',nixos:'NixOS',opensuse:'openSUSE'};
 function osFromType(t){if(!t)return'';return Object.hasOwn(OSTYPES,t)?OSTYPES[t]:(t.charAt(0).toUpperCase()+t.slice(1));}
 // Filesystem dei dischi FISICAMENTE collegati alla VM, dal guest agent (guest-get-fsinfo). Il guest decide cosa
-// dichiarare, quindi ogni campo e' controllato. Un filesystem conta solo se poggia su un disco della VM (`disk`
+// dichiarare, quindi ogni campo è controllato. Un filesystem conta solo se poggia su un disco della VM (`disk`
 // non vuoto: bus virtio/scsi/sata/ide): restano fuori i montaggi di rete (nfs, cifs, fuse...), i dispositivi
 // virtuali (tmpfs, loop/snap squashfs, overlay), i supporti ottici e la partizione EFI (/boot/efi, vfat).
 // Una sola riga per dispositivo (bind mount e subvolume non si contano due volte).
@@ -2655,11 +2655,11 @@ function osCell(v){
 // IP: quello configurato in Proxmox, o (grigio, con spiegazione) quello riportato dal guest agent.
 function ipCell(v){
   const agent=v.ipSrc==='agent';
-  return `<span class="${agent?'td':''}" title="${agent?'Indirizzo riportato dal guest agent: non e\' configurato in Proxmox':''}">${esc(v.ip||'—')}</span>`;
+  return `<span class="${agent?'td':''}" title="${agent?'Indirizzo riportato dal guest agent: non è configurato in Proxmox':''}">${esc(v.ip||'—')}</span>`;
 }
 function pct(v,max){return max?Math.min(100,Math.round(v/max*100)):0;}
 function bar(p){const c=p>85?'crit2':p>65?'warn2':'ok2';return `<div class="bw"><div class="bf2 ${c}" style="width:${p}%"></div></div><div style="font-size:11px;color:var(--text3);margin-top:1px">${p}%</div>`;}
-function sbadge(s){const m={running:'br',stopped:'bs',paused:'bp'};return `<span class="badge ${m[s]||'bs'}">${esc(s||'?')}</span>`;}
+function sbadge(s){const m={running:'br',stopped:'bs',paused:'bp'},w={running:'In esecuzione',stopped:'Ferma',paused:'In pausa'};return `<span class="badge ${m[s]||'bs'}">${esc(w[s]||s||'?')}</span>`;}
 // Scheda video (PCI passthrough): badge accanto al nome, il modello nel tooltip e per i lettori di schermo.
 function gpuBadge(v){
   const g=Array.isArray(v.gpus)?v.gpus:[]; if(!g.length)return'';
@@ -3085,7 +3085,7 @@ const AUDIT_LABELS={
   "POST /api/nodes/{node}/cmd/{cmd}":"Comando al nodo",
   "POST /api/nodes/{node}/qemu/{vmid}/migrate":"Migrazione VM",
   "POST /api/balance/step":"Passo di bilanciamento",
-  "POST /api/balance/job/decide":"Conferma stop forzato",
+  "POST /api/balance/job/decide":"Conferma arresto forzato",
   "POST /api/nodes/{node}/qemu/{vmid}/gpu":"Assegnazione GPU",
   "DELETE /api/nodes/{node}/qemu/{vmid}/gpu/{slot}":"Rimozione GPU",
   "PUT /api/gpu-models":"Modifica modelli GPU",
@@ -3311,9 +3311,9 @@ const Users={
 // ════════════════════════════════════════════════════════════════════════════
 // NAV
 // ════════════════════════════════════════════════════════════════════════════
-const PMETA={home:'Tutti i cluster',dashboard:'Panoramica',nodes:'Nodi',vms:'VM & Container',provision:'Nuova VM',batch:'Batch',cluster:'Cluster',ceph:'Ceph',gpu:'GPU',groups:'Gruppi',balance:'Bilanciamento',nodeprep:'Preparazione nodi',nodeadd:'Aggiungi nodo',noderemove:'Rimuovi nodo',reports:'Report',settings:'Impostazioni',profiles:'Template avanzati',users:'Utenti',audit:'Registro'};
+const PMETA={home:'Tutti i cluster',dashboard:'Panoramica',nodes:'Nodi',vms:'VM e container',provision:'Nuova VM',batch:'Azioni di massa',cluster:'Cluster',ceph:'Ceph',gpu:'GPU',groups:'Gruppi',balance:'Bilanciamento',nodeprep:'Preparazione nodi',nodeadd:'Aggiungi nodo',noderemove:'Rimuovi nodo',reports:'Report',settings:'Impostazioni',profiles:'Template avanzati',users:'Utenti',audit:'Registro'};
 // Indirizzi nell'hash (memoria della navigazione): #/vms, #/nodes, ... e #/vm/<nodo>/<vmid>/<qemu|lxc> per il pannello di una VM.
-// Ogni valore letto dall'hash e' validato a whitelist prima di essere usato.
+// Ogni valore letto dall'hash è validato a whitelist prima di essere usato.
 const Route={
   parse(h){
     if(h==='#/settings/infra')return{page:'settings',tab:'infra'};
@@ -3563,12 +3563,12 @@ const Dmesg={
         }
         log.append(frag);
         if(!Dmesg.visible().length){const e=document.createElement('div');e.className='dm-ln';e.textContent=Dmesg.q?'Nessuna riga corrisponde alla ricerca.':'Il log del kernel è vuoto.';log.append(e);}
-        else log.scrollTop=log.scrollHeight; // le righe piu' recenti sono in fondo
+        else log.scrollTop=log.scrollHeight; // le righe più recenti sono in fondo
       }
     }
   },
 
-  // Vista larga: stesso stato (log gia' letto, righe, livello), con ricerca, copia e download.
+  // Vista larga: stesso stato (log già letto, righe, livello), con ricerca, copia e download.
   expand(){
     const c=Dmesg.ctx; if(!c)return;
     document.getElementById('mdmT').textContent=`dmesg — ${c.name}`;
@@ -3743,12 +3743,12 @@ const Ceph={
   FLAG_HELP:{
     noout:'gli OSD fermi non vengono esclusi: i dati non si ricostruiscono altrove (manutenzione in corso?)',
     noup:'gli OSD non possono avviarsi', nodown:'gli OSD non vengono segnati come fermi',
-    norecover:'il recupero dei dati e\' sospeso', nobackfill:'il riempimento dei nuovi OSD e\' sospeso',
-    norebalance:'il riequilibrio e\' sospeso', noscrub:'i controlli di integrita\' sono sospesi',
+    norecover:'il recupero dei dati è sospeso', nobackfill:'il riempimento dei nuovi OSD è sospeso',
+    norebalance:'il riequilibrio è sospeso', noscrub:'i controlli di integrità sono sospesi',
     'nodeep-scrub':'i controlli profondi sono sospesi', pause:'letture e scritture sono sospese',
   },
   // Traduzione dei controlli di salute: codice -> frase italiana costruita dal conteggio `n`. Il testo originale di Ceph
-  // resta nel tooltip e, per i codici non in tabella, e' quello mostrato. Un codice nuovo si aggiunge qui (e in ceph_test se serve).
+  // resta nel tooltip e, per i codici non in tabella, è quello mostrato. Un codice nuovo si aggiunge qui (e in ceph_test se serve).
   CHECK_IT:(()=>{
     const pl=(n,one,many)=>n===1?`1 ${one}`:`${n} ${many}`;
     return{
@@ -3834,7 +3834,7 @@ const Ceph={
     [/^pool '?(\S+?)'? is (full|near full)$/,(m)=>`il pool '${m[1]}' è ${m[2]==='full'?'pieno':'quasi pieno'}`],
     [/^mon\.(\S+) clock skew (\S+) > max (\S+)/,(m)=>`mon.${m[1]}: scarto dell'orologio ${m[2]} oltre il massimo ${m[3]}`],
   ],
-  // Messaggio italiano di un check; `orig` e' il testo di Ceph (da mostrare nel tooltip se diverso).
+  // Messaggio italiano di un check; `orig` è il testo di Ceph (da mostrare nel tooltip se diverso).
   checkText(c){
     const orig=String(c.message||''), f=Object.prototype.hasOwnProperty.call(Ceph.CHECK_IT,c.code)?Ceph.CHECK_IT[c.code]:null;
     let text=orig; if(f){try{text=f(c.count>0?c.count:1,c)||orig;}catch(e){text=orig;}}
@@ -3858,11 +3858,11 @@ const Ceph={
     try{const o=await api('/ceph/summary',{quiet:true,timeoutMs:8000});Ceph.note(o,idx);return o&&o.available?o:null;}
     catch(e){return Ceph.last[idx]||null;}
   },
-  // Disponibilita' da conoscere anche fuori dalla panoramica (voce di menu).
+  // Disponibilità da conoscere anche fuori dalla panoramica (voce di menu).
   async probe(){if(Ceph.availBy[ClusterMgr.current]===undefined)await Ceph.summary();Ceph.syncNav();},
 
   // Unica definizione della condizione: la usano pagina, riquadro e frase generale della panoramica.
-  // Livelli: HEALTH_ERR o capacita' >= 95% = bad; HEALTH_WARN, capacita' >= 85% o salute ignota = warn.
+  // Livelli: HEALTH_ERR o capacità >= 95% = bad; HEALTH_WARN, capacità >= 85% o salute ignota = warn.
   stateOf(o){
     if(!o||!o.available)return null;
     let level='ok'; const bump=l=>{if(l==='bad'||level==='ok')level=l;};
@@ -3945,7 +3945,7 @@ const Ceph={
     el.className='ceph-upd'+(old?' stale':'');
     el.innerHTML=old?`<i></i>non raggiungibile · dati delle ${esc(Ceph.hhmmss(Ceph.lastOk/1000))}`:`<i></i>aggiornato ${esc(Ceph.hhmmss(Ceph.lastOk/1000))} · ogni 5 s`;
   },
-  // Scrive solo se il contenuto e' cambiato: ogni 5 s cambia l'I/O, ma avvisi, tessere e tabelle restano
+  // Scrive solo se il contenuto è cambiato: ogni 5 s cambia l'I/O, ma avvisi, tessere e tabelle restano
   // fermi (niente perdita di selezione o tooltip) e la condizione (aria-live) si annuncia solo quando cambia davvero.
   put(el,html){if(el._h!==html){el._h=html;el.innerHTML=html;}},
   section(k){
@@ -4051,7 +4051,7 @@ const Ceph={
   stations(o){
     const osds=o.osds||[]; if(!osds.length)return'';
     const gs=Ceph.groups(o), gmap={}; for(const g of gs)gmap[g.key]=g;
-    // un focus su un gruppo/pool che non esiste piu' (cluster cambiato) non deve attenuare tutto
+    // un focus su un gruppo/pool che non esiste più (cluster cambiato) non deve attenuare tutto
     if(Ceph.focus&&!osds.some(Ceph.isOn))Ceph.focus=null;
     const hosts=[]; const by={};
     for(const x of osds){if(!by[x.host]){by[x.host]=[];hosts.push(x.host);}by[x.host].push(x);}
@@ -4121,7 +4121,7 @@ const Ceph={
 // ════════════════════════════════════════════════════════════════════════════
 // GPU: schede video Nvidia per nodo, chi le usa e cosa correggere. Le assegnazioni dall'app passano solo dai
 // mapping PCI di Proxmox (una scheda per mapping); quelle dirette si leggono e si segnalano, mai modificate.
-// Ogni scrittura e' riverificata dal server (VM spenta, scheda libera, stesso nodo, digest): qui si guida soltanto.
+// Ogni scrittura è riverificata dal server (VM spenta, scheda libera, stesso nodo, digest): qui si guida soltanto.
 // Ogni testo esterno passa da esc() o textContent.
 // ════════════════════════════════════════════════════════════════════════════
 const Gpu={
@@ -4137,7 +4137,7 @@ const Gpu={
     const used=d.nodes.flatMap(n=>n.cards.flatMap(c=>c.uses));
     return{cards,free,problems:d.problems.length,direct:used.filter(u=>u.kind==='direct').length,mapped:used.filter(u=>u.kind==='mapping').length};
   },
-  // La risposta di /api/gpus e' usata da tutta la pagina con n.cards.length, c.uses.map... : una lista mancante o nulla
+  // La risposta di /api/gpus è usata da tutta la pagina con n.cards.length, c.uses.map... : una lista mancante o nulla
   // (dati parziali, nodo fuori linea, un campo che cambia) non deve far fallire il rendering. Si corregge qui, una volta, sul posto.
   norm(d){
     if(!d||typeof d!=='object')return d;
@@ -4275,7 +4275,7 @@ const Gpu={
     const ctx=Gpu.modelCtx, msg=document.getElementById('mgm-msg'); if(!ctx||Gpu.busy)return;
     const name=reset?'':document.getElementById('mgm-name').value.trim(), gb=reset?0:parseInt(document.getElementById('mgm-gb').value||'0',10);
     if(!Number.isInteger(gb)||gb<0||gb>512){msg.textContent='La memoria deve essere un numero tra 0 e 512.';return;}
-    if(name.length>64){msg.textContent='Il nome puo\' avere al massimo 64 caratteri.';return;}
+    if(name.length>64){msg.textContent='Il nome può avere al massimo 64 caratteri.';return;}
     Gpu.busy=true; msg.textContent='Salvataggio…';
     try{
       await api('/gpu-models',{method:'PUT',body:JSON.stringify({model:ctx.model,name,memory_gb:gb}),quiet:true});
@@ -4361,9 +4361,9 @@ const Gpu={
     }else go();
   },
   askShutdown(node,vmid,then){
-    askConfirm({minRole:'admin',title:`Spegni la VM ${vmid}`,lines:[`Nodo: ${node}`],consequence:VM_ACTIONS.shutdown.cons+' Attendo fino a 2 minuti; se non basta ti propongo lo stop forzato.',level:'warn',okLabel:'Spegni'},()=>Gpu.shutdown(node,vmid,then));
+    askConfirm({minRole:'admin',title:`Spegni la VM ${vmid}`,lines:[`Nodo: ${node}`],consequence:VM_ACTIONS.shutdown.cons+' Attendo fino a 2 minuti; se non basta ti propongo lo arresto forzato.',level:'warn',okLabel:'Spegni'},()=>Gpu.shutdown(node,vmid,then));
   },
-  // ── spegnimento (D24 A): ordinato, attesa 2 minuti, poi stop forzato con conferma di pericolo ──
+  // ── spegnimento (D24 A): ordinato, attesa 2 minuti, poi arresto forzato con conferma di pericolo ──
   async shutdown(node,vmid,then){
     try{await api(`/nodes/${encodeURIComponent(node)}/qemu/${vmid}/action/shutdown`,{method:'POST',body:'{}',quiet:true});}
     catch(e){toast(`Spegnimento non riuscito: ${e.message}`,'err');return;}
@@ -4376,9 +4376,9 @@ const Gpu={
     }
     if(App.cur!=='gpu'){toast(`La VM ${vmid} è ancora accesa dopo 2 minuti`,'err');return;}
     askConfirm({minRole:'admin',title:`La VM ${vmid} è ancora accesa`,lines:['Lo spegnimento ordinato non è riuscito entro 2 minuti.'],
-      consequence:VM_ACTIONS.stop.cons,level:'danger',okLabel:'Stop forzato'},async()=>{
+      consequence:VM_ACTIONS.stop.cons,level:'danger',okLabel:'Arresto forzato'},async()=>{
       try{await api(`/nodes/${encodeURIComponent(node)}/qemu/${vmid}/action/stop`,{method:'POST',body:'{}',quiet:true});}
-      catch(e){toast(`Stop forzato non riuscito: ${e.message}`,'err');return;}
+      catch(e){toast(`Arresto forzato non riuscito: ${e.message}`,'err');return;}
       await new Promise(r=>setTimeout(r,3000)); dropVmCache(node,vmid); _tc.clear(); if(then&&App.cur==='gpu')then();
     });
   },
@@ -4390,7 +4390,7 @@ const Gpu={
 };
 
 // ════════════════════════════════════════════════════════════════════════════
-// GRUPPI (D35-D42): il gruppo di una VM e' il tag Proxmox `gruppo-<nome>`. Pagina di revisione con proposta dal nome,
+// GRUPPI (D35-D42): il gruppo di una VM è il tag Proxmox `gruppo-<nome>`. Pagina di revisione con proposta dal nome,
 // "Cambia" nel pannello VM, campo in Nuova VM. Il server ricontrolla tutto; la pagina guida soltanto.
 // Ogni testo esterno (nomi VM, tag) entra nel DOM con esc()/textContent.
 // ════════════════════════════════════════════════════════════════════════════
@@ -4546,7 +4546,7 @@ const Groups={
     const p=Groups.parse(el.value); if(p.ok)el.removeAttribute('aria-invalid'); else el.setAttribute('aria-invalid','true');
     el.title=p.ok?'':p.err; Groups.sync();
   },
-  // le righe spuntate che si applicano davvero: scritte bene e diverse da quanto c'e' gia'
+  // le righe spuntate che si applicano davvero: scritte bene e diverse da quanto c'è già
   selected(){
     const out=[],bad=[];
     for(const v of Groups.d?Groups.d.vms:[]){
@@ -4579,7 +4579,7 @@ const Groups={
     if(fresh.size)lines.push(`Gruppi NUOVI (non esistono ancora su nessuna VM): ${[...fresh].sort().join(', ')}. Controlla che non siano refusi o prefissi che non sono gruppi.`);
     askConfirm({minRole:'operator',title:'Applica i gruppi',lines,
       items:out.map(o=>`${o.v.name||'VM '+o.v.vmid} (${o.v.vmid}) → ${o.groups.length?o.groups.join(', '):'nessun gruppo'}`),
-      consequence:'Viene scritto solo il tag gruppo-… di ogni VM, una alla volta; gli altri tag restano. Nessun riavvio. Se una VM e\' cambiata nel frattempo viene saltata.',
+      consequence:'Viene scritto solo il tag gruppo-… di ogni VM, una alla volta; gli altri tag restano. Nessun riavvio. Se una VM è cambiata nel frattempo viene saltata.',
       level:'warn',okLabel:`Applica a ${out.length}`},()=>Groups.run(out,ex));
   },
   async run(list,ex){
@@ -4676,7 +4676,7 @@ const Groups={
         VMs.detail(v.node,v.vmid,v.kind); VMs.regroup();
       }catch(e){Groups.busy=false;Groups.inlMsg(e.body&&e.body.reason==='new_group'?'Il server non conosce ancora questo gruppo: riprova.':e.message,true);}
     };
-    if(fresh.length)askConfirm({minRole:'operator',title:`Nuovo gruppo: ${fresh.join(', ')}`,lines:['Non esiste ancora su nessuna VM.'],consequence:'Se e\' un refuso comparira\' nei report come un gruppo a se\'.',level:'warn',okLabel:'Crea e assegna'},go);
+    if(fresh.length)askConfirm({minRole:'operator',title:`Nuovo gruppo: ${fresh.join(', ')}`,lines:['Non esiste ancora su nessuna VM.'],consequence:'Se è un refuso comparirà nei report come un gruppo a se\'.',level:'warn',okLabel:'Crea e assegna'},go);
     else go();
   },
   msg(t,err){const el=document.getElementById('grp-msg');el.textContent=t||'';el.style.color=err?'var(--red)':'';},
@@ -4695,7 +4695,7 @@ const Groups={
         VMs.detail(v.node,v.vmid,v.kind);
       }catch(e){Groups.busy=false;Groups.msg(e.body&&e.body.reason==='new_group'?'Il server non conosce ancora questo gruppo: riprova.':e.message,true);}
     };
-    if(fresh.length)askConfirm({minRole:'operator',title:`Nuovo gruppo: ${fresh.join(', ')}`,lines:['Non esiste ancora su nessuna VM.'],consequence:'Se e\' un refuso comparira\' nei report come un gruppo a se\'.',level:'warn',okLabel:'Crea e assegna'},go);
+    if(fresh.length)askConfirm({minRole:'operator',title:`Nuovo gruppo: ${fresh.join(', ')}`,lines:['Non esiste ancora su nessuna VM.'],consequence:'Se è un refuso comparirà nei report come un gruppo a se\'.',level:'warn',okLabel:'Crea e assegna'},go);
     else go();
   },
 };
@@ -4703,19 +4703,19 @@ const Groups={
 // ════════════════════════════════════════════════════════════════════════════
 // BILANCIAMENTO (ROADMAP 3, D43-D49): propone migrazioni per pareggiare la RAM dei nodi. Il piano lo calcola il server
 // (GET /api/balance, sola lettura); si esegue UN passo alla volta (POST /api/balance/step): il server ricalcola il piano
-// e migra solo se il primo passo e' ancora quello mostrato qui. Ogni testo esterno (nomi VM e nodi) passa da esc().
+// e migra solo se il primo passo è ancora quello mostrato qui. Ogni testo esterno (nomi VM e nodi) passa da esc().
 // ════════════════════════════════════════════════════════════════════════════
 const Balance={
   d:null, seq:0, busy:false, run:null, timer:null, cold:new Set(), notice:null,
   // procedura a freddo (D50-D53): fasi e esiti arrivano come codici dal server
-  PHASE:{shutdown:'spegnimento ordinato in corso (fino a 3 minuti)',stopping:'stop forzato in corso',migrating:'spostamento a VM spenta',starting:'riaccensione sul nodo di arrivo',need_force:'la VM non si e\' spenta'},
+  PHASE:{shutdown:'spegnimento ordinato in corso (fino a 3 minuti)',stopping:'arresto forzato in corso',migrating:'spostamento a VM spenta',starting:'riaccensione sul nodo di arrivo',need_force:'la VM non si è spenta'},
   BLOCK:{gpu:'Ha una scheda PCI (GPU): resta sul suo nodo',local_resource:'Ha risorse legate al nodo (PCI/USB)',local_disk:'Ha un disco su uno storage non condiviso',
     lock:'Ha un\'operazione in corso (lock)',ha:'E\' gestita dall\'HA di Proxmox',lxc_restart:'Container: si sposta solo con riavvio (attiva "Includi i container")',
-    no_target:'Proxmox non consente nessun altro nodo',node_offline:'Il suo nodo e\' fuori linea',not_counted:'Spenta e non conteggiata: spostarla non cambia il carico',
-    unverified:'Non e\' stato possibile verificarla: non si sposta',
-    vcpu_over_threads:'Ha piu\' vCPU dei thread di ogni altro nodo che potrebbe riceverla: Proxmox non la avvierebbe',
+    no_target:'Proxmox non consente nessun altro nodo',node_offline:'Il suo nodo è fuori linea',not_counted:'Spenta e non conteggiata: spostarla non cambia il carico',
+    unverified:'Non è stato possibile verificarla: non si sposta',
+    vcpu_over_threads:'Ha più vCPU dei thread di ogni altro nodo che potrebbe riceverla: Proxmox non la avvierebbe',
     arch:'Nessun altro nodo ha la stessa architettura (x86-64 o ARM64): una VM non si sposta mai fra architetture diverse',
-    cpu_host:'CPU "host": a caldo va solo su un nodo con tutte le istruzioni del processore di partenza (stessa generazione o piu\' nuova), e non ce n\'e\' uno libero (spunta "spegni e sposta" per spostarla a freddo)'},
+    cpu_host:'CPU "host": a caldo va solo su un nodo con tutte le istruzioni del processore di partenza (stessa generazione o più nuova), e non ce n\'e\' uno libero (spunta "spegni e sposta" per spostarla a freddo)'},
   WHY:{evacuate:'Svuotamento del nodo',over_limit:'Il nodo supera la RAM assegnabile',balance:'Pareggio del carico'},
   gb(b){return Math.round((b||0)/1073741824);},
   warnTxt(w,p){return w==='cpu_vcpu'?`oltre ${p.vcpu_per_core} vCPU per core`:w==='cpu_p95'?`CPU reale oltre il ${p.cpu_warn}%`:String(w);},
@@ -4741,11 +4741,11 @@ const Balance={
   changed(){if(Balance.busy||Balance.run)return;Balance.load(false);},
   async load(fresh){
     const seq=++Balance.seq, body=document.getElementById('bal-body');
-    if(!Balance.d)body.innerHTML='<div class="ldc"><div class="spin" role="status"><span class="sr">Caricamento in corso</span></div> Calcolo del piano (la prima volta puo\' richiedere qualche secondo)…</div>';
+    if(!Balance.d)body.innerHTML='<div class="ldc"><div class="spin" role="status"><span class="sr">Caricamento in corso</span></div> Calcolo del piano (la prima volta può richiedere qualche secondo)…</div>';
     const btn=document.getElementById('bal-reload'); btn.disabled=true;
     let d;
     try{d=await api('/balance?'+Balance.qs(fresh),{quiet:true,timeoutMs:120000});}
-    catch(e){btn.disabled=false;if(seq===Balance.seq)body.innerHTML=e.status===429?errBox('Un altro calcolo e\' in corso su questo cluster.','Balance.load()'):errBox(e.message,'Balance.load()');return;}
+    catch(e){btn.disabled=false;if(seq===Balance.seq)body.innerHTML=e.status===429?errBox('Un altro calcolo è in corso su questo cluster.','Balance.load()'):errBox(e.message,'Balance.load()');return;}
     btn.disabled=false;
     if(seq!==Balance.seq)return;
     Balance.d=d; Balance.fillNodes(); Balance.paint();
@@ -4760,12 +4760,12 @@ const Balance={
     const over=d.nodes.filter(n=>n.over_before).length, evac=d.nodes.some(n=>n.evacuated);
     const level=over?'bad':(d.steps.length||d.unplaced.length)?'warn':'ok';
     const title=over?`Attenzione · ${over} ${Dashboard.plural(over,'nodo oltre','nodi oltre')} il limite di RAM`:d.steps.length?`Quasi sereno · scarto di ${d.spread_before} punti tra i nodi`:`Sereno · nodi in equilibrio (scarto ${d.spread_before} punti)`;
-    const sub=evac?`Svuotando ${esc(d.nodes.filter(n=>n.evacuated).map(n=>n.name).join(', '))} servono ${d.steps.length} ${Dashboard.plural(d.steps.length,'passo','passi')}${d.unplaced.length?`, ${d.unplaced.length} ${Dashboard.plural(d.unplaced.length,'VM non trova','VM non trovano')} posto`:''}. Il piano e' una simulazione finche' non esegui un passo: i passi eseguiti spostano davvero le VM.`
+    const sub=evac?`Svuotando ${esc(d.nodes.filter(n=>n.evacuated).map(n=>n.name).join(', '))} servono ${d.steps.length} ${Dashboard.plural(d.steps.length,'passo','passi')}${d.unplaced.length?`, ${d.unplaced.length} ${Dashboard.plural(d.unplaced.length,'VM non trova','VM non trovano')} posto`:''}. Il piano è una simulazione finché non esegui un passo: i passi eseguiti spostano davvero le VM.`
       :d.steps.length?`${d.steps.length} ${Dashboard.plural(d.steps.length,'passo proposto','passi proposti')}: lo scarto scende a ${d.spread_after} punti spostando ${this.gb(d.moved_bytes)} GB. Carico di riferimento ${d.target_pct}% della RAM assegnabile.`
       :d.stop==='no_move'?'Lo scarto c\'e\' ma nessuna VM spostabile lo riduce (vedi le VM bloccate).':'Nessuno spostamento utile.';
     document.getElementById('bal-cond').innerHTML=`<svg class="cond-ico ${level}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${Dashboard.ICONS[level]}</svg><div><h2>${esc(title)}</h2><p>${sub}</p></div>`;
     const m=d.meta, notes=[];
-    if(!m.ceph_known)notes.push('Ceph non letto: la riserva per gli OSD non e\' applicata.');
+    if(!m.ceph_known)notes.push('Ceph non letto: la riserva per gli OSD non è applicata.');
     if(!m.ha_known)notes.push('HA non letta: le VM gestite dall\'HA potrebbero non risultare bloccate.');
     if(!m.cpu_known)notes.push('CPU storica non letta: gli avvisi di CPU reale mancano.');
     if((m.partial||[]).includes('cpu_flags'))notes.push('Istruzioni del processore di qualche nodo non lette: quei nodi non ricevono a caldo le VM con CPU "host".');
@@ -4798,10 +4798,10 @@ const Balance={
   modeCell(s){
     if(s.kind==='lxc')return`<span class="td">${s.running?'riavvio breve':'container spento'}</span>`;
     if(!s.running)return'<span class="td">a freddo (spenta)</span>';
-    // modo attuale in parole, poi la spunta per cambiarlo (il testo dell'etichetta da solo non dice se e' spuntata)
+    // modo attuale in parole, poi la spunta per cambiarlo (il testo dell'etichetta da solo non dice se è spuntata)
     return`<b>${s.cold?'a freddo':'a caldo'}</b>${s.cpu_checked&&!s.cold?' <span class="td" title="La VM usa la CPU host: a caldo va solo su un nodo che ha tutte le istruzioni del processore di partenza">(CPU compatibile)</span>':''} · `+Balance.coldBox(s.vmid,s.name||s.vmid,s.cold);
   },
-  // la scelta a caldo/a freddo fa parte del piano (D55: a freddo si puo' cambiare processore), quindi si ricalcola
+  // la scelta a caldo/a freddo fa parte del piano (D55: a freddo si può cambiare processore), quindi si ricalcola
   setCold(vmid,on){vmid=Number(vmid);if(!Number.isInteger(vmid)||vmid<1)return;if(on)Balance.cold.add(vmid);else Balance.cold.delete(vmid);Balance.changed();},
   steps(d,p){
     if(!d.steps.length)return'';
@@ -4814,14 +4814,14 @@ const Balance={
       <td>${(s.warnings||[]).map(w=>`<span class="bal-flag w">${esc(Balance.warnTxt(w,p))}</span>`).join(' ')||'<span class="td">—</span>'}</td>
       <td>${s.spread_after}</td>
       <td>${i!==0?'<span class="td">dopo il passo '+(i)+'</span>':!d.meta.exec_allowed?'<span class="td">solo simulazione</span>':`<button data-min-role="admin" type="button" class="btn ba sm" onclick="Balance.exec(0)" ${Balance.run||Balance.busy?'disabled':''}>Esegui</button>`}</td></tr>`).join('');
-    const sim=d.meta.exec_allowed?'':`<p class="cnote" style="margin:8px 0 0"><b>Solo simulazione:</b> con una riserva sotto ${esc(d.meta.exec_min_reserve_gb)} GB per nodo il piano si puo' guardare ma non eseguire (un nodo potrebbe riempirsi fino alla RAM fisica). Riporta la riserva host ad almeno ${esc(d.meta.exec_min_reserve_gb)} GB per eseguire.</p>`;
+    const sim=d.meta.exec_allowed?'':`<p class="cnote" style="margin:8px 0 0"><b>Solo simulazione:</b> con una riserva sotto ${esc(d.meta.exec_min_reserve_gb)} GB per nodo il piano si può guardare ma non eseguire (un nodo potrebbe riempirsi fino alla RAM fisica). Riporta la riserva host ad almeno ${esc(d.meta.exec_min_reserve_gb)} GB per eseguire.</p>`;
     return`<h2 class="sec" style="margin-top:22px">Piano <small>si esegue un passo alla volta: dopo ogni migrazione il piano si ricalcola da zero</small></h2>
-      <div class="panel"><div class="tw"><table class="bal-steps"><thead><tr><th>#</th><th>VM</th><th>Da → a</th><th>RAM</th><th>Perche'</th><th>Modo</th><th>Avvisi sul nodo di arrivo</th><th>Scarto dopo</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>${sim}
+      <div class="panel"><div class="tw"><table class="bal-steps"><thead><tr><th>#</th><th>VM</th><th>Da → a</th><th>RAM</th><th>Perché</th><th>Modo</th><th>Avvisi sul nodo di arrivo</th><th>Scarto dopo</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>${sim}
       <p class="cnote" style="margin-top:8px">Una VM accesa si sposta a caldo (resta in funzione, carica rete e storage; con CPU "host" solo verso processori con tutte le sue istruzioni) oppure, con la spunta "spegni e sposta" (a freddo), viene spenta, spostata e riaccesa (resta ferma per tutta la durata); un container acceso si sposta sempre con un riavvio breve; una VM spenta si sposta a freddo. Il server riverifica tutte le regole (RAM, VM bloccate, nodi consentiti) subito prima di migrare.</p>`;
   },
   unplaced(d){
     if(!d.unplaced.length)return'';
-    const rows=d.unplaced.map(u=>`<tr><td class="tn">${esc(u.name||('VM '+u.vmid))} <span class="td">${esc(u.vmid)}</span></td><td>${esc(u.node)}</td><td>${this.gb(u.mem)} GB</td><td>${u.reason==='pinned'?'Fuori dal filtro "Solo queste VM": resta sul nodo':u.reason==='blocked'?'E\' bloccata (vedi sotto): resta sul nodo':`Non entra in nessun altro nodo: il piu' libero ha ${this.gb(u.best_free)} GB`}</td></tr>`).join('');
+    const rows=d.unplaced.map(u=>`<tr><td class="tn">${esc(u.name||('VM '+u.vmid))} <span class="td">${esc(u.vmid)}</span></td><td>${esc(u.node)}</td><td>${this.gb(u.mem)} GB</td><td>${u.reason==='pinned'?'Fuori dal filtro "Solo queste VM": resta sul nodo':u.reason==='blocked'?'E\' bloccata (vedi sotto): resta sul nodo':`Non entra in nessun altro nodo: il più libero ha ${this.gb(u.best_free)} GB`}</td></tr>`).join('');
     return`<h2 class="sec" style="margin-top:22px">VM che restano sul nodo da svuotare <small>${d.unplaced.length}</small></h2>
       <div class="panel"><div class="tw"><table><thead><tr><th>VM</th><th>Nodo</th><th>RAM</th><th>Motivo</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
   },
@@ -4830,12 +4830,12 @@ const Balance={
     // il carico; una riga le riassume invece di riempire la tabella
     const notCounted=b=>b.reasons.length===1&&b.reasons[0]==='not_counted';
     const idle=d.blocked.filter(notCounted).length;
-    const idleNote=idle?`<p class="cnote" style="margin-top:14px">${idle} ${Dashboard.plural(idle,'VM spenta non e\' conteggiata','VM spente non sono conteggiate')}: non occupano RAM, quindi non entrano nel piano (si possono includere con "Le VM spente contano").</p>`:'';
+    const idleNote=idle?`<p class="cnote" style="margin-top:14px">${idle} ${Dashboard.plural(idle,'VM spenta non è conteggiata','VM spente non sono conteggiate')}: non occupano RAM, quindi non entrano nel piano (si possono includere con "Le VM spente contano").</p>`:'';
     const blockedList=d.blocked.filter(b=>!notCounted(b));
     if(!blockedList.length)return idleNote;
     const rows=blockedList.map(b=>`<tr><td class="tn"><button type="button" class="nm-btn" onclick="VMs.detail(${js(b.node)},${js(b.vmid)},${js(b.kind)})"><span class="nm">${esc(b.name||('VM '+b.vmid))}</span></button> <span class="td">${tbadge(b.kind)} ${esc(b.vmid)}</span></td><td>${esc(b.node)}</td><td>${this.gb(b.mem)} GB</td><td>${b.reasons.map(r=>esc(Object.hasOwn(Balance.BLOCK,r)?Balance.BLOCK[r]:r)).join('; ')}${b.reasons.length===1&&b.reasons[0]==='cpu_host'?' '+Balance.coldBox(b.vmid,b.name||b.vmid,false):''}</td></tr>`).join('');
     return`<details class="sh-det" style="margin-top:22px"><summary>VM che non si spostano (${blockedList.length})</summary>
-      <div class="panel" style="margin-top:8px"><div class="tw"><table><thead><tr><th>VM</th><th>Nodo</th><th>RAM</th><th>Perche'</th></tr></thead><tbody>${rows}</tbody></table></div></div></details>${idleNote}`;
+      <div class="panel" style="margin-top:8px"><div class="tw"><table><thead><tr><th>VM</th><th>Nodo</th><th>RAM</th><th>Perché</th></tr></thead><tbody>${rows}</tbody></table></div></div></details>${idleNote}`;
   },
   runHTML(){
     const r=Balance.run;
@@ -4846,32 +4846,32 @@ const Balance={
     if(!r.job)return`<div class="bal-run" id="bal-run" role="status"><div class="spin"></div><div>Migrazione in corso: <b>${esc(r.name)}</b> ${esc(r.from)} → ${esc(r.to)}. ${r.author?esc(r.author)+'. ':''}${r.running?'La VM resta accesa.':''} Non chiudere la pagina: il passo successivo si abilita alla fine.</div></div>`;
     if(r.phase==='need_force'){
       const by=r.decideBy?new Date(r.decideBy*1000).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'';
-      return`<div class="bal-run ask" id="bal-run" role="alert"><div><b>${esc(r.name)}</b> non si e' spenta entro 3 minuti. Forzare lo stop (come staccare la corrente: i dati non salvati nella VM si perdono)? ${by?`Senza risposta entro le ${esc(by)} lo spostamento si annulla e la VM resta accesa.`:''}</div>
-        <div class="bal-act"><button data-min-role="admin" type="button" class="btn bg2 sm" onclick="Balance.decide(false)" ${r.deciding?'disabled':''}>Annulla, resta accesa</button><button data-min-role="admin" type="button" class="btn bx sm" onclick="Balance.askForce()" ${r.deciding?'disabled':''}>Stop forzato…</button></div></div>`;
+      return`<div class="bal-run ask" id="bal-run" role="alert"><div><b>${esc(r.name)}</b> non si è spenta entro 3 minuti. Forzare lo stop (come staccare la corrente: i dati non salvati nella VM si perdono)? ${by?`Senza risposta entro le ${esc(by)} lo spostamento si annulla e la VM resta accesa.`:''}</div>
+        <div class="bal-act"><button data-min-role="admin" type="button" class="btn bg2 sm" onclick="Balance.decide(false)" ${r.deciding?'disabled':''}>Annulla, resta accesa</button><button data-min-role="admin" type="button" class="btn bx sm" onclick="Balance.askForce()" ${r.deciding?'disabled':''}>Arresto forzato…</button></div></div>`;
     }
     return`<div class="bal-run" id="bal-run" role="status"><div class="spin"></div><div>Spostamento a freddo: <b>${esc(r.name)}</b> ${esc(r.from)} → ${esc(r.to)} · ${esc(Balance.PHASE[r.phase]||'in corso')}. La procedura continua sul server anche se chiudi la pagina.</div></div>`;
   },
   repaintRun(){const el=document.getElementById('bal-run'), h=Balance.runHTML();if(el){if(h)el.outerHTML=h;else el.remove();}else if(App.cur==='balance'&&Balance.d)Balance.paint();},
   askForce(){
     const r=Balance.run; if(!r||!r.job)return;
-    askConfirm({minRole:'admin',title:`Stop forzato di ${r.name}`,lines:[`La VM ${r.name} su ${r.from} non ha completato lo spegnimento ordinato.`,`Dopo lo stop verra' spostata su ${r.to} e riaccesa.`],
-      consequence:'Lo stop forzato equivale a staccare la corrente: i dati non salvati nella VM vanno persi.',level:'danger',okLabel:'Stop forzato'},()=>Balance.decide(true));
+    askConfirm({minRole:'admin',title:`Arresto forzato di ${r.name}`,lines:[`La VM ${r.name} su ${r.from} non ha completato lo spegnimento ordinato.`,`Dopo lo stop verrà spostata su ${r.to} e riaccesa.`],
+      consequence:'Lo arresto forzato equivale a staccare la corrente: i dati non salvati nella VM vanno persi.',level:'danger',okLabel:'Arresto forzato'},()=>Balance.decide(true));
   },
   async decide(force){
     const r=Balance.run; if(!r||!r.job||r.deciding)return;
     r.deciding=true; Balance.repaintRun();
     try{await api('/balance/job/decide?id='+encodeURIComponent(r.job),{method:'POST',quiet:true,body:JSON.stringify({force})});}
-    catch(e){toast(e.body&&e.body.reason==='not_waiting'?'La procedura non aspettava piu\' una risposta':e.message,'err');}
+    catch(e){toast(e.body&&e.body.reason==='not_waiting'?'La procedura non aspettava più una risposta':e.message,'err');}
     r.deciding=false; Balance.poll();
   },
   coldEnd(r,v){
     const n=r.name, d=v.detail?` (${v.detail})`:'';
     const T={ok:[`${n} spostata a freddo su ${r.to} e riaccesa`,0],cancelled:[`Spostamento annullato: ${n} resta accesa su ${r.from}`,0],
-      cancel_restarted:[`Spostamento annullato: ${n} si era spenta nel frattempo ed e' stata riaccesa su ${r.from}`,0],
-      shutdown_failed:[`${n} non si e' fermata${d}: niente e' stato spostato`,1],
-      migrate_failed_restarted:[`Migrazione di ${n} non riuscita${d}: la VM e' stata riaccesa su ${r.from}`,1],
-      migrate_failed:[`Migrazione di ${n} non riuscita${d} e la riaccensione e' fallita: la VM e' SPENTA, controlla in Proxmox`,2],
-      start_failed:[`${n} e' stata spostata su ${r.to} ma non si riaccende${d}: la VM e' SPENTA su ${r.to}`,2]};
+      cancel_restarted:[`Spostamento annullato: ${n} si era spenta nel frattempo ed è stata riaccesa su ${r.from}`,0],
+      shutdown_failed:[`${n} non si è fermata${d}: niente è stato spostato`,1],
+      migrate_failed_restarted:[`Migrazione di ${n} non riuscita${d}: la VM è stata riaccesa su ${r.from}`,1],
+      migrate_failed:[`Migrazione di ${n} non riuscita${d} e la riaccensione è fallita: la VM è SPENTA, controlla in Proxmox`,2],
+      start_failed:[`${n} è stata spostata su ${r.to} ma non si riaccende${d}: la VM è SPENTA su ${r.to}`,2]};
     const [text,sev]=T[v.result]||[`Spostamento di ${n} terminato: ${v.result}`,1];
     toast(text,sev?'err':'ok');
     if(sev)Balance.notice={text,bad:sev===2};
@@ -4882,13 +4882,13 @@ const Balance={
     const d=Balance.d; if(!d||Balance.run||Balance.busy||!d.meta.exec_allowed)return;
     const s=d.steps[i]; if(!s||i!==0)return;
     const p=Balance.params();
-    const lines=[`VM: ${s.name||s.vmid} (${s.kind==='lxc'?'LXC':'QEMU'} ${s.vmid}) · ${this.gb(s.mem)} GB di RAM`,`Da ${s.from} a ${s.to}`,`Perche': ${Balance.WHY[s.why]||s.why}`];
+    const lines=[`VM: ${s.name||s.vmid} (${s.kind==='lxc'?'LXC':'QEMU'} ${s.vmid}) · ${this.gb(s.mem)} GB di RAM`,`Da ${s.from} a ${s.to}`,`Perché: ${Balance.WHY[s.why]||s.why}`];
     if(s.warnings&&s.warnings.length)lines.push('Attenzione sul nodo di arrivo: '+s.warnings.map(w=>Balance.warnTxt(w,p)).join(', '));
     const cold=!!s.cold;
-    lines.push(`Modo: ${s.kind==='lxc'?(s.running?'riavvio breve del container':'container spento'):!s.running?'a freddo (la VM e\' spenta)':cold?'a freddo (spegni, sposta, riaccendi)':'a caldo'}`);
+    lines.push(`Modo: ${s.kind==='lxc'?(s.running?'riavvio breve del container':'container spento'):!s.running?'a freddo (la VM è spenta)':cold?'a freddo (spegni, sposta, riaccendi)':'a caldo'}`);
     const cons=s.kind==='lxc'&&s.running?'Il container viene riavviato durante lo spostamento (interruzione breve).'
-      :cold?`La VM viene spenta in modo ordinato (fino a 3 minuti), spostata e riaccesa su ${s.to}: resta ferma per tutta la durata. Se non si spegne ti verra' chiesto se forzare lo stop.`
-      :s.running?'Migrazione a caldo: la VM resta accesa, ma carica rete e storage per tutta la durata.':'La VM e\' spenta: viene spostata a freddo.';
+      :cold?`La VM viene spenta in modo ordinato (fino a 3 minuti), spostata e riaccesa su ${s.to}: resta ferma per tutta la durata. Se non si spegne ti verrà chiesto se forzare lo stop.`
+      :s.running?'Migrazione a caldo: la VM resta accesa, ma carica rete e storage per tutta la durata.':'La VM è spenta: viene spostata a freddo.';
     askConfirm({minRole:'admin',title:`Sposta ${s.name||('VM '+s.vmid)} su ${s.to}`,lines,consequence:cons,level:s.running?'warn':'safe',okLabel:'Sposta'},()=>Balance.go(s,cold));
   },
   async go(s,cold){
@@ -4897,13 +4897,13 @@ const Balance={
       const r=await api('/balance/step?'+Balance.qs(true),{method:'POST',quiet:true,timeoutMs:120000,body:JSON.stringify({node:s.from,kind:s.kind,vmid:s.vmid,target:s.to,mode:cold?'cold':'live'})});
       Balance.busy=false; _tc.clear();
       if(r.job){Balance.cold.delete(s.vmid);Balance.run={name:s.name||('VM '+s.vmid),from:s.from,to:s.to,running:true,job:r.job,phase:'shutdown',cluster:ClusterMgr.current??0,errs:0};Balance.paint();Balance.poll();return;}
-      if(!r.upid){toast(`Migrazione di ${s.name||s.vmid} avviata: seguila nell'attivita' del cluster, poi ricalcola`,'ok');Balance.load(true);return;}
+      if(!r.upid){toast(`Migrazione di ${s.name||s.vmid} avviata: seguila nell'attività del cluster, poi ricalcola`,'ok');Balance.load(true);return;}
       Balance.run={name:s.name||('VM '+s.vmid),from:s.from,to:s.to,running:s.running,upid:r.upid,cluster:ClusterMgr.current??0,errs:0};
       Balance.paint(); Balance.poll();
     }catch(e){
       Balance.busy=false;
       const why=e.body&&e.body.reason;
-      toast(why==='plan_changed'?'Il piano e\' cambiato nel frattempo: niente e\' stato spostato, ecco il nuovo piano':why==='busy'?'C\'e\' ancora una migrazione in corso su questo cluster':why==='reserve_too_low'?'Riserva sotto il minimo: il piano e\' solo una simulazione, niente e\' stato spostato':e.message,'err');
+      toast(why==='plan_changed'?'Il piano è cambiato nel frattempo: niente è stato spostato, ecco il nuovo piano':why==='busy'?'C\'e\' ancora una migrazione in corso su questo cluster':why==='reserve_too_low'?'Riserva sotto il minimo: il piano è solo una simulazione, niente è stato spostato':e.message,'err');
       Balance.load(true);
     }
   },
@@ -4913,7 +4913,7 @@ const Balance={
     Balance.timer=setTimeout(async()=>{
       const r=Balance.run; if(!r)return;
       // cambiato cluster: lo stato del task va letto sul cluster giusto, quindi qui si smette di seguirlo
-      if((ClusterMgr.current??0)!==r.cluster){Balance.run=null;toast(`Hai cambiato cluster: la migrazione di ${r.name} continua, seguila nell'attivita' del cluster`,'ok');return;}
+      if((ClusterMgr.current??0)!==r.cluster){Balance.run=null;toast(`Hai cambiato cluster: la migrazione di ${r.name} continua, seguila nell'attività del cluster`,'ok');return;}
       if(App.cur!=='balance'){Balance.poll();return;} // la migrazione continua sul server; si riprende a controllare tornando sulla pagina
       if(r.job){
         let v;
@@ -4929,7 +4929,7 @@ const Balance={
       let t;
       try{t=await api('/balance/task?upid='+encodeURIComponent(r.upid),{quiet:true});r.errs=0;}
       catch(e){
-        if(++r.errs>=40){Balance.run=null;toast(`Stato della migrazione di ${r.name} non leggibile: controlla l'attivita' del cluster`,'err');Balance.load(true);return;}
+        if(++r.errs>=40){Balance.run=null;toast(`Stato della migrazione di ${r.name} non leggibile: controlla l'attività del cluster`,'err');Balance.load(true);return;}
         Balance.poll();return;
       }
       const author=taskUser(t);if(r.author!==author){r.author=author;Balance.repaintRun();}
@@ -4999,7 +4999,7 @@ const NodePrep={
     }catch(e){
       if(!this.current(seq,idx,epoch))return;
       cond.textContent='Controlli non disponibili';
-      body.innerHTML=errBox(e.status===429?"Un controllo e' gia' in corso, riprova tra qualche secondo":e.message,'NodePrep.load(true)');
+      body.innerHTML=errBox(e.status===429?"Un controllo è già in corso, riprova tra qualche secondo":e.message,'NodePrep.load(true)');
     }finally{
       await reports;
       if(this.current(seq,idx,epoch)){
@@ -5052,7 +5052,7 @@ const NodePrep={
     const d=this.d,state=NodePrepHelpers.condition(d),time=new Date(d.generated_at*1000).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     document.getElementById('np-cond').innerHTML=`<svg class="cond-ico ${state.level}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${Dashboard.ICONS[state.level]}</svg><div><h2>${esc(state.text)}</h2><p>${esc(d.cluster)} · ${d.nodes.length} nodi · controllato alle ${esc(time)}</p></div>`;
     const partial=document.getElementById('np-partial');partial.hidden=!d.partial.length;
-    partial.textContent="Non tutto e' stato leggibile: "+NodePrepHelpers.partialWords(d.partial);
+    partial.textContent="Non tutto è stato leggibile: "+NodePrepHelpers.partialWords(d.partial);
     const cluster=document.getElementById('np-cluster');cluster.replaceChildren();cluster.append(this.checks(d.cluster_checks));this.paintNodes();
   },
   paintNodes(){
@@ -5147,7 +5147,7 @@ const NodeAdd={
       const d=this.validate(await api('/clusters/'+idx+'/node-add',{quiet:true,timeoutMs:180000}));
       if(!this.current(seq,idx,epoch))return;
       this.paint(d);
-    }catch(e){if(this.current(seq,idx,epoch))body.textContent=e.status===429?"Un controllo e' gia' in corso: riprova tra qualche secondo.":e.message;}
+    }catch(e){if(this.current(seq,idx,epoch))body.textContent=e.status===429?"Un controllo è già in corso: riprova tra qualche secondo.":e.message;}
     finally{if(this.current(seq,idx,epoch)){button.disabled=false;body.setAttribute('aria-busy','false');}}
   },
   paint(d){
@@ -5220,7 +5220,7 @@ const NodeRemove={
       // Only a report that actually reached delnode may turn a 404 into success.
       if(e.status===404&&e.body?.reason==='node_not_member'&&e.body.cluster===previous?.cluster&&previous?.node===node&&previous.steps[NodeSteps.firstOpenStep(previous.steps)]?.id==='delnode'){
         this.d=previous;this.gone=true;this.paint();
-      }else{this.d=null;body.textContent=e.status===429?"Un controllo e' gia' in corso: riprova tra qualche secondo.":e.message;}
+      }else{this.d=null;body.textContent=e.status===429?"Un controllo è già in corso: riprova tra qualche secondo.":e.message;}
     }finally{if(this.current(seq,idx,epoch)){this.busy=false;if(this.gone)this.paint();this.controls();}}
   },
   paint(){
@@ -5314,7 +5314,7 @@ const SyncAccess={
       this.paint();
     }catch(e){
       if(!this.current(seq,idx,epoch))return;
-      const message=e.status===429?"Controllo gia' in corso: riprova tra qualche secondo.":e.message;
+      const message=e.status===429?"Controllo già in corso: riprova tra qualche secondo.":e.message;
       if(previous){
         // Keep scan results and action errors visible even when the follow-up status request fails.
         this.d=previous;this.paint();
@@ -5480,7 +5480,7 @@ const SyncPlan={
       this.d=d;this.selected=new Set(SyncPlanHelpers.defaultSelection(d));
     }catch(e){
       if(!this.current(seq,idx,epoch))return;
-      this.error=e.status===429?"Operazione gia' in corso: riprova tra qualche secondo.":e.message;
+      this.error=e.status===429?"Operazione già in corso: riprova tra qualche secondo.":e.message;
     }finally{if(this.current(seq,idx,epoch)){this.loading=false;this.paint();}}
   },
   paint(){
@@ -5564,7 +5564,7 @@ const SyncPlan={
         this.results=this.validateResults(result,nodes);
       }catch(e){
         if(!this.current(seq,idx,epoch))return;
-        this.message=e.status===429?"Operazione gia' in corso: riprova tra qualche secondo.":e.message;
+        this.message=e.status===429?"Operazione già in corso: riprova tra qualche secondo.":e.message;
         // plan_changed means nothing was copied. Keep the server explanation visible across the fresh read.
         if(e.status===409&&e.body?.reason==='plan_changed')this.selected.clear();
       }finally{
@@ -5586,7 +5586,7 @@ const CleanupHelpers={
   },
   nodeSummary(node){
     if(node?.state!=='ok')return node?.message||'Nodo non pronto.';
-    if(!node?.files?.length)return "nessun file in piu'";
+    if(!node?.files?.length)return "nessun file in più";
     return `${node.removable} rimovibili · ${node.in_use} in uso · ${node.unknown} non verificabili`;
   }
 };
@@ -5623,7 +5623,7 @@ const NodeCleanup={
     }catch(e){
       if(!this.current(seq,idx,epoch))return;
       body.replaceChildren();const message=document.createElement('p'),retry=document.createElement('button');message.className='sa-summary';
-      message.setAttribute('role','alert');message.textContent=e.status===429?"Operazione gia' in corso: riprova tra qualche secondo.":e.message;
+      message.setAttribute('role','alert');message.textContent=e.status===429?"Operazione già in corso: riprova tra qualche secondo.":e.message;
       retry.type='button';retry.className='btn bg2 sm';retry.textContent='Ricontrolla la pulizia';retry.addEventListener('click',()=>this.load());body.append(message,retry);
     }finally{if(this.current(seq,idx,epoch))body.setAttribute('aria-busy','false');}
   },
@@ -5707,7 +5707,7 @@ const HomeHelpers={
     return parts;
   },
   reasons(c){return this.reasonParts(c).join(' · ')||'Nessuna anomalia rilevata';},
-  // un motivo in evidenza (il piu' grave e' il primo) e quanti altri ce ne sono
+  // un motivo in evidenza (il più grave è il primo) e quanti altri ce ne sono
   headline(c){const p=this.reasonParts(c);return {first:p[0]||'Nessuna anomalia rilevata',more:Math.max(0,p.length-1)};},
   nodeSummary(c){
     const n=c.nodes||[],hot=n.filter(x=>x.state==='hot').length,down=n.filter(x=>x.state==='down').length;
@@ -6062,7 +6062,7 @@ const Dashboard={
   },
   openNode(name){Nodes.pending=name;App.nav('nodes');},
 
-  // ── Top 10: le VM che hanno lavorato di piu' nelle ultime ore (core usati in media, da /api/top) ──
+  // ── Top 10: le VM che hanno lavorato di più nelle ultime ore (core usati in media, da /api/top) ──
   setTopHours(h){
     if(![6,12,24].includes(h))return;
     Dashboard.topHours=h;
@@ -6125,7 +6125,7 @@ const Dashboard={
   },
 
   TASK_LABELS:{qmstart:'Avvio VM',qmstop:'Arresto forzato VM',qmshutdown:'Spegnimento VM',qmreboot:'Riavvio VM',qmreset:'Reset VM',qmsuspend:'Sospensione VM',qmresume:'Ripresa VM',
-    qmclone:'Clone VM',qmigrate:'Migrazione VM',qmsnapshot:'Snapshot VM',qmdelsnapshot:'Eliminazione snapshot',qmrollback:'Ripristino snapshot',qmcreate:'Creazione VM',qmdestroy:'Eliminazione VM',qmresize:'Ridimensionamento disco',
+    qmclone:'Clonazione VM',qmigrate:'Migrazione VM',qmsnapshot:'Snapshot VM',qmdelsnapshot:'Eliminazione snapshot',qmrollback:'Ripristino snapshot',qmcreate:'Creazione VM',qmdestroy:'Eliminazione VM',qmresize:'Ridimensionamento disco',
     vzstart:'Avvio container',vzstop:'Arresto container',vzshutdown:'Spegnimento container',vzreboot:'Riavvio container',vzcreate:'Creazione container',vzdestroy:'Eliminazione container',vzmigrate:'Migrazione container',vzsnapshot:'Snapshot container',
     vzdump:'Backup',startall:'Avvio all\'accensione',stopall:'Arresto di tutte le VM',srvreload:'Ricarica servizio',aptupdate:'Aggiornamento pacchetti'},
   paintTasks(tasks){
@@ -6371,11 +6371,11 @@ const VMs=(()=>{
       <td id="${esc(`dk-${v.node}-${v.vmid}`)}">${diskCell}</td>
       <td><div class="flex g8">
         ${v.status==='running'
-          ?`<button ${roleAttrs('operator')} class="btn bg2 sm" onclick="VMs.action(${n},${id},${t},'shutdown')">Shutdown</button>
-             <button ${roleAttrs('operator')} class="btn bg2 sm" onclick="VMs.action(${n},${id},${t},'reboot')">Reboot</button>
+          ?`<button ${roleAttrs('operator')} class="btn bg2 sm" onclick="VMs.action(${n},${id},${t},'shutdown')">Spegni</button>
+             <button ${roleAttrs('operator')} class="btn bg2 sm" onclick="VMs.action(${n},${id},${t},'reboot')">Riavvia</button>
              ${v.type==='qemu'?`<button ${roleAttrs('operator')} class="btn bg2 sm" onclick="VMs.addUser(${n},${id})">+ Utente</button>`:''}
              ${v.has_serial&&ClusterMgr.hasConsole?`<button ${roleAttrs('operator')} class="btn bg2 sm" onclick="Console.open(${n},${id},${js(v.name||String(v.vmid))},${js(v.cluster_idx??0)})">Console</button>`:''}`
-          :`<button ${roleAttrs('operator')} class="btn bsuc sm" onclick="VMs.action(${n},${id},${t},'start')">Start</button>`}
+          :`<button ${roleAttrs('operator')} class="btn bsuc sm" onclick="VMs.action(${n},${id},${t},'start')">Avvia</button>`}
       </div></td>
     </tr>`;}).join('')||'<tr><td colspan="13" class="empty">Nessuna VM con questi filtri</td></tr>';
     updateBar();
@@ -6467,7 +6467,7 @@ const VMs=(()=>{
     clearPick(){picked.clear();renderRows(sortedData);},
     hasPick(){return picked.size>0;},
     regroup(){loadGroups();},
-    // Variante B: la barra non esegue nulla, apre Batch con selezione (e azione) gia' impostate; li' si conferma e si legge il log.
+    // Variante B: la barra non esegue nulla, apre Batch con selezione (e azione) già impostate; li' si conferma e si legge il log.
     toBatch(action){
       const vms=all.filter(v=>picked.has(keyOf(v)));
       if(!vms.length)return;
@@ -6480,7 +6480,7 @@ const VMs=(()=>{
       try{data=await api('/vms',{quiet:true});}
       catch(e){if(!silent)document.getElementById('vmtbody').innerHTML=errRow(12,e.message,'VMs.load()');return;}
       if(silent&&!AutoRefreshUI.canApply('vms',generation,cluster))return;
-      // Aggiornamento silenzioso: le informazioni lette a parte (gruppo, sistema, IP dall'agent, disco) restano finche' non arrivano quelle nuove.
+      // Aggiornamento silenzioso: le informazioni lette a parte (gruppo, sistema, IP dall'agent, disco) restano finché non arrivano quelle nuove.
       const prev=silent?new Map(all.map(v=>[keyOf(v),v])):new Map();
       all=[];
       if(Array.isArray(data)){
@@ -6569,8 +6569,8 @@ const VMs=(()=>{
         const st=s.status||v0?.status||'';
         const canConsole=kind==='qemu'&&r?.config?.serial0&&st==='running'&&ClusterMgr.hasConsole;
         // Solo le azioni valide per lo stato: una VM ferma non offre spegnimento, una in esecuzione non offre Start.
-        const power=st==='stopped'?[['bsuc','Start','start']]
-          :st==='running'?[['bg2','Shutdown','shutdown'],['bg2','Reboot','reboot']]
+        const power=st==='stopped'?[['bsuc','Avvia','start']]
+          :st==='running'?[['bg2','Spegni','shutdown'],['bg2','Riavvia','reboot']]
           :st==='paused'?[['bsuc','Riprendi','resume']]
           :[['bsuc','Start','start'],['bg2','Shutdown','shutdown'],['bg2','Reboot','reboot']];
         const canForce=st!=='stopped';
@@ -6580,7 +6580,7 @@ const VMs=(()=>{
         const lxcDisk=kind==='lxc'&&s.maxdisk>0;
         const dPct=lxcDisk?pct(s.disk,s.maxdisk):(dTot?Math.round(dUsed/dTot*100):null);
         const use=(l,v,sub)=>`<div class="mb2"><div class="ml">${l}</div><div class="mv">${v==null?'—':v+'%'}</div>${v==null?'':'<div class="bw"><div class="bf2 '+(v>85?'crit2':v>65?'warn2':'ok2')+'" style="width:'+v+'%"></div></div>'}<div class="sub">${sub}</div></div>`;
-        // piu' dischi fisici: l'elenco con l'occupazione di ciascuno (la tessera sopra resta quella di "/")
+        // più dischi fisici: l'elenco con l'occupazione di ciascuno (la tessera sopra resta quella di "/")
         const disks=kind==='qemu'?physicalDisks(fsinfo):[];
         const disksHtml=disks.length>1?`<div class="sh-disks" role="list" aria-label="Occupazione dei dischi della VM">${disks.map(d=>{
           const pc=Math.round(d.used/d.total*100);
@@ -6629,8 +6629,8 @@ const VMs=(()=>{
           </section>`:''}
           <details class="sh-det"><summary>Log del kernel</summary><div id="dm-inline"></div></details>
           ${canForce?`<div class="sh-danger">
-            <p>Lo stop forzato interrompe subito la VM senza spegnere il sistema operativo: i dati non salvati si perdono.</p>
-            <button ${roleAttrs('operator')} class="btn bd sm" onclick="closeModal('mov');VMs.action(${n},${id},${t},'stop')">Stop forzato</button>
+            <p>Lo arresto forzato interrompe subito la VM senza spegnere il sistema operativo: i dati non salvati si perdono.</p>
+            <button ${roleAttrs('operator')} class="btn bd sm" onclick="closeModal('mov');VMs.action(${n},${id},${t},'stop')">Arresto forzato</button>
           </div>`:''}`;
         const usageEl=document.querySelector('#movB [data-gpu-usage]');
         if(usageEl)gpuUsage.then(u=>{if(!usageEl.isConnected||ClusterMgr.current!==gpuCluster||!u?.enabled)return;const v=u.vms.find(x=>x.vmid===Number(vmid));if(v)usageEl.textContent=Gpu.usageLine(v);});
@@ -6806,13 +6806,13 @@ const DiskMgr = {
     } catch (e) {
       (e.body?.log || []).forEach(l => this.log(l));
       if (e.body?.reason === 'restart_needed') {
-        // il guest non vede il disco: l'unico rimedio e' spegnere e riaccendere la VM, solo se l'utente lo vuole
-        this.log('⚠ Il disco non e\' stato rilevato nel guest.', 'tr');
+        // il guest non vede il disco: l'unico rimedio è spegnere e riaccendere la VM, solo se l'utente lo vuole
+        this.log('⚠ Il disco non è stato rilevato nel guest.', 'tr');
         this.busy(false);
         askConfirm({minRole:'operator',
           title: `Spegnere e riaccendere la VM ${this.vmid}?`,
-          lines: [`Il guest non vede il disco ${disk}: l'unico rimedio e' un riavvio completo della VM.`, `VM: ${this.vmid} · Nodo: ${this.node}`],
-          consequence: 'La VM viene spenta (ordinatamente, poi forzata se serve) e riaccesa: ci vuole fino a 2 minuti e i servizi nel guest si interrompono. Se il disco era gia\' configurato il riavvio e\' inutile: controlla prima nel guest.',
+          lines: [`Il guest non vede il disco ${disk}: l'unico rimedio è un riavvio completo della VM.`, `VM: ${this.vmid} · Nodo: ${this.node}`],
+          consequence: 'La VM viene spenta (ordinatamente, poi forzata se serve) e riaccesa: ci vuole fino a 2 minuti e i servizi nel guest si interrompono. Se il disco era già configurato il riavvio è inutile: controlla prima nel guest.',
           level: 'danger', okLabel: 'Spegni e riaccendi'
         }, () => this.runSetup(disk, mount, sticky, true));
         return;
@@ -6882,12 +6882,12 @@ function validateRAMLimits(value){
   // Match Go zero values for a supplied object; only an absent object gets the defaults.
   const r={mode:value.mode??'fixed',host_gb:value.host_gb??0,percent:value.percent??0,min_gb:value.min_gb??0,max_gb:value.max_gb??0,per_osd_gb:value.per_osd_gb??0};
   if(r.mode==='')r.mode='fixed';
-  if(!['fixed','percent'].includes(r.mode))throw new Error("limiti RAM: modalita' non valida (fixed o percent)");
+  if(!['fixed','percent'].includes(r.mode))throw new Error("limiti RAM: modalità non valida (fixed o percent)");
   const ok=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi;
   if(!ok(r.host_gb,0,512))throw new Error('limiti RAM: riserva fissa fuori dai limiti (0-512 GB)');
   if(!ok(r.percent,0.5,50))throw new Error('limiti RAM: percentuale fuori dai limiti (0,5-50%)');
   if(!ok(r.min_gb,0,512)||!ok(r.max_gb,0,512))throw new Error('limiti RAM: minimo e massimo fuori dai limiti (0-512 GB)');
-  if(r.mode==='percent'&&r.max_gb<r.min_gb)throw new Error("limiti RAM: il massimo e' sotto il minimo");
+  if(r.mode==='percent'&&r.max_gb<r.min_gb)throw new Error("limiti RAM: il massimo è sotto il minimo");
   if(!ok(r.per_osd_gb,0,64))throw new Error('limiti RAM: riserva per OSD fuori dai limiti (0-64 GB)');
   const nodes=value.nodes??{};
   if(typeof nodes!=='object'||Array.isArray(nodes))throw new Error('limiti RAM: oggetto nodes non valido');
@@ -6930,9 +6930,9 @@ function validateNetwork(settings){
     if(parsed.some(prev=>nw.network<=prev.broadcast&&prev.network<=nw.broadcast))throw new Error(row+"si sovrappone a un'altra rete (il gateway sarebbe ambiguo)");
     const gwText=normalizeNetworkIP(value?.gateway),gw=parseIPv4(gwText);
     if(gw===null)throw new Error(row+'gateway IPv4 non valido');
-    if(gw<nw.network||gw>nw.broadcast)throw new Error(row+"il gateway non e' dentro la rete");
-    if(gw===nw.network)throw new Error(row+"il gateway non puo' essere l'indirizzo di rete");
-    if(gw===nw.broadcast)throw new Error(row+"il gateway non puo' essere l'indirizzo di broadcast");
+    if(gw<nw.network||gw>nw.broadcast)throw new Error(row+"il gateway non è dentro la rete");
+    if(gw===nw.network)throw new Error(row+"il gateway non può essere l'indirizzo di rete");
+    if(gw===nw.broadcast)throw new Error(row+"il gateway non può essere l'indirizzo di broadcast");
     parsed.push(nw);return {cidr:nw.cidr,gateway:gwText};
   });
   const seen=new Set(),addresses=dns.map((value,i)=>{
@@ -7222,19 +7222,19 @@ const Provision=(()=>{
     case 'node_offline':return'nodo fuori linea';
     case 'ram':return`mancano ${gbTxt(r.missing||0)} GB di RAM`;
     case 'vcpu_over_threads':return r.have?`servono ${r.need} thread, il nodo ne ha ${r.have}`:'thread del nodo non noti';
-    case 'arch_mismatch':return r.arch?`architettura diversa da quella del template (il nodo e' ${ArchUI.label(r.arch)})`:'architettura del nodo non leggibile';
-    case 'storage_unavailable':return'lo storage del template non e\' disponibile su questo nodo';
-    case 'storage_not_shared':return'lo storage del template non e\' condiviso: serve il nodo del template';
-    case 'storage_no_images':return'lo storage non puo\' contenere dischi di VM';
+    case 'arch_mismatch':return r.arch?`architettura diversa da quella del template (il nodo è ${ArchUI.label(r.arch)})`:'architettura del nodo non leggibile';
+    case 'storage_unavailable':return'lo storage del template non è disponibile su questo nodo';
+    case 'storage_not_shared':return'lo storage del template non è condiviso: serve il nodo del template';
+    case 'storage_no_images':return'lo storage non può contenere dischi di VM';
     case 'no_free_gpu':return'nessuna scheda libera con un mapping';
-    case 'disk2_storage_unavailable':return'lo storage del disco aggiuntivo non e\' disponibile su questo nodo';
+    case 'disk2_storage_unavailable':return'lo storage del disco aggiuntivo non è disponibile su questo nodo';
     case 'disk2_storage_no_images':return'lo storage del disco aggiuntivo non accetta dischi di VM';
     case 'disk2_no_space':return`mancano ${gbTxt(r.missing||0)} GB di spazio per il disco aggiuntivo${r.detail?' sullo storage '+r.detail:''}`;
     case 'clone_no_space':return`mancano ${gbTxt(r.missing||0)} GB sullo storage ${r.detail||'del template'} per copiare il template`;
     case 'file_missing':return`il file ${r.detail||'del template'} non c\'e\' su questo nodo (il clone non lo copia)`;
     default:return String(r.code);}};
-  const CARD_REASON={card_busy:'in uso',no_mapping:'nessun mapping: la app assegna solo tramite mapping',card_reserved:'in creazione (prenotata da un\'altra creazione)',node_not_eligible:'il suo nodo non puo\' ricevere la VM'};
-  const WARN={cpu_vcpu:'molte vCPU gia\' assegnate (oltre 4 per thread)',cpu_p95:'CPU reale gia\' alta (oltre l\'80%)'};
+  const CARD_REASON={card_busy:'in uso',no_mapping:'nessun mapping: la app assegna solo tramite mapping',card_reserved:'in creazione (prenotata da un\'altra creazione)',node_not_eligible:'il suo nodo non può ricevere la VM'};
+  const WARN={cpu_vcpu:'molte vCPU già assegnate (oltre 4 per thread)',cpu_p95:'CPU reale già alta (oltre l\'80%)'};
   const val=id=>document.getElementById(id).value.trim();
   const dhcpSelected=()=>networkSettings?.ip_mode==='dhcp'||(networkSettings?.ip_mode==='both'&&addressMode==='dhcp');
   const useDHCP=()=>dhcpSelected()||(networkSettings?.ip_mode==='both'&&!val('pv-ip'));
@@ -7404,7 +7404,7 @@ const Provision=(()=>{
       el.replaceChildren();document.getElementById('pv-final-summary').replaceChildren();
       const line=(t,cls)=>{const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;el.append(d);
         const copy=document.createElement('div');if(cls)copy.className=cls;copy.textContent=t;document.getElementById('pv-final-summary').append(copy);};
-      if(!tpl){line('Seleziona un template, compila i parametri e clicca Provisiona.','td');return;}
+      if(!tpl){line('Seleziona un template, compila i parametri e clicca Crea la VM.','td');return;}
       line(`Clona ${tpl.name} (${tpl.vmid}, ${tpl.node}) in ${g('pv-name')||'— nome mancante —'} sul nodo ${Provision.target()||'— da scegliere —'}`);
       if(document.getElementById('pv-gpu').checked){const c=Provision.card();line(c?`Scheda video: ${c.name} (${c.addr}, mapping ${c.mappings[0]})`:'Scheda video: — da scegliere —');}
       line(`VMID ${g('pv-vmid')&&g('pv-vmid')!=='0'?g('pv-vmid'):'automatico'} · ${g('pv-cpu')||'?'} CPU · ${g('pv-ram')||'?'} GB RAM · disco ${g('pv-disk')?g('pv-disk')+' GB':'come il template'}`);
@@ -7426,7 +7426,7 @@ const Provision=(()=>{
       const username=value=>/^[a-z_][a-z0-9_-]{0,31}$/.test(value);
       if(!v.tpl)add(1,'tpl-select','Seleziona un template',true);
       if(!/^[A-Za-z0-9]([A-Za-z0-9.-]{0,61}[A-Za-z0-9])?$/.test(g('pv-name')))
-        add(1,'pv-name',"Nome VM non valido: lettere, numeri, punti e trattini (non puo' iniziare o finire con un simbolo, massimo 63 caratteri)",!g('pv-name'));
+        add(1,'pv-name',"Nome VM non valido: lettere, numeri, punti e trattini (non può iniziare o finire con un simbolo, massimo 63 caratteri)",!g('pv-name'));
       if(!integer(g('pv-cpu')||'2',1,1024))add(2,'pv-cpu','Numero di core non valido (1 - 1024)');
       const ram=Number(g('pv-ram')||4);
       if(!Number.isFinite(ram)||ram<0.125||ram>4096)add(2,'pv-ram','RAM non valida (128 MB - 4096 GB)');
@@ -7562,13 +7562,13 @@ const Provision=(()=>{
       box.innerHTML='<span class="td">Calcolo del nodo consigliato…</span>';
       let r;
       try{r=await api('/provision/advice?'+p,{quiet:true,timeoutMs:60000});}
-      catch(e){if(seq!==advSeq)return;adv=null;box.innerHTML=e.status===429?errBox('Un altro calcolo e\' in corso su questo cluster.','Provision.advice()'):errBox(e.message,'Provision.advice()');Provision.summary();return;}
+      catch(e){if(seq!==advSeq)return;adv=null;box.innerHTML=e.status===429?errBox('Un altro calcolo è in corso su questo cluster.','Provision.advice()'):errBox(e.message,'Provision.advice()');Provision.summary();return;}
       if(seq!==advSeq)return;
       r.nodes=Array.isArray(r.nodes)?r.nodes:[]; r.cards=Array.isArray(r.cards)?r.cards:[]; r.storages=r.storages&&typeof r.storages==='object'?r.storages:{};
       adv=r; Provision.paintWhere(); Provision.fillStorages(); Provision.summary();
     },
     // ── disco aggiuntivo ──
-    // null se la sezione e' spenta o i valori non sono validi; il server ripete ogni controllo
+    // null se la sezione è spenta o i valori non sono validi; il server ripete ogni controllo
     disk2(){
       if(!document.getElementById('pv-d2on').checked)return null;
       const gb=parseInt(val('pv-d2gb'),10);
@@ -7597,8 +7597,8 @@ const Provision=(()=>{
           ...(n.warnings||[]).map(w=>`<span class="bal-flag w">${esc(Object.hasOwn(WARN,w)?WARN[w]:w)}</span>`)].join('');
         return`<label class="pv-n${sel?' sel':''}${off?' off':''}"><input type="radio" name="pv-node" value="${esc(n.name)}" ${sel?'checked':''} ${ro?'disabled':''} onchange="Provision.pickNode(${js(n.name)})"><span><span class="nm2"><b>${esc(n.name)}</b><small>${pct(n)}</small></span><span class="tags">${tags}</span></span></label>`;
       };
-      let html=`<fieldset><legend>${gpu?'Nodi (con una scheda il nodo e\' quello della scheda scelta)':'Nodo di destinazione'}</legend>${adv.nodes.map(nodeRow).join('')}</fieldset>`;
-      if(!adv.recommended)html+='<p class="cnote" style="margin-top:8px">Nessun nodo puo\' ricevere questa VM con i valori indicati: riduci RAM o core'+(gpu?', o scegli un\'altra scheda':'')+'.</p>';
+      let html=`<fieldset><legend>${gpu?'Nodi (con una scheda il nodo è quello della scheda scelta)':'Nodo di destinazione'}</legend>${adv.nodes.map(nodeRow).join('')}</fieldset>`;
+      if(!adv.recommended)html+='<p class="cnote" style="margin-top:8px">Nessun nodo può ricevere questa VM con i valori indicati: riduci RAM o core'+(gpu?', o scegli un\'altra scheda':'')+'.</p>';
       if(gpu){
         const groups=new Map();
         for(const c of adv.cards){const k=c.memory_gb||0;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(c);}
@@ -7613,8 +7613,8 @@ const Provision=(()=>{
         html+='</fieldset>';
       }
       if((adv.meta.partial||[]).length){
-        const PW={files_unverified:'gli snippet o le ISO del template non si possono verificare sui nodi: lo storage che li contiene non ha abilitato quel tipo di contenuto in Proxmox (abilitandolo il controllo diventa possibile)',files:'l\'elenco dei file di uno storage non e\' leggibile',template:'il template non e\' leggibile',ceph:'i dischi Ceph non sono letti',cpu_flags:'le istruzioni CPU di un nodo',arch:'l\'architettura di un nodo',gpu:'l\'inventario delle schede e\' incompleto'};
-        html+=`<p class="cnote" style="margin-top:8px">Non verificato: ${adv.meta.partial.map(x=>esc(Object.hasOwn(PW,x)?PW[x]:x)).join('; ')}. Il server ricontrolla quello che puo' prima di creare.</p>`;
+        const PW={files_unverified:'gli snippet o le ISO del template non si possono verificare sui nodi: lo storage che li contiene non ha abilitato quel tipo di contenuto in Proxmox (abilitandolo il controllo diventa possibile)',files:'l\'elenco dei file di uno storage non è leggibile',template:'il template non è leggibile',ceph:'i dischi Ceph non sono letti',cpu_flags:'le istruzioni CPU di un nodo',arch:'l\'architettura di un nodo',gpu:'l\'inventario delle schede è incompleto'};
+        html+=`<p class="cnote" style="margin-top:8px">Non verificato: ${adv.meta.partial.map(x=>esc(Object.hasOwn(PW,x)?PW[x]:x)).join('; ')}. Il server ricontrolla quello che può prima di creare.</p>`;
       }
       box.innerHTML=html;
     },
@@ -7624,7 +7624,7 @@ const Provision=(()=>{
     // ── creazione: il server guida la procedura, qui si legge solo lo stato ──
     _grpOk:false,_creating:false,
     async run(){
-      if(job||Provision._creating){toast('C\'e\' gia\' una creazione in corso','err');return;}
+      if(job||Provision._creating){toast('C\'e\' già una creazione in corso','err');return;}
       const grpConfirmed=Provision._grpOk; Provision._grpOk=false;
       validationAttempted=true;serverErrors=[];
       const errors=Provision.wizardState().errors;
@@ -7634,7 +7634,7 @@ const Provision=(()=>{
       if(!tpl){toast('Seleziona un template','err');return;}
       const vmName=val('pv-name');
       if(!/^[A-Za-z0-9]([A-Za-z0-9.-]{0,61}[A-Za-z0-9])?$/.test(vmName)){
-        toast('Nome VM non valido: lettere, numeri, punti e trattini (non puo\' iniziare o finire con un simbolo, massimo 63 caratteri)','err');
+        toast('Nome VM non valido: lettere, numeri, punti e trattini (non può iniziare o finire con un simbolo, massimo 63 caratteri)','err');
         document.getElementById('pv-name').focus(); return;
       }
       const node=Provision.target(), gpuOn=document.getElementById('pv-gpu').checked, card=gpuOn?Provision.card():null;
@@ -7644,7 +7644,7 @@ const Provision=(()=>{
       const grp=gp.groups[0]||'', grpNew=!!grp&&!Groups.existing().has(grp);
       if(grpNew&&!grpConfirmed){
         const packagesSummary=ProvisionPackages.summary();
-        askConfirm({minRole:'operator',title:`Nuovo gruppo: ${grp}`,lines:[`Il gruppo "${grp}" non esiste ancora su nessuna VM.`,...(packagesSummary?[packagesSummary]:[])],consequence:'Se e\' un refuso comparira\' nei report come un gruppo a se\': controlla il nome prima di continuare.',level:'warn',okLabel:'Crea il gruppo e provisiona'},()=>{Provision._grpOk=true;Provision.run();});
+        askConfirm({minRole:'operator',title:`Nuovo gruppo: ${grp}`,lines:[`Il gruppo "${grp}" non esiste ancora su nessuna VM.`,...(packagesSummary?[packagesSummary]:[])],consequence:'Se è un refuso comparirà nei report come un gruppo a se\': controlla il nome prima di continuare.',level:'warn',okLabel:'Crea il gruppo e provisiona'},()=>{Provision._grpOk=true;Provision.run();});
         return;
       }
       const xuser=val('pv-xuser');
@@ -7688,18 +7688,18 @@ const Provision=(()=>{
           job={id:r.job,vmid:r.vmid,node,name:payload.name,dhcp:!!payload.dhcp,errs:0,cluster:creationCluster??0,savedNotice};
           Provision.pollJob();
         }catch(e){
-          btn.disabled=false; btn.textContent='Provisiona VM';
+          btn.disabled=false; btn.textContent='Crea la VM';
           const b=e.body||{}, why=b.reason;
           const detail=(b.items&&b.items.length?b.items.map(REASON):(b.reasons||[]).map(x=>Object.hasOwn(CARD_REASON,x)?CARD_REASON[x]:REASON({code:x}))).join('; ');
-          const T={node_not_eligible:'Il nodo scelto non puo\' ricevere la VM',card_unavailable:'La scheda scelta non e\' piu\' disponibile',card_reserved:'La scheda e\' stata appena prenotata da un\'altra creazione',
-            vmid_taken:'Il VMID e\' gia\' in uso',template_disk:'Il template non ha quel disco: controlla il campo "Disco device"',disk_smaller:b.error,template:'Template non leggibile',new_group:'Il gruppo e\' nuovo e va confermato'};
+          const T={node_not_eligible:'Il nodo scelto non può ricevere la VM',card_unavailable:'La scheda scelta non è più disponibile',card_reserved:'La scheda è stata appena prenotata da un\'altra creazione',
+            vmid_taken:'Il VMID è già in uso',template_disk:'Il template non ha quel disco: controlla il campo "Disco device"',disk_smaller:b.error,template:'Template non leggibile',new_group:'Il gruppo è nuovo e va confermato'};
           const msg=ProvisionPackages.refusal(e)??(Object.hasOwn(T,why||'')?T[why]+(detail?` (${detail})`:''):e.message);
           line('✗ '+msg,'er'); toast('Creazione non avviata: '+msg,'err');
           const destination={template:[1,'tpl-select'],template_disk:[2,'pv-diskdev'],disk_smaller:[2,'pv-disk'],vmid_taken:[2,'pv-vmid'],new_group:[2,'pv-group'],node_not_eligible:[3,'pv-where'],card_unavailable:[3,'pv-gpu'],card_reserved:[3,'pv-gpu']};
           const field=Object.hasOwn(destination,why||'')?destination[why]:typeof why==='string'&&why.startsWith('profile_')?[6,'pv-profile']:e.status===400?Provision.errorField(msg):null;
           if(field){serverErrors=[{step:field[0],id:field[1],message:msg}];Provision.showErrors([...Provision.wizardState().errors,...serverErrors]);}
 
-          Provision.advice(); // la situazione e' cambiata: nuovo consiglio
+          Provision.advice(); // la situazione è cambiata: nuovo consiglio
         }finally{Provision._creating=false;}
       };
       return doCreate();
@@ -7711,18 +7711,18 @@ const Provision=(()=>{
       let v;
       try{v=await api('/provision/job?id='+encodeURIComponent(j.id),{quiet:true});j.errs=0;}
       catch(e){
-        if(e.status===404||++j.errs>=60){job=null;btn.disabled=false;btn.textContent='Provisiona VM';log.append(line(`✗ Stato della creazione non leggibile: controlla la VM ${j.vmid} in Proxmox`,'er'));return;}
+        if(e.status===404||++j.errs>=60){job=null;btn.disabled=false;btn.textContent='Crea la VM';log.append(line(`✗ Stato della creazione non leggibile: controlla la VM ${j.vmid} in Proxmox`,'er'));return;}
         setTimeout(Provision.pollJob,2000);return;
       }
       const nodes=[line(`VM ${v.vmid} · ${v.name} · ${v.node}`)];
       if(j.savedNotice)nodes.push(line(j.savedNotice,'ok'));
       for(const s of v.steps)nodes.push(line(`${s.ok?'✓':'⚠'} ${LABEL[s.phase]||s.phase}${s.note?' — '+s.note:''}`,s.ok?'ok':'wn'));
       if(v.phase!=='done'){nodes.push(line(`▶ ${LABEL[v.phase]||v.phase}…`));log.replaceChildren(...nodes);setTimeout(Provision.pollJob,2000);return;}
-      const WTXT={group_failed:'Il gruppo non e\' stato impostato: si imposta dal pannello della VM.',agent_timeout:'Il guest agent non ha risposto in 20 minuti: utente e montaggio del disco si fanno dal pannello della VM (Aggiungi utente, Aggiungi disco).',cloud_init_timeout:'La VM non ha finito la prima configurazione (cloud-init) nel tempo previsto: non ho toccato niente dentro la VM, utente e disco si aggiungono dal pannello della VM quando e\' pronta.',user_exists:'L\'utente aggiuntivo esiste gia\' nella VM: nessuna modifica.',user_failed:'L\'utente aggiuntivo non e\' stato creato: aggiungilo dal pannello della VM.',mount_failed:'Il disco aggiuntivo e\' collegato ma non formattato o montato: completalo dal pannello della VM (Aggiungi disco).',mount_skipped:'Il disco aggiuntivo e\' collegato ma vuoto, perche\' la VM non e\' stata avviata: si formatta dal pannello della VM.',dhcp_ip_unknown:'IP non letto dal guest agent: controllalo nella pagina della VM'};
+      const WTXT={group_failed:'Il gruppo non è stato impostato: si imposta dal pannello della VM.',agent_timeout:'Il guest agent non ha risposto in 20 minuti: utente e montaggio del disco si fanno dal pannello della VM (Aggiungi utente, Aggiungi disco).',cloud_init_timeout:'La VM non ha finito la prima configurazione (cloud-init) nel tempo previsto: non ho toccato niente dentro la VM, utente e disco si aggiungono dal pannello della VM quando è pronta.',user_exists:'L\'utente aggiuntivo esiste già nella VM: nessuna modifica.',user_failed:'L\'utente aggiuntivo non è stato creato: aggiungilo dal pannello della VM.',mount_failed:'Il disco aggiuntivo è collegato ma non formattato o montato: completalo dal pannello della VM (Aggiungi disco).',mount_skipped:'Il disco aggiuntivo è collegato ma vuoto, perché la VM non è stata avviata: si formatta dal pannello della VM.',dhcp_ip_unknown:'IP non letto dal guest agent: controllalo nella pagina della VM'};
       for(const w of v.warnings)nodes.push(line('⚠ '+(Object.hasOwn(WTXT,w)?WTXT[w]:w),'wn'));
       if(v.result==='failed'){
-        nodes.push(line(`✗ La creazione si e' fermata alla fase "${LABEL[v.failed_phase]||v.failed_phase}".`,'er'));
-        nodes.push(line(v.vm_created?`La VM ${v.vmid} esiste ed e' SPENTA: non e' stata cancellata, controllala in Proxmox.`:'Nessuna VM e\' stata creata.','er'));
+        nodes.push(line(`✗ La creazione si è fermata alla fase "${LABEL[v.failed_phase]||v.failed_phase}".`,'er'));
+        nodes.push(line(v.vm_created?`La VM ${v.vmid} esiste ed è SPENTA: non è stata cancellata, controllala in Proxmox.`:'Nessuna VM è stata creata.','er'));
         toast('Creazione non riuscita','err');
       }else{
         nodes.push(line(v.result==='ok'?`✓ VM ${v.vmid} pronta su ${v.node}`:`✓ VM ${v.vmid} creata su ${v.node}, con avvisi`,'ok'));
@@ -7731,7 +7731,7 @@ const Provision=(()=>{
       }
       log.replaceChildren(...nodes);
       if(v.vm_created){const b=document.createElement('button');b.type='button';b.className='btn bg2 sm';b.textContent='Apri la VM';b.onclick=()=>VMs.detail(v.node,v.vmid,'qemu');const d=document.createElement('div');d.append(b);log.append(d);}
-      job=null; btn.disabled=false; btn.textContent='Provisiona VM'; _tc.clear();
+      job=null; btn.disabled=false; btn.textContent='Crea la VM'; _tc.clear();
       Provision.advice(); // schede e RAM sono cambiate
     }
   };
@@ -7855,7 +7855,7 @@ const Batch=(()=>{
       const visible=new Set(filtered.map(keyOf));
       const hidden=keys.filter(k=>!visible.has(k)).length;
       askConfirm({minRole:'operator',
-        title:`Batch: ${a.label} su ${keys.length} VM`,
+        title:`Azioni di massa: ${a.label} su ${keys.length} VM`,
         lines:hidden?[`Attenzione: ${hidden} delle VM selezionate non sono visibili con i filtri attuali.`]:[],
         consequence:a.cons,
         items:keys.map(vmLabel),
@@ -7880,13 +7880,13 @@ const Batch=(()=>{
         }
         const failed=list.filter(r=>r.error).length;
         logLine(log,`■ ${list.length-failed}/${list.length} OK${failed?` · ${failed} falliti`:''}`,failed?'tr':'ta');
-        if(failed) toast(`Batch ${a.label}: ${failed} su ${list.length} falliti, vedi log`,'err');
-        else toast(`Batch ${a.label}: ${list.length} VM OK`,'ok');
+        if(failed) toast(`${a.label}: ${failed} su ${list.length} falliti, vedi log`,'err');
+        else toast(`${a.label}: ${list.length} VM completate`,'ok');
         _tc.clear();
         setTimeout(()=>Batch.load(),3000);
       }catch(e){
         logLine(log,`✗ ${e.message}`,'tr');
-        toast(`Batch ${a.label} non riuscito: ${e.message}`,'err');
+        toast(`${a.label} non riuscito: ${e.message}`,'err');
       }finally{btn.disabled=false;}
     }
   };
@@ -7954,8 +7954,8 @@ const Cluster={
     if(!Cluster.sel.size){toast('Seleziona almeno un nodo','err');return;}
     const cmd=document.getElementById('ccmd').value;
     const CMDS={
-      reboot:{label:'Reboot',cons:'I nodi vengono riavviati in sequenza. Le VM in esecuzione su questi nodi vengono spente o migrate secondo la configurazione del cluster (HA, avvio automatico).'},
-      shutdown:{label:'Shutdown',cons:'I nodi vengono spenti e restano spenti finché non vengono riaccesi fisicamente o via IPMI. Le VM in esecuzione su questi nodi si fermano.'}
+      reboot:{label:'Riavvia',cons:'I nodi vengono riavviati in sequenza. Le VM in esecuzione su questi nodi vengono spente o migrate secondo la configurazione del cluster (HA, avvio automatico).'},
+      shutdown:{label:'Spegni',cons:'I nodi vengono spenti e restano spenti finché non vengono riaccesi fisicamente o via IPMI. Le VM in esecuzione su questi nodi si fermano.'}
     };
     const c=CMDS[cmd];
     if(!c){toast(`Comando non supportato: ${cmd}`,'err');return;}
@@ -8003,7 +8003,7 @@ const Cluster={
 // REPORT v2: un modello "manageriale" (documento A4 bilingue, PDF dalla stampa del browser, verticale o
 // orizzontale) e cinque modelli tecnici (tabelle ordinabili, Excel/CSV). I calcoli sono tutti nel server
 // (/api/reports/*): qui si sceglie, si filtra e si disegna. Ogni testo esterno passa da esc(); in Excel/CSV
-// ogni cella testuale che potrebbe essere letta come formula e' neutralizzata.
+// ogni cella testuale che potrebbe essere letta come formula è neutralizzata.
 // ════════════════════════════════════════════════════════════════════════════
 const RPT_ID={name:'DataCloud',org:'Politecnico di Milano · DEIB · DABC · DASTU · Matematica',mail:'datacloud-lab@polimi.it',logo:'/static/datacloud-logo.png'};
 const RPT_MODELS=[
@@ -8306,7 +8306,7 @@ const Reports={
 
   // ── tecnici ──
   kpi(label,val,sub,cls){return`<div class="kcell"><div class="kl">${esc(label)}</div><div class="kv ${cls||''}">${val}</div><div class="ks">${sub||''}</div></div>`;},
-  notes(d){return(d.meta&&d.meta.notes&&d.meta.notes.length)?`<p class="cnote" style="margin-top:12px">${d.meta.notes.map(n=>esc(n==='inventory_since'?"Lo storico dell'inventario parte dal giorno di attivazione della fotografia giornaliera.":n==='group_rule_changed'?`Dal ${d.inventory&&d.inventory.group_rule_change?rptDate(d.inventory.group_rule_change,'it-IT'):'—'} i gruppi sono presi dai tag di Proxmox; prima dal nome della VM: il confronto tra gruppi a cavallo di quella data non e' esatto.`:n)).join('<br>')}</p>`:'';},
+  notes(d){return(d.meta&&d.meta.notes&&d.meta.notes.length)?`<p class="cnote" style="margin-top:12px">${d.meta.notes.map(n=>esc(n==='inventory_since'?"Lo storico dell'inventario parte dal giorno di attivazione della fotografia giornaliera.":n==='group_rule_changed'?`Dal ${d.inventory&&d.inventory.group_rule_change?rptDate(d.inventory.group_rule_change,'it-IT'):'—'} i gruppi sono presi dai tag di Proxmox; prima dal nome della VM: il confronto tra gruppi a cavallo di quella data non è esatto.`:n)).join('<br>')}</p>`:'';},
   cols(usage=false){
     const n=(v,d)=>Reports.fmtNum(v,d), p=v=>Reports.pct(v), mb=v=>v==null?'—':rptBytes(v);
     if(usage)return[
@@ -8371,7 +8371,7 @@ const Reports={
     if(m==='vms')extra=`<div class="seg" role="group" aria-label="Filtra per segnalazione" style="margin-bottom:10px">${[['','Tutte'],['inactive','Inattive'],['oversized','Sovradimensionate']].map(([v,l])=>`<button type="button" class="${Reports.flag===v?'on':''}" aria-pressed="${Reports.flag===v}" onclick="Reports.setFlag(${js(v)})">${l}</button>`).join('')}</div>`;
     if(m==='gpu'&&d.by_group&&Object.keys(d.by_group).length)extra=`<p class="cnote" style="margin-bottom:10px">Per gruppo: ${Object.entries(d.by_group).sort((a,b)=>b[1]-a[1]).map(([g,c])=>`${esc(g)} ${c}`).join(' · ')}</p>`;
     if(m==='reliability'&&d.failed_by_node&&Object.keys(d.failed_by_node).length)extra=`<p class="cnote" style="margin-bottom:10px">Fallite per nodo: ${Object.entries(d.failed_by_node).sort((a,b)=>b[1]-a[1]).map(([g,c])=>`${esc(g)} ${c}`).join(' · ')}</p>`;
-    const gpuUsage=m!=='gpu'?'':d.usage&&d.usage.known?`<section style="margin-top:20px"><h3>Uso delle schede</h3><div class="seg" role="group" aria-label="Filtra per uso delle GPU" style="margin:10px 0">${[['','Tutte'],['idle','Inutilizzate'],['reserved','Riservate'],['vm_off','VM spente']].map(([v,l])=>`<button type="button" class="${Reports.flag===v?'on':''}" aria-pressed="${Reports.flag===v}" onclick="Reports.setFlag(${js(v)})">${esc(l)}</button>`).join('')}</div><div class="panel"><div class="tw" id="rp-gpu-use-tbl"></div></div></section>`:`<p class="cnote" style="margin-top:12px">Nessun dato sull'uso delle GPU nel periodo: il monitoraggio raccoglie un campione ogni 5 minuti da quando e' attivo (gpu_usage in config.json).</p>`;
+    const gpuUsage=m!=='gpu'?'':d.usage&&d.usage.known?`<section style="margin-top:20px"><h3>Uso delle schede</h3><div class="seg" role="group" aria-label="Filtra per uso delle GPU" style="margin:10px 0">${[['','Tutte'],['idle','Inutilizzate'],['reserved','Riservate'],['vm_off','VM spente']].map(([v,l])=>`<button type="button" class="${Reports.flag===v?'on':''}" aria-pressed="${Reports.flag===v}" onclick="Reports.setFlag(${js(v)})">${esc(l)}</button>`).join('')}</div><div class="panel"><div class="tw" id="rp-gpu-use-tbl"></div></div></section>`:`<p class="cnote" style="margin-top:12px">Nessun dato sull'uso delle GPU nel periodo: il monitoraggio raccoglie un campione ogni 5 minuti da quando è attivo (gpu_usage in config.json).</p>`;
     document.getElementById('rp-body').innerHTML=`${extra}<div class="panel"><div class="tw" id="rp-tbl"></div></div>${gpuUsage}<p class="cnote" style="margin-top:8px">Report tecnico — uso interno.</p>${m==='trend'?`<p class="cnote">Fonti: storico giornaliero e ≈ dati Proxmox a 6 ore o settimanali (prima dello storico). Il mese in corso è parziale. Storico giornaliero dal ${esc(d.meta.stored_from?rptDate(d.meta.stored_from,'it-IT'):'—')}. Proposta = picco del periodo + margine, arrotondata; mai applicata dall'app.</p>`:Reports.notes(d)}`;
     Reports.paintTable();
     if(m==='gpu'&&d.usage&&d.usage.known)Reports.paintTable(true);
@@ -8455,10 +8455,10 @@ const Reports={
     const h=document.documentElement; h.classList.add('rp-printing');
     const done=()=>{h.classList.remove('rp-printing');window.removeEventListener('afterprint',done);};
     window.addEventListener('afterprint',done);
-    // window.print() blocca finche' il dialogo e' aperto; se un browser non emette afterprint, la classe si toglie comunque
+    // window.print() blocca finché il dialogo è aperto; se un browser non emette afterprint, la classe si toglie comunque
     setTimeout(()=>{window.print();setTimeout(done,1000);},60);
   },
-  // Stampa di un report tecnico: la tabella cosi' com'e', su A4 orizzontale, con intestazione "uso interno".
+  // Stampa di un report tecnico: la tabella così com'è, su A4 orizzontale, con intestazione "uso interno".
   printTech(){
     const tbl=document.getElementById('rp-tbl'), d=Reports.data, m=RPT_MODELS.find(x=>x.id===Reports.model);
     const usage=document.getElementById('rp-gpu-use-tbl');
@@ -8652,7 +8652,7 @@ const ClusterTLSUI={
       del.addEventListener('click',()=>this.remove(idx));bar.append(del);
     }
     form.append(title,this.step(1,'Il manager legge la CA dal cluster:'),bar,box);
-    // Alternativa: certificato incollato a mano (non invia il token: serve se la CA e' stata ruotata).
+    // Alternativa: certificato incollato a mano (non invia il token: serve se la CA è stata ruotata).
     const manual=document.createElement('details'),msum=document.createElement('summary');msum.textContent='Oppure incolla il certificato della CA a mano (serve dopo una rotazione della CA)';
     const label=document.createElement('label');label.className='fl';label.htmlFor='tls-pem';label.textContent='Certificato della CA (PEM)';
     const area=document.createElement('textarea');area.id='tls-pem';area.className='inp';area.rows=6;area.spellcheck=false;area.autocomplete='off';
@@ -8696,7 +8696,7 @@ const ClusterTLSUI={
       const update=()=>{
         const r=this.compare(c.fingerprint,input.value);
         verdict.className=r==='mismatch'?'sa-danger':'';
-        verdict.textContent=r==='match'?'✓ Coincide: la CA ricevuta e\' quella del nodo.':r==='mismatch'?'✕ DISCREPANZA: l\'impronta del nodo non corrisponde alla CA ricevuta dal cluster. Non salvare: possibile intercettazione, oppure il comando e\' stato eseguito su un altro cluster.':'Incolla il risultato del comando: deve contenere una riga SHA256:...';
+        verdict.textContent=r==='match'?'✓ Coincide: la CA ricevuta è quella del nodo.':r==='mismatch'?'✕ DISCREPANZA: l\'impronta del nodo non corrisponde alla CA ricevuta dal cluster. Non salvare: possibile intercettazione, oppure il comando è stato eseguito su un altro cluster.':'Incolla il risultato del comando: deve contenere una riga SHA256:...';
         save.disabled=r!=='match';
       };
       input.addEventListener('input',update);update();
@@ -8707,7 +8707,7 @@ const ClusterTLSUI={
   },
   remove(idx){
     askConfirm({minRole:'admin',level:'danger',title:'Togliere la CA del cluster?',okLabel:'Togli la CA',
-      lines:['Le connessioni a questo cluster non verranno piu\' verificate.'],consequence:'Chi si mettesse in mezzo sulla rete potrebbe leggere il token del manager.'},
+      lines:['Le connessioni a questo cluster non verranno più verificate.'],consequence:'Chi si mettesse in mezzo sulla rete potrebbe leggere il token del manager.'},
       async()=>{try{const st=await api(`/clusters/${idx}/tls`,{method:'DELETE',quiet:true,timeoutMs:20000});if(idx===ClusterMgr.current)this.render(st,idx);}catch(e){toast(e.message,'err');}});
   }
 };
@@ -8851,7 +8851,7 @@ const NetworkSettingsUI={
         <div style="overflow-x:auto"><table><thead><tr><th>Nodo</th><th>RAM totale</th><th>Riserva effettiva</th><th>RAM assegnabile</th><th>Eccezione totale (GiB)</th></tr></thead><tbody id="ns-ram-nodes"></tbody></table></div>
       </details>
       <details class="rs-section" open><summary>Indirizzo del manager visto dai nodi</summary>
-        <p class="hint" id="ns-manager-help">L'indirizzo da cui i nodi vedono arrivare il manager (se c'e' un router in mezzo, quello del router). Serve al comando di preparazione dei nodi.</p>
+        <p class="hint" id="ns-manager-help">L'indirizzo da cui i nodi vedono arrivare il manager (se c'è un router in mezzo, quello del router). Serve al comando di preparazione dei nodi.</p>
         <div id="ns-manager-from">${(settings.manager_from??[]).map(value=>this.managerRow(value)).join('')}</div>
         <button data-min-role="admin" type="button" class="btn bg2 sm" id="ns-manager-add" data-manager-add>Aggiungi indirizzo (fino a 4)</button>
       </details>
@@ -9447,7 +9447,7 @@ function updateStatusText(result={}){
   switch(result.state){
     case 'up_to_date':return 'Aggiornato';
     case 'behind':return `${count} commit indietro rispetto a main`;
-    case 'ahead_of_main':return "Versione piu' recente di main";
+    case 'ahead_of_main':return "Versione più recente di main";
     case 'diverged':return 'Divergente da main';
     case 'unknown_commit':case 'no_build_info':return 'Versione non confrontabile (compilazione locale)';
     case 'unreachable':{
@@ -9519,7 +9519,7 @@ const UpdateUI={
       'Da sorgenti: nella directory del repository esegui git pull --ff-only, poi ./build.sh. Riavvia il servizio.',
       'Da binario di release (Linux x86-64, statico): scarica proxmox-manager-linux-amd64, SHA256SUMS e SHA256SUMS.sig dall\'ultima release su github.com/diegoperu/proxmox-manager/releases.',
       'Verifica il checksum con sha256sum -c SHA256SUMS. Procedi solo se il binario risulta OK.',
-      'Verifica la firma: go run ./tools/release-sign verify -pub release-signing-key.pub -in SHA256SUMS -sig SHA256SUMS.sig (la chiave pubblica e\' nel repository). Facoltativo: gh attestation verify <binario> --repo diegoperu/proxmox-manager.',
+      'Verifica la firma: go run ./tools/release-sign verify -pub release-signing-key.pub -in SHA256SUMS -sig SHA256SUMS.sig (la chiave pubblica è nel repository). Facoltativo: gh attestation verify <binario> --repo diegoperu/proxmox-manager.',
       'Sostituisci il binario e riavvia il servizio.'
     ]},()=>{});
   }

@@ -94,7 +94,7 @@ func TestGPUModelValidation(t *testing.T) {
 		t.Fatalf("rejected values were stored: %+v", GPUModels())
 	}
 	// accents, brackets and slashes are fine
-	if err := SetGPUModel("NVIDIA [A2 / A16]", GPUModel{Name: "Scheda perche' e' cosi' — A2", MemoryGB: 512}); err != nil {
+	if err := SetGPUModel("NVIDIA [A2 / A16]", GPUModel{Name: "Scheda perché è così — A2", MemoryGB: 512}); err != nil {
 		t.Fatal(err)
 	}
 }

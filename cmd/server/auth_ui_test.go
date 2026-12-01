@@ -106,7 +106,7 @@ function response(status,body,headers={}){responses.push(()=>({status,ok:status>
  assert.equal(prompts,1);assert.equal(first.url,retry.url);assert.equal(first.method,retry.method);assert.equal(first.body,retry.body);
  assert.equal(retry.headers.get('X-Other'),'keep');assert.equal(retry.headers.get('X-TOTP-Code'),'123456');assert.equal(retry.headers.get('X-CSRF-Token'),me.csrf);
  response(403,{reason:'step_up'});response(403,{reason:'step_up',error:'codice non valido'});
- const before=calls.length;await assert.rejects(api('/delete',{method:'DELETE',quiet:true}),/Codice non valido o gia' usato: attendi il codice successivo dell'app e riprova/);assert.equal(calls.length-before,2);assert.equal(prompts,2);
+ const before=calls.length;await assert.rejects(api('/delete',{method:'DELETE',quiet:true}),/Codice non valido o già usato: attendi il codice successivo dell'app e riprova/);assert.equal(calls.length-before,2);assert.equal(prompts,2);
  Auth.promptStep=async()=>{throw new Error('Azione annullata: codice di autenticazione non fornito.');};
  response(403,{reason:'step_up'});const cancelled=calls.length;
  await assert.rejects(api('/delete',{method:'DELETE',quiet:true}),/Azione annullata/);assert.equal(calls.length-cancelled,1);

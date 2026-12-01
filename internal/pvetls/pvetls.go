@@ -27,8 +27,8 @@ const maxPEM = 16 << 10
 var (
 	ErrBadCA        = errors.New("certificato della CA non valido: incolla il contenuto di /etc/pve/pve-root-ca.pem")
 	ErrNoCert       = errors.New("il server non ha presentato un certificato")
-	ErrUntrusted    = errors.New("il certificato del server non e' firmato dalla CA del cluster configurata")
-	ErrCertValidity = errors.New("il certificato del server e' scaduto o non ancora valido")
+	ErrUntrusted    = errors.New("il certificato del server non è firmato dalla CA del cluster configurata")
+	ErrCertValidity = errors.New("il certificato del server è scaduto o non ancora valido")
 )
 
 // ParseCA accepts exactly one PEM CERTIFICATE block that is a CA able to sign certificates.

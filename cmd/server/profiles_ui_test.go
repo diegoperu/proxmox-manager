@@ -142,7 +142,7 @@ const calls=[],replies=[];global.api=async(path,options)=>{calls.push({path,...o
  Profiles.picker.set(['git']);get('profile-name').value='<bad>';await Profiles.save();assert.equal(calls.length,2);assert(get('profile-error').textContent.includes('Nome non valido'));
  get('profile-name').value='New';get('profile-description').value='"bad"';await Profiles.save();assert.equal(calls.length,2);
  get('profile-description').value='Description';
- for(const message of ["esiste gia' un template avanzato con questo nome",'troppi template avanzati']){
+ for(const message of ["esiste già un template avanzato con questo nome",'troppi template avanzati']){
   const conflict=new Error(message);conflict.status=409;replies.push(conflict);await Profiles.save();
   assert.equal(get('profile-error').textContent,message);assert(get('mprofile').classList.contains('open'));assert(!get('profile-save').disabled);assert.deepEqual(Profiles.picker.ids(),['git']);
  }

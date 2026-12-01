@@ -115,7 +115,7 @@ func beginNodeSteps(w http.ResponseWriter, idx int) (*sync.Mutex, bool) {
 	lock := nodeStepLock(idx)
 	if !lock.TryLock() {
 		w.Header().Set("Retry-After", "10")
-		writeError(w, errors.New("controllo gia' in corso"), http.StatusTooManyRequests)
+		writeError(w, errors.New("controllo già in corso"), http.StatusTooManyRequests)
 		return nil, false
 	}
 	return lock, true
