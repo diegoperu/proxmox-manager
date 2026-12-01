@@ -588,6 +588,9 @@ td.spk{width:130px}
 .bal-flag{font-size:11px;border:1px dashed var(--border2);border-radius:6px;padding:1px 6px;color:var(--text2)}
 .bal-flag.r{border-color:var(--red);color:var(--red)}.bal-flag.w{border-color:var(--warn);color:var(--warn)}
 .bal-steps td.bst{white-space:nowrap}
+.bal-steps td.bmo{white-space:normal;min-width:150px;max-width:210px}
+.bal-steps td.bmo .td,.bal-steps td.bmo label{display:block}
+.bal-steps td.bmo label{margin-top:2px}
 .bal-run{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--border2);border-radius:10px;background:var(--bg3);margin:0 0 12px;font-size:13px}
 .bal-run.ask{border-color:var(--warn);flex-wrap:wrap}.bal-run.ask .bal-act{display:flex;gap:8px;margin-left:auto}
 .bal-run.bad{border-color:var(--red)}
@@ -1461,7 +1464,7 @@ html.role-admin .role-readonly{display:none!important}
         </div>
         <select class="inp" id="vstatus" aria-label="Filtra per stato" onchange="VMs.filter()">
           <option value="">Tutti gli stati</option><option value="running">In esecuzione</option>
-          <option value="stopped">Ferme</option><option value="paused">In pausa</option>
+          <option value="stopped">Spente</option><option value="paused">In pausa</option>
         </select>
         <select class="inp" id="vgpu" aria-label="Filtra per scheda video" onchange="VMs.filter()">
           <option value="">Con e senza GPU</option><option value="1">Solo con GPU</option><option value="0">Senza GPU</option>
@@ -1656,7 +1659,7 @@ html.role-admin .role-readonly{display:none!important}
           <div class="flex g8 ac fw" style="flex-shrink:0">
             <input class="inp" id="bsearch" aria-label="Cerca per nome, IP o VMID" type="text" placeholder="Cerca nome, IP, VMID…" style="flex:2;min-width:160px" oninput="Batch.filterBy()">
             <select class="inp" id="btype" aria-label="Filtra per tipo" style="flex:1;min-width:100px"><option value="">Tutti i tipi</option><option value="qemu">QEMU</option><option value="lxc">LXC</option></select>
-            <select class="inp" id="bstatus" aria-label="Filtra per stato" style="flex:1;min-width:130px"><option value="">Tutti gli stati</option><option value="running">In esecuzione</option><option value="stopped">Ferme</option></select>
+            <select class="inp" id="bstatus" aria-label="Filtra per stato" style="flex:1;min-width:130px"><option value="">Tutti gli stati</option><option value="running">In esecuzione</option><option value="stopped">Spente</option></select>
             <label class="flex ac" style="gap:5px;font-size:11px;color:var(--text2);cursor:pointer"><input type="checkbox" id="btpl" onchange="Batch.filterBy()" style="accent-color:var(--amber)">Mostra template</label>
             <button class="btn bg2 sm" onclick="Batch.selAll()">Tutti</button>
             <button class="btn bg2 sm" onclick="Batch.selNone()">Deseleziona</button>
@@ -2398,6 +2401,19 @@ async function api(path, opts={}) {
   }catch(e){if(!quiet)toast(Auth.errorText(e),'err');throw e;}
 }
 
+// pmgr:apiretry:begin
+// Una lettura rifiutata con 429 ("un calcolo alla volta per cluster") di solito collide con un giro appena
+// abbandonato: si riprova una volta dopo qualche secondo invece di mostrare un errore.
+async function apiRetry(path,opts={},delayMs=3500){
+  try{return await api(path,opts);}
+  catch(e){
+    if(!e||e.status!==429)throw e;
+    await new Promise(resolve=>setTimeout(resolve,delayMs));
+    return api(path,opts);
+  }
+}
+// pmgr:apiretry:end
+
 // Librerie incorporate caricate al primo uso: la pagina /console non scarica Chart.js né SheetJS,
 // i Report non scaricano xterm. Gli script vengono da /static/ (stessa origine).
 const LIBS={chart:['/static/chart-4.4.0.umd.min.js'],xlsx:['/static/xlsx-0.20.3.full.min.js'],xterm:['/static/xterm-5.3.0.js','/static/xterm-addon-fit-0.8.0.js']};
@@ -2659,7 +2675,7 @@ function ipCell(v){
 }
 function pct(v,max){return max?Math.min(100,Math.round(v/max*100)):0;}
 function bar(p){const c=p>85?'crit2':p>65?'warn2':'ok2';return `<div class="bw"><div class="bf2 ${c}" style="width:${p}%"></div></div><div style="font-size:11px;color:var(--text3);margin-top:1px">${p}%</div>`;}
-function sbadge(s){const m={running:'br',stopped:'bs',paused:'bp'},w={running:'In esecuzione',stopped:'Ferma',paused:'In pausa'};return `<span class="badge ${m[s]||'bs'}">${esc(w[s]||s||'?')}</span>`;}
+function sbadge(s){const m={running:'br',stopped:'bs',paused:'bp'},w={running:'In esecuzione',stopped:'Spenta',paused:'In pausa'};return `<span class="badge ${m[s]||'bs'}">${esc(w[s]||s||'?')}</span>`;}
 // Scheda video (PCI passthrough): badge accanto al nome, il modello nel tooltip e per i lettori di schermo.
 function gpuBadge(v){
   const g=Array.isArray(v.gpus)?v.gpus:[]; if(!g.length)return'';
@@ -3695,7 +3711,7 @@ const Palette={
         o.className='pal-o'; o.id=`pal-o-${idx}`; o.setAttribute('role','option'); o.setAttribute('aria-selected',idx===Palette.sel?'true':'false');
         if(it.vm){
           const dot=document.createElement('i'); const run=it.vm.status==='running';
-          dot.className='vd s2'+(run?'':' x'); dot.title=run?'in esecuzione':(it.vm.status||'ferma'); o.append(dot);
+          dot.className='vd s2'+(run?'':' x'); dot.title=run?'in esecuzione':(it.vm.status||'spenta'); o.append(dot);
         }
         const l=document.createElement('span'); l.className='pl'; l.textContent=it.label; o.append(l);
         if(it.sub){const s=document.createElement('span'); s.className='ps'; s.textContent=it.sub; o.append(s);}
@@ -4745,7 +4761,7 @@ const Balance={
     if(!Balance.d)body.innerHTML='<div class="ldc"><div class="spin" role="status"><span class="sr">Caricamento in corso</span></div> Calcolo del piano (la prima volta può richiedere qualche secondo)…</div>';
     const btn=document.getElementById('bal-reload'); btn.disabled=true;
     let d;
-    try{d=await api('/balance?'+Balance.qs(fresh),{quiet:true,timeoutMs:120000});}
+    try{d=await apiRetry('/balance?'+Balance.qs(fresh),{quiet:true,timeoutMs:120000});}
     catch(e){btn.disabled=false;if(seq===Balance.seq)body.innerHTML=e.status===429?errBox('Un altro calcolo è in corso su questo cluster.','Balance.load()'):errBox(e.message,'Balance.load()');return;}
     btn.disabled=false;
     if(seq!==Balance.seq)return;
@@ -4800,7 +4816,7 @@ const Balance={
     if(s.kind==='lxc')return`<span class="td">${s.running?'riavvio breve':'container spento'}</span>`;
     if(!s.running)return'<span class="td">a freddo (spenta)</span>';
     // modo attuale in parole, poi la spunta per cambiarlo (il testo dell'etichetta da solo non dice se è spuntata)
-    return`<b>${s.cold?'a freddo':'a caldo'}</b>${s.cpu_checked&&!s.cold?' <span class="td" title="La VM usa la CPU host: a caldo va solo su un nodo che ha tutte le istruzioni del processore di partenza">(CPU compatibile)</span>':''} · `+Balance.coldBox(s.vmid,s.name||s.vmid,s.cold);
+    return`<b>${s.cold?'a freddo':'a caldo'}</b>${s.cpu_checked&&!s.cold?' <span class="td" title="La VM usa la CPU host: a caldo va solo su un nodo che ha tutte le istruzioni del processore di partenza">(CPU compatibile)</span>':''}`+Balance.coldBox(s.vmid,s.name||s.vmid,s.cold);
   },
   // la scelta a caldo/a freddo fa parte del piano (D55: a freddo si può cambiare processore), quindi si ricalcola
   setCold(vmid,on){vmid=Number(vmid);if(!Number.isInteger(vmid)||vmid<1)return;if(on)Balance.cold.add(vmid);else Balance.cold.delete(vmid);Balance.changed();},
@@ -4809,9 +4825,9 @@ const Balance={
     const rows=d.steps.map((s,i)=>`<tr>
       <td>${s.n}</td>
       <td class="tn"><button type="button" class="nm-btn" title="Apri i dettagli" onclick="VMs.detail(${js(s.from)},${js(s.vmid)},${js(s.kind)})"><span class="nm">${esc(s.name||('VM '+s.vmid))}</span></button> <span class="td">${tbadge(s.kind)} ${esc(s.vmid)}</span></td>
-      <td class="bst">${esc(s.from)} → <b>${esc(s.to)}</b></td><td>${this.gb(s.mem)} GB</td>
+      <td class="bst">${esc(s.from)}<br>→ <b>${esc(s.to)}</b></td><td>${this.gb(s.mem)} GB</td>
       <td>${esc(Balance.WHY[s.why]||s.why)}</td>
-      <td>${Balance.modeCell(s)}</td>
+      <td class="bmo">${Balance.modeCell(s)}</td>
       <td>${(s.warnings||[]).map(w=>`<span class="bal-flag w">${esc(Balance.warnTxt(w,p))}</span>`).join(' ')||'<span class="td">—</span>'}</td>
       <td>${s.spread_after}</td>
       <td>${i!==0?'<span class="td">dopo il passo '+(i)+'</span>':!d.meta.exec_allowed?'<span class="td">solo simulazione</span>':`<button data-min-role="admin" type="button" class="btn ba sm" onclick="Balance.exec(0)" ${Balance.run||Balance.busy?'disabled':''}>Esegui</button>`}</td></tr>`).join('');
@@ -4992,7 +5008,7 @@ const NodePrep={
       if(this.current(seq,idx,epoch))return NodeCleanup.load();
     })]);
     try{
-      const d=this.validate(await api('/clusters/'+idx+'/node-readiness'+(fresh?'?fresh=1':''),{quiet:true,timeoutMs:120000}));
+      const d=this.validate(await apiRetry('/clusters/'+idx+'/node-readiness'+(fresh?'?fresh=1':''),{quiet:true,timeoutMs:120000}));
       if(!this.current(seq,idx,epoch))return;
       this.d=d;
       if(!this.filterChosen){const state=NodePrepHelpers.condition(d);this.onlyProblems=!!(state.fails+state.others);}
@@ -5307,7 +5323,7 @@ const SyncAccess={
     this.idx=idx;this.d=null;this.busy=false;
     body.setAttribute('aria-busy','true');body.innerHTML='<div class="empty" role="status">Controllo accesso per la sincronizzazione…</div>';
     try{
-      const d=this.validate(await api('/clusters/'+idx+'/sync-access'+(fresh?'?fresh=1':''),{quiet:true,timeoutMs:120000}));
+      const d=this.validate(await apiRetry('/clusters/'+idx+'/sync-access'+(fresh?'?fresh=1':''),{quiet:true,timeoutMs:120000}));
       if(!this.current(seq,idx,epoch))return;
       this.d=d;
       // Never offer a scanned key for a node whose address changed while the report was refreshed.
@@ -5476,7 +5492,7 @@ const SyncPlan={
     if(!keep||this.idx!==idx){this.results=[];this.message='';}
     this.idx=idx;this.epoch=epoch;this.d=null;this.selected.clear();this.error='';this.loading=true;this.paint();
     try{
-      const d=this.validate(await api('/clusters/'+idx+'/sync-plan',{quiet:true,timeoutMs:120000}));
+      const d=this.validate(await apiRetry('/clusters/'+idx+'/sync-plan',{quiet:true,timeoutMs:120000}));
       if(!this.current(seq,idx,epoch))return;
       this.d=d;this.selected=new Set(SyncPlanHelpers.defaultSelection(d));
     }catch(e){
@@ -5618,7 +5634,7 @@ const NodeCleanup={
     const seq=++this.seq,idx=ClusterMgr.current,epoch=Auth.epoch,body=document.getElementById('np-cleanup');
     this.d=null;body.textContent='Controllo dei file in piu’…';body.setAttribute('aria-busy','true');
     try{
-      const d=this.validate(await api('/clusters/'+idx+'/node-cleanup',{quiet:true,timeoutMs:180000}));
+      const d=this.validate(await apiRetry('/clusters/'+idx+'/node-cleanup',{quiet:true,timeoutMs:180000}));
       if(!this.current(seq,idx,epoch))return;
       this.d=d;this.paint();
     }catch(e){
@@ -6049,7 +6065,7 @@ const Dashboard={
         track.setAttribute('aria-label',`${label} ${s.name}: ora ${val}%, storico non disponibile`);
       }
     }
-    // Un punto per VM: pieno = in esecuzione, vuoto = ferma; il diametro segue la RAM assegnata su una scala fissa.
+    // Un punto per VM: pieno = in esecuzione, vuoto = spenta; il diametro segue la RAM assegnata su una scala fissa.
     const size=b=>{const g=(b||0)/1073741824;return g<=2?1:g<=4?2:g<=8?3:g<=16?4:5;};
     const dots=row.querySelector('[data-k=dots]');
     dots.replaceChildren(...s.vms.map(v=>{
@@ -6478,7 +6494,7 @@ const VMs=(()=>{
     sortedData=S.apply(filtered);
     renderRows(sortedData);
     const run=filtered.filter(v=>v.status==='running').length, gpuN=filtered.filter(v=>Array.isArray(v.gpus)&&v.gpus.length).length;
-    document.getElementById('vm-sum').textContent=`${filtered.length} ${filtered.length===1?'risorsa':'risorse'} · ${run} in esecuzione · ${filtered.length-run} ${filtered.length-run===1?'ferma':'ferme'}`+(gpuN?` · ${gpuN} con GPU`:'');
+    document.getElementById('vm-sum').textContent=`${filtered.length} ${filtered.length===1?'risorsa':'risorse'} · ${run} in esecuzione · ${filtered.length-run} ${filtered.length-run===1?'spenta':'spente'}`+(gpuN?` · ${gpuN} con GPU`:'');
   }
 
   function renderRows(data){
@@ -6762,7 +6778,7 @@ const VMs=(()=>{
         if(usageEl)gpuUsage.then(u=>{if(!usageEl.isConnected||ClusterMgr.current!==gpuCluster||!u?.enabled)return;const v=u.vms.find(x=>x.vmid===Number(vmid));if(v)usageEl.textContent=Gpu.usageLine(v);});
         Dmesg.setup({node,vmid:String(vmid),name:s.name||v0?.name||`VM ${vmid}`,
           why:kind==='lxc'?'Non disponibile per i container LXC: Proxmox non offre un modo per leggere il log del kernel di un container.'
-            :st!=='running'?'La VM è ferma: avviala per leggere il suo dmesg.'
+            :st!=='running'?'La VM è spenta: avviala per leggere il suo dmesg.'
             :osinfo.id==='mswindows'?'Non disponibile per le VM Windows.':''});
       }catch(e){document.getElementById('movB').innerHTML=errBox(e.message,`VMs.detail(${js(node)},${js(vmid)},${js(type)})`);}
     },

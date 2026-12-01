@@ -35,6 +35,8 @@ func runSettingsJS(t *testing.T, source string) {
 	if err != nil {
 		t.Skip("node not in PATH")
 	}
+	// pages call apiRetry (retry once on 429); in these tests it simply forwards to the stubbed api
+	source = "if(typeof global.apiRetry==='undefined')global.apiRetry=(...a)=>global.api(...a);\n" + source
 	if out, err := exec.Command(node, "-e", source).CombinedOutput(); err != nil {
 		t.Fatalf("settings JavaScript: %v\n%s", err, out)
 	}
