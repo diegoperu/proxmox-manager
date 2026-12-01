@@ -101,6 +101,34 @@ func TestNetworkSettingsValidationParity(t *testing.T) {
 		}
 		cases = append(cases, value)
 	}
+	for _, mode := range []string{"", "fixed", "percent", "Fixed", "percent\n"} {
+		ram := config.DefaultRAMLimits()
+		ram.Mode = mode
+		cases = append(cases, config.NetworkSettings{RAM: &ram})
+	}
+	for _, mode := range []string{"fixed", "percent"} {
+		for field := 0; field < 5; field++ {
+			for _, value := range []float64{-1, 0, 0.49, 0.5, 50, 64, 512, 513} {
+				ram := config.DefaultRAMLimits()
+				ram.Mode = mode
+				fields := []*float64{&ram.HostGB, &ram.Percent, &ram.MinGB, &ram.MaxGB, &ram.PerOSDGB}
+				*fields[field] = value
+				cases = append(cases, config.NetworkSettings{RAM: &ram})
+			}
+		}
+	}
+	for _, name := range []string{"node1", "a", "A-0.example", "constructor", strings.Repeat("a", 63), strings.Repeat("a", 64), "-node", "node-", "node\n", "a_b"} {
+		ram := config.DefaultRAMLimits()
+		ram.Nodes = map[string]float64{name: 2}
+		cases = append(cases, config.NetworkSettings{RAM: &ram})
+	}
+	for _, count := range []int{64, 65} {
+		ram := config.DefaultRAMLimits()
+		for i := 0; i < count; i++ {
+			ram.Nodes["node"+strconv.Itoa(i)] = float64(i)
+		}
+		cases = append(cases, config.NetworkSettings{RAM: &ram})
+	}
 	type parityCase struct {
 		Input  config.NetworkSettings `json:"input"`
 		Output config.NetworkSettings `json:"output"`
@@ -135,7 +163,7 @@ const cases=`+string(data)+`;
 for(const [i,test] of cases.entries()){
  const before=JSON.stringify(test.input);
  if(test.error)assert.throws(()=>validateNetwork(test.input),e=>e.message===test.error,'case '+i+': '+test.error);
- else assert.deepEqual(validateNetwork(test.input),test.output,'case '+i);
+ else assert.deepEqual(validateNetwork(test.input),{...test.output,ram:test.output.ram??defaultRAMLimits()},'case '+i);
  assert.equal(JSON.stringify(test.input),before,'pure validator');
 }
 const settings={networks:[{cidr:'10.75.4.0/24',gateway:'10.75.4.254'},{cidr:'192.0.2.0/30',gateway:'192.0.2.1'},{cidr:'11.0.0.0/8',gateway:'11.0.0.1'}]};

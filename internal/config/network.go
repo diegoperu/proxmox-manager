@@ -22,6 +22,8 @@ type NetworkSettings struct {
 	SnippetProfile string `json:"snippet_profile"`
 	// IPMode controls addressing for new VMs: static (default), dhcp or both.
 	IPMode string `json:"ip_mode"`
+	// RAM: RAM kept for the host per node (ROADMAP 32); nil = built-in defaults.
+	RAM *RAMLimits `json:"ram,omitempty"`
 }
 
 type VMNetwork struct {
@@ -150,6 +152,9 @@ func ValidNetworkSettings(n *NetworkSettings) error {
 	if mode != "static" && mode != "dhcp" && mode != "both" {
 		return errors.New("ip_mode non valido (static, dhcp o both)")
 	}
+	if err := ValidRAMLimits(n.RAM); err != nil {
+		return err
+	}
 	n.Networks, n.DNS, n.SearchDomain, n.ManagerFrom, n.SnippetProfile = networks, dns, domain, from, profile
 	n.IPMode = mode
 	return nil
@@ -185,6 +190,7 @@ func copyNetwork(n *NetworkSettings) *NetworkSettings {
 	c.Networks = append([]VMNetwork{}, n.Networks...)
 	c.DNS = append([]string{}, n.DNS...)
 	c.ManagerFrom = append([]string{}, n.ManagerFrom...)
+	c.RAM = copyRAM(n.RAM)
 	return &c
 }
 

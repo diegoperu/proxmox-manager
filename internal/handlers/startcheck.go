@@ -152,9 +152,10 @@ func checkStartRAM(c startCheckAPI, cluster int, node, kind string, vmid int, no
 	}
 	sort.Slice(nodes, func(i, j int) bool { return naturalLess(nodes[i].name, nodes[j].name) })
 	osds, _ := osdCounts(c)
+	lim := clusterRAMLimits(cluster)
 	in := make([]balance.Node, 0, len(nodes))
 	for _, n := range nodes {
-		in = append(in, balance.Node{Name: n.name, Online: n.online, MemTotal: n.mem, Cores: int(n.cores), OSDs: osds[n.name], CPUP95: -1, Reserve: -1})
+		in = append(in, balance.Node{Name: n.name, Online: n.online, MemTotal: n.mem, Cores: int(n.cores), OSDs: osds[n.name], CPUP95: -1, Reserve: lim.Reserve(n.name, n.mem, osds[n.name])})
 	}
 	// the guests that use RAM now: running ones, and the ones we started a moment ago that Proxmox still shows as stopped
 	var vms []balance.VM

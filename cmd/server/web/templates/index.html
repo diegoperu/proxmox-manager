@@ -1243,8 +1243,8 @@ html.role-admin .role-readonly{display:none!important}
         <summary>Parametri del piano</summary>
         <div class="bal-params">
           <label>Passi al massimo<input class="inp" type="number" id="bal-steps" min="1" max="50" value="10" onchange="Balance.changed()"></label>
-          <label>Riserva host (GB)<input class="inp" type="number" id="bal-host" min="0" max="512" step="1" value="8" onchange="Balance.changed()"></label>
-          <label>Riserva per OSD Ceph (GB)<input class="inp" type="number" id="bal-osd" min="0" max="64" step="0.5" value="4" onchange="Balance.changed()"></label>
+          <label>Riserva host (GB)<input class="inp" type="number" id="bal-host" min="0" max="512" step="1" placeholder="come da cluster" title="Vuoto: si usano i limiti del cluster (Impostazioni, Infrastruttura). Un valore qui e' una simulazione sopra i limiti salvati." onchange="Balance.changed()"></label>
+          <label>Riserva per OSD Ceph (GB)<input class="inp" type="number" id="bal-osd" min="0" max="64" step="0.5" placeholder="come da cluster" title="Vuoto: si usano i limiti del cluster." onchange="Balance.changed()"></label>
           <label>vCPU per core (avviso)<input class="inp" type="number" id="bal-vcpu" min="0.5" max="64" step="0.5" value="4" onchange="Balance.changed()"></label>
           <label>CPU p95 oltre il (%, avviso)<input class="inp" type="number" id="bal-cpu" min="1" max="100" step="1" value="80" onchange="Balance.changed()"></label>
         </div>
@@ -2665,10 +2665,10 @@ async function pool(items,limit,fn){
 // GET silenzioso con cache a scadenza breve, separata per cluster: evita di rifare le stesse richieste
 // per-VM passando da dashboard a lista VM. Gli errori non vengono memorizzati.
 const _tc=new Map();
-async function apiCached(path,ttlMs=30000){
+async function apiCached(path,ttlMs=30000,opts={}){
   const key=(ClusterMgr.current??0)+'|'+path, hit=_tc.get(key), now=Date.now();
   if(hit&&now-hit.t<ttlMs)return hit.v;
-  const v=await api(path,{quiet:true});
+  const v=await api(path,{...opts,quiet:true});
   _tc.set(key,{t:now,v});
   if(_tc.size>1000)_tc.delete(_tc.keys().next().value);
   return v;
@@ -4620,8 +4620,10 @@ const Balance={
   warnTxt(w,p){return w==='cpu_vcpu'?`oltre ${p.vcpu_per_core} vCPU per core`:w==='cpu_p95'?`CPU reale oltre il ${p.cpu_warn}%`:String(w);},
   params(){
     const g=id=>document.getElementById(id), num=(id,lo,hi,def)=>{const v=parseFloat(g(id).value);return Number.isFinite(v)&&v>=lo&&v<=hi?v:def;};
-    const p={host_reserve_gb:num('bal-host',0,512,8),per_osd_gb:num('bal-osd',0,64,4),max_steps:Math.round(num('bal-steps',1,50,10)),
+    const p={max_steps:Math.round(num('bal-steps',1,50,10)),
       vcpu_per_core:num('bal-vcpu',0.5,64,4),cpu_warn:num('bal-cpu',1,100,80),count_stopped:g('bal-stopped').checked?1:0,cold:g('bal-cold').checked?1:0};
+    // riserve: solo se scritte a mano (simulazione); vuoto = limiti salvati del cluster (D181)
+    for(const [id,key,hi] of [['bal-host','host_reserve_gb',512],['bal-osd','per_osd_gb',64]]){const raw=g(id).value.trim();if(raw!==''){const v=parseFloat(raw);if(Number.isFinite(v)&&v>=0&&v<=hi)p[key]=v;}}
     const ev=g('bal-evac').value; if(/^[A-Za-z0-9.-]{1,64}$/.test(ev))p.evacuate=ev;
     const only=Balance.onlyIds(); if(only.length)p.only=only.join(',');
     if(Balance.cold.size)p.cold_vms=[...Balance.cold].sort((a,b)=>a-b).slice(0,64).join(',');
@@ -6628,6 +6630,46 @@ function validSearchDomain(value){
   if(value==='')return '';
   return value.split('.').every(s=>/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(s))?value.toLowerCase():null;
 }
+// Absolute end: unlike Go, JavaScript $ also accepts a trailing newline.
+const RAM_NODE_PATTERN=/^[A-Za-z0-9]([A-Za-z0-9.-]{0,61}[A-Za-z0-9])?(?![\s\S])/;
+function defaultRAMLimits(){return {mode:'fixed',host_gb:8,percent:12.5,min_gb:2,max_gb:8,per_osd_gb:4,nodes:{}};}
+function validateRAMLimits(value){
+  if(value==null)return defaultRAMLimits();
+  if(typeof value!=='object'||Array.isArray(value))throw new Error('limiti RAM: oggetto ram non valido');
+  const allowed=['mode','host_gb','percent','min_gb','max_gb','per_osd_gb','nodes'];
+  if(Object.keys(value).some(key=>!allowed.includes(key)))throw new Error('limiti RAM: campo ram non previsto');
+  // Match Go zero values for a supplied object; only an absent object gets the defaults.
+  const r={mode:value.mode??'fixed',host_gb:value.host_gb??0,percent:value.percent??0,min_gb:value.min_gb??0,max_gb:value.max_gb??0,per_osd_gb:value.per_osd_gb??0};
+  if(r.mode==='')r.mode='fixed';
+  if(!['fixed','percent'].includes(r.mode))throw new Error("limiti RAM: modalita' non valida (fixed o percent)");
+  const ok=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi;
+  if(!ok(r.host_gb,0,512))throw new Error('limiti RAM: riserva fissa fuori dai limiti (0-512 GB)');
+  if(!ok(r.percent,0.5,50))throw new Error('limiti RAM: percentuale fuori dai limiti (0,5-50%)');
+  if(!ok(r.min_gb,0,512)||!ok(r.max_gb,0,512))throw new Error('limiti RAM: minimo e massimo fuori dai limiti (0-512 GB)');
+  if(r.mode==='percent'&&r.max_gb<r.min_gb)throw new Error("limiti RAM: il massimo e' sotto il minimo");
+  if(!ok(r.per_osd_gb,0,64))throw new Error('limiti RAM: riserva per OSD fuori dai limiti (0-64 GB)');
+  const nodes=value.nodes??{};
+  if(typeof nodes!=='object'||Array.isArray(nodes))throw new Error('limiti RAM: oggetto nodes non valido');
+  const entries=Object.entries(nodes);
+  if(entries.length>64)throw new Error('limiti RAM: al massimo 64 eccezioni per nodo');
+  for(const [name,gb] of entries){
+    if(name.length>63||!RAM_NODE_PATTERN.test(name))throw new Error('limiti RAM: nome di nodo non valido');
+    if(!ok(gb,0,512))throw new Error('limiti RAM: riserva del nodo '+name+' fuori dai limiti (0-512 GB)');
+  }
+  r.nodes=Object.fromEntries(entries.sort(([a],[b])=>a.localeCompare(b)));
+  return r;
+}
+// Pure preview, in bytes like config.RAMLimits.Reserve. A node exception includes its OSD reserve.
+function effectiveRAMReserve(ram,node,mem,osds=0){
+  const r=validateRAMLimits(ram),gib=2**30;
+  if(Object.prototype.hasOwnProperty.call(r.nodes,node))return Math.round(r.nodes[node]*gib);
+  let host=r.host_gb;
+  if(r.mode==='percent'){
+    host=Math.max(mem/gib*r.percent/100,r.min_gb);
+    if(r.max_gb>0)host=Math.min(host,r.max_gb);
+  }
+  return Math.round((host+r.per_osd_gb*Math.max(0,osds))*gib);
+}
 function validateNetwork(settings){
   const networks=settings?.networks??[],dns=settings?.dns??[],search=settings?.search_domain??'';
   if(!Array.isArray(networks)||!Array.isArray(dns))throw new Error('impostazioni non valide: oggetto JSON con soli campi previsti richiesto');
@@ -6674,7 +6716,7 @@ function validateNetwork(settings){
   if(profile!==''&&profile!=='standard'&&profile!=='hosting')throw new Error('profilo degli snippet non valido (standard o hosting)');
   const mode=settings?.ip_mode??'';
   if(!['','static','dhcp','both'].includes(mode))throw new Error('ip_mode non valido (static, dhcp o both)');
-  return {networks:normalized,dns:addresses,search_domain:domain,manager_from:managerFrom,snippet_profile:profile||'standard',ip_mode:mode||'static'};
+  return {networks:normalized,dns:addresses,search_domain:domain,manager_from:managerFrom,snippet_profile:profile||'standard',ip_mode:mode||'static',ram:validateRAMLimits(settings?.ram)};
 }
 function findNetwork(settings,ipOrCidr){
   const ip=typeof ipOrCidr==='string'&&ipOrCidr.includes('/')?parseCIDR(ipOrCidr)?.ip:parseIPv4(ipOrCidr);
@@ -8085,13 +8127,26 @@ const ClusterTLSUI={
 };
 const NetworkSettingsUI={
   idx:null,generation:0,baseline:null,label:'',saving:false,reloading:false,
+  ramExceptions:{},ramNodes:[],ramOSDs:null,ramNodeError:'',
   serialize(value){
     // Valid equivalent spellings are clean; invalid or incomplete rows still count as edits.
     try{return JSON.stringify(validateNetwork(value));}catch(e){return JSON.stringify(value);}
   },
   read(validate=true){
-    const value={networks:[...document.querySelectorAll('#ns-networks [data-network]')].map(row=>({cidr:row.querySelector('[data-key="cidr"]').value.trim(),gateway:row.querySelector('[data-key="gateway"]').value.trim()})),dns:document.getElementById('ns-dns').value.trim().split(/\s+/).filter(Boolean),search_domain:document.getElementById('ns-search').value.trim(),manager_from:[...document.querySelectorAll('#ns-manager-from [data-manager-from]')].map(row=>row.querySelector('input').value.trim()),snippet_profile:document.getElementById('ns-profile').value,ip_mode:document.getElementById('ns-ip-mode').value};
+    const value={networks:[...document.querySelectorAll('#ns-networks [data-network]')].map(row=>({cidr:row.querySelector('[data-key="cidr"]').value.trim(),gateway:row.querySelector('[data-key="gateway"]').value.trim()})),dns:document.getElementById('ns-dns').value.trim().split(/\s+/).filter(Boolean),search_domain:document.getElementById('ns-search').value.trim(),manager_from:[...document.querySelectorAll('#ns-manager-from [data-manager-from]')].map(row=>row.querySelector('input').value.trim()),snippet_profile:document.getElementById('ns-profile').value,ip_mode:document.getElementById('ns-ip-mode').value,ram:this.readRAM()};
     return validate?validateNetwork(value):value;
+  },
+  readRAM(){
+    const ram={mode:document.getElementById('ns-ram-mode').value,nodes:{...this.ramExceptions}};
+    for(const key of ['host_gb','percent','min_gb','max_gb','per_osd_gb']){
+      const text=document.getElementById('ns-ram-'+key).value;
+      ram[key]=text.trim()===''?NaN:Number(text);
+    }
+    for(const input of document.querySelectorAll('#ns-ram-nodes [data-ram-node]')){
+      const name=input.dataset.ramNode,text=input.value.trim();
+      if(text==='')delete ram.nodes[name];else ram.nodes[name]=Number(text);
+    }
+    return ram;
   },
   isDirty(){return this.baseline!==null&&this.baseline!==this.serialize(this.read(false));},
   saveError(message){document.getElementById('ns-save-error').textContent=message;},
@@ -8104,7 +8159,7 @@ const NetworkSettingsUI={
   },
   syncActions(){for(const id of ['ns-save','ns-cancel']){const button=document.getElementById(id);if(button)button.disabled=this.saving||this.reloading;}},
   heading(){document.getElementById('ns-heading').innerHTML='Infrastruttura · '+esc(ClusterMgr.currentLabel()??'Nessun cluster');},
-  clear(){this.generation++;this.idx=null;this.baseline=null;this.heading();document.getElementById('ns-editor').textContent='Caricamento…';},
+  clear(){this.generation++;this.idx=null;this.baseline=null;this.ramNodes=[];this.ramOSDs=null;this.ramNodeError='';this.heading();document.getElementById('ns-editor').textContent='Caricamento…';},
   async load(){
     ClusterTLSUI.load();
     if(this.isDirty())return;
@@ -8116,6 +8171,7 @@ const NetworkSettingsUI={
       if(generation!==this.generation||idx!==ClusterMgr.current)return;
       const value=validateNetwork(settings);
       this.idx=idx;this.label=ClusterMgr.currentLabel()??String(idx);this.render(value);
+      this.loadRAMNodes(idx,generation);
     }catch(e){if(generation===this.generation&&idx===ClusterMgr.current)editor.innerHTML=errBox(e.message,'NetworkSettingsUI.load()');}
   },
   row(value={}){
@@ -8124,7 +8180,56 @@ const NetworkSettingsUI={
   managerRow(value=''){
     return `<div class="ns-manager" data-manager-from><label class="rs-field"><span>Indirizzo IPv4 del manager</span><input class="inp" maxlength="15" value="${esc(value)}" placeholder="es. 192.0.2.10" aria-describedby="ns-manager-help" spellcheck="false" autocomplete="off"></label><button data-min-role="admin" type="button" class="btn bg2 sm" data-manager-remove>Rimuovi indirizzo</button></div>`;
   },
+  ramField(key,label,min,max,value){
+    return `<label class="rs-field"><span>${esc(label)}</span><input type="number" class="inp" id="ns-ram-${esc(key)}" min="${esc(min)}" max="${esc(max)}" step="any" value="${esc(value)}"></label>`;
+  },
+  async loadRAMNodes(idx,generation){
+    const results=await Promise.allSettled([apiCached('/nodes?cluster='+idx,30000,{timeoutMs:15000}),apiCached('/ceph?cluster='+idx,30000,{timeoutMs:15000})]);
+    if(generation!==this.generation||idx!==ClusterMgr.current)return;
+    const [nodes,ceph]=results;
+    this.ramNodeError='';
+    if(nodes.status==='fulfilled'&&Array.isArray(nodes.value)&&nodes.value.length<=2000){
+      this.ramNodes=nodes.value.filter(n=>typeof n?.node==='string'&&n.node.length<=63&&RAM_NODE_PATTERN.test(n.node)).map(n=>({name:n.node,mem:Number.isSafeInteger(n.maxmem)&&n.maxmem>0?n.maxmem:null}));
+    }else this.ramNodeError='Impossibile leggere i nodi del cluster. Riapri Infrastruttura per riprovare.';
+    const c=ceph.status==='fulfilled'?ceph.value:null;
+    this.ramOSDs=null;
+    if(c?.available===false&&c.reason==='not_configured')this.ramOSDs=Object.create(null);
+    else if(c?.available===true&&Array.isArray(c.osds)&&c.osds.length<=2000&&Array.isArray(c.partial)&&!c.partial.includes('osd')){
+      this.ramOSDs=Object.create(null);
+      for(const osd of c.osds)if(typeof osd?.host==='string'&&RAM_NODE_PATTERN.test(osd.host))this.ramOSDs[osd.host]=(this.ramOSDs[osd.host]??0)+1;
+    }
+    this.renderRAMNodes();
+  },
+  renderRAMNodes(){
+    // Rebuild only the inventory table, retaining edits and exceptions for nodes no longer in the cluster.
+    this.ramExceptions=this.readRAM().nodes;
+    const byName=new Map(this.ramNodes.map(n=>[n.name,n]));
+    for(const name of Object.keys(this.ramExceptions))if(!byName.has(name))byName.set(name,{name,mem:null});
+    const rows=[...byName.values()].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+    document.getElementById('ns-ram-nodes').innerHTML=rows.map(n=>`<tr><td>${esc(n.name)}</td><td>${esc(n.mem===null?'n/d':this.ramNumber(n.mem/2**30)+' GiB')}</td><td data-ram-reserve></td><td data-ram-assignable></td><td><label class="rs-field"><span class="sr">${esc('Eccezione totale per '+n.name+' (GiB)')}</span><input class="inp" type="number" min="0" max="512" step="any" data-ram-node="${esc(n.name)}" value="${esc(Object.prototype.hasOwnProperty.call(this.ramExceptions,n.name)?this.ramExceptions[n.name]:'')}" placeholder="Regola del cluster" aria-describedby="ns-ram-exceptions-help"></label></td></tr>`).join('');
+    RoleUI.readonly(document.getElementById('ns-form'));this.previewRAM();
+  },
+  ramNumber(value){return new Intl.NumberFormat('it-IT',{maximumFractionDigits:2}).format(value);},
+  previewRAM(){
+    const note=document.getElementById('ns-ram-preview-note');
+    let ram;
+    try{ram=validateRAMLimits(this.readRAM());}catch(e){
+      note.textContent=e.message;
+      for(const cell of document.querySelectorAll('#ns-ram-nodes [data-ram-reserve], #ns-ram-nodes [data-ram-assignable]'))cell.textContent='n/d';
+      return;
+    }
+    note.textContent=this.ramNodeError||(this.ramOSDs===null?'Conteggio OSD non disponibile: la riserva completa si mostra solo con eccezione totale o quota per OSD zero.':this.ramNodes.length?'':'Nessun nodo disponibile.');
+    const byName=new Map(this.ramNodes.map(n=>[n.name,n]));
+    for(const input of document.querySelectorAll('#ns-ram-nodes [data-ram-node]')){
+      const name=input.dataset.ramNode,n=byName.get(name),row=input.closest('tr');
+      const known=this.ramOSDs!==null||ram.per_osd_gb===0||Object.prototype.hasOwnProperty.call(ram.nodes,name);
+      const reserve=known&&(n?.mem||ram.mode==='fixed'||Object.prototype.hasOwnProperty.call(ram.nodes,name))?effectiveRAMReserve(ram,name,n?.mem??0,this.ramOSDs?.[name]??0):null;
+      row.querySelector('[data-ram-reserve]').textContent=reserve===null?'riserva: n/d':'riserva: '+this.ramNumber(reserve/2**30)+' GiB ('+(n?.mem?this.ramNumber(reserve/n.mem*100)+'%':'n/d')+')';
+      row.querySelector('[data-ram-assignable]').textContent=reserve!==null&&n?.mem?this.ramNumber(Math.max(0,n.mem-reserve)/2**30)+' GiB':'n/d';
+    }
+  },
   render(settings){
+    const ram=validateRAMLimits(settings.ram);this.ramExceptions={...ram.nodes};
     document.getElementById('ns-editor').innerHTML=`<form id="ns-form" novalidate><fieldset class="role-fields">
       <details class="rs-section" open><summary>Rete delle VM nuove</summary>
         <span class="fl" id="ns-ip-mode-heading">Indirizzi delle VM nuove</span>
@@ -8141,6 +8246,23 @@ const NetworkSettingsUI={
         <button data-min-role="admin" type="button" class="btn bg2 sm" id="ns-add" data-add>Aggiungi rete</button>
         <div class="rs-grid"><label class="rs-field"><span>DNS (fino a 3, separati da spazi)</span><input class="inp" id="ns-dns" maxlength="137" value="${esc(settings.dns.join(' '))}" placeholder="es. 1.1.1.1 9.9.9.9" spellcheck="false" autocomplete="off"></label>
         <label class="rs-field"><span>Dominio di ricerca (opzionale)</span><input class="inp" id="ns-search" maxlength="253" value="${esc(settings.search_domain)}" placeholder="es. example.org" spellcheck="false" autocomplete="off"></label></div>
+      </details>
+      <details class="rs-section" open><summary>Memoria riservata ai nodi</summary>
+        <span class="fl" id="ns-ram-heading">Regola del cluster</span>
+        <input type="hidden" id="ns-ram-mode" value="${esc(ram.mode)}">
+        <p class="role-readonly">Riserva: ${esc(ram.mode==='percent'?'Percentuale':'Fissa')}</p>
+        <div class="seg" id="ns-ram-mode-seg" role="group" aria-labelledby="ns-ram-heading" aria-describedby="ns-ram-help">
+          <button data-min-role="admin" type="button" data-ram-mode="fixed" class="${ram.mode==='fixed'?'on':''}" aria-pressed="${ram.mode==='fixed'}">Fissa</button>
+          <button data-min-role="admin" type="button" data-ram-mode="percent" class="${ram.mode==='percent'?'on':''}" aria-pressed="${ram.mode==='percent'}">Percentuale</button>
+        </div>
+        <p class="hint" id="ns-ram-help">Fissa: stessi GiB su ogni nodo. Percentuale: si adatta ai nodi piccoli e grandi; il minimo evita di lasciare poca RAM al sistema su un nodo piccolo, il massimo evita di riservarne troppa su uno enorme. La quota per OSD resta in GiB.</p>
+        <div class="rs-grid" id="ns-ram-fixed-fields" ${ram.mode==='fixed'?'':'hidden'}>${this.ramField('host_gb','Riserva fissa (GiB)',0,512,ram.host_gb)}</div>
+        <div class="rs-grid" id="ns-ram-percent-fields" ${ram.mode==='percent'?'':'hidden'}>${this.ramField('percent','Percentuale della RAM (%)',0.5,50,ram.percent)}${this.ramField('min_gb','Minimo (GiB)',0,512,ram.min_gb)}${this.ramField('max_gb','Massimo (GiB; 0 = senza tetto)',0,512,ram.max_gb)}</div>
+        <div class="rs-grid">${this.ramField('per_osd_gb','Riserva per ogni OSD Ceph (GiB)',0,64,ram.per_osd_gb)}</div>
+        <p class="hint" id="ns-ram-exceptions-help">Eccezione facoltativa: riserva totale del nodo, inclusi gli OSD; vuoto = segue la regola del cluster. Fino a 64 eccezioni, da 0 a 512 GiB.</p>
+        <p class="hint">Il piano di Bilanciamento può essere eseguito solo con almeno questa riserva per nodo, mai sotto 1 GiB.</p>
+        <p class="hint" id="ns-ram-preview-note" role="status">Caricamento nodi e OSD…</p>
+        <div style="overflow-x:auto"><table><thead><tr><th>Nodo</th><th>RAM totale</th><th>Riserva effettiva</th><th>RAM assegnabile</th><th>Eccezione totale (GiB)</th></tr></thead><tbody id="ns-ram-nodes"></tbody></table></div>
       </details>
       <details class="rs-section" open><summary>Indirizzo del manager visto dai nodi</summary>
         <p class="hint" id="ns-manager-help">L'indirizzo da cui i nodi vedono arrivare il manager (se c'e' un router in mezzo, quello del router). Serve al comando di preparazione dei nodi.</p>
@@ -8163,13 +8285,24 @@ const NetworkSettingsUI={
       </div>
     </fieldset></form>`;
     const form=document.getElementById('ns-form');RoleUI.readonly(form);
-    form.addEventListener('input',()=>this.updateDirty());form.addEventListener('change',()=>this.updateDirty());
+    form.addEventListener('input',()=>{this.updateDirty();this.previewRAM();});form.addEventListener('change',()=>{this.updateDirty();this.previewRAM();});
     form.addEventListener('submit',e=>{e.preventDefault();this.save();});
     form.addEventListener('click',e=>this.click(e));
+    this.renderRAMNodes();
     this.baseline=this.serialize(this.read(false));this.updateDirty();this.syncActions();
   },
   click(e){
     const button=e.target.closest('button');if(!button)return;
+    if(button.hasAttribute('data-ram-mode')){
+      const mode=button.dataset.ramMode;
+      if(!canDo(Auth.role,'admin')||!['fixed','percent'].includes(mode))return;
+      document.getElementById('ns-ram-mode').value=mode;
+      document.getElementById('ns-ram-fixed-fields').hidden=mode!=='fixed';document.getElementById('ns-ram-percent-fields').hidden=mode!=='percent';
+      for(const pick of document.querySelectorAll('#ns-ram-mode-seg button')){
+        const on=pick.dataset.ramMode===mode;pick.classList.toggle('on',on);pick.setAttribute('aria-pressed',on);
+      }
+      this.updateDirty();this.previewRAM();return;
+    }
     if(button.hasAttribute('data-ip-mode')){
       const mode=button.dataset.ipMode;
       if(!canDo(Auth.role,'admin')||!['static','dhcp','both'].includes(mode))return;

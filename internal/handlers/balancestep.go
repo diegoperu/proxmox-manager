@@ -116,7 +116,7 @@ func runBalanceStep(c balanceStepAPI, label string, idx int, q balanceQuery, req
 		(req.Mode != "" && req.Mode != "live" && req.Mode != "cold") || (req.Mode == "cold" && req.Kind != "qemu") {
 		return stepStart{}, errors.New("richiesta non valida")
 	}
-	if !q.execReserveOK() {
+	if !q.execReserveOK(clusterRAMLimits(idx)) {
 		return stepStart{}, errStepReserve
 	}
 	// the previous migration must be over (or unreadable for good: then we do not start a second one blindly)
