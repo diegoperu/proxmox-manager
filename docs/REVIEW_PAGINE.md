@@ -8,10 +8,10 @@ Metodo: anteprima con dati finti, 21 pagine x 5 temi + 390 px. **Controlli autom
 - Scorrimento orizzontale a 390 px: una sola causa (barra in alto), le tabelle scorrono nel loro riquadro.
 
 ## Problemi, per gravita'
-**Alta (visibili a ogni utente)**
+**Alta (visibili a ogni utente)** — punti 1 e 2 corretti nella PR #105; 4 (menu) in corso
 1. **Apostrofi al posto degli accenti**: 102 occorrenze nei testi dell'interfaccia (`e'` 58, `piu'`, `gia'`, `puo'`, `Perche'`, `attivita'`, `capacita'`...), mentre i testi piu' recenti usano gli accenti (141 lettere accentate). Va uniformato agli accenti (non negli script dentro le VM, che devono restare ASCII). Rischio: test che confrontano le frasi.
 2. **Inglese nell'interfaccia italiana**: Batch (azioni Start, Stop, Shutdown, Reboot; stati `running` / `stopped` nei badge di Batch e VM), "Snapshot" nella panoramica, pulsante **"Provisiona VM"** (-> "Crea la VM").
-3. **Utenti**: la riga dell'utente corrente ha le celle Ruolo e Azioni **vuote** (non si vede nemmeno il proprio ruolo).
+3. ~~**Utenti**: celle Ruolo e Azioni vuote~~ **RITIRATO**: era un difetto del mio script di prova (sovrascriveva la classe del ruolo su `<html>` e nascondeva i controlli); l'app mostra correttamente ruolo e azioni. Anche le schermate vuote di GPU, Registro e VM erano lo stesso artefatto.
 
 **Media**
 4. **Menu**: "Nodi" (Risorse) e "Cluster" (Operazioni) mostrano le stesse schede dei nodi; "Cluster" serve ad azioni (riavvio, spegnimento) ma il nome si confonde con "Tutti i cluster" e con il selettore. Tre voci di menu (Preparazione nodi, Aggiungi nodo, Rimuovi nodo) sono un ciclo di vita unico.
