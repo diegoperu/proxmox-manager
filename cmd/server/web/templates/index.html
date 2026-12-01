@@ -242,6 +242,24 @@ button.nd-name{background:none;border:0;color:inherit;padding:0;cursor:pointer;t
 .spark{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .spark.w{stroke:var(--warn)}
 .sparkbar{fill:var(--accent);opacity:.7}.sparkbar.e{fill:var(--red);opacity:1}
+
+/* Home multi-cluster: stessi glifi e token di condizione del Bollettino. */
+#home-cond{margin-bottom:20px}
+#home-cond>div{min-width:0;overflow-wrap:anywhere}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:var(--gap);align-items:start}
+.home-card{display:flex;flex-direction:column;gap:14px;width:100%;min-width:0;background:var(--bg2);color:var(--text);font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.home-card:hover{border-color:var(--accent)}
+.home-label{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:600}
+.home-card .cond{gap:12px;padding-bottom:12px;align-items:flex-start}
+.home-card .cond-ico{width:32px;height:32px}
+.home-card .cond>span{min-width:0}
+.home-state{display:block;font-size:17px;font-weight:600}
+.home-reasons{display:block;margin-top:4px;color:var(--text2);font-size:13px}
+.home-numbers{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:var(--text2);font-variant-numeric:tabular-nums}
+.home-numbers b{color:var(--text);font-weight:600}
+.home-spark{display:block;width:100%;font-size:12px;color:var(--text3)}
+.home-spark svg{display:block;width:100%;height:28px;margin-top:6px}
+.home-partial{font-size:12px;color:var(--text3)}
 .npanel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-card);overflow:hidden;margin-bottom:26px}
 .nrow{display:grid;grid-template-columns:minmax(112px,150px) 116px minmax(110px,1fr) minmax(110px,1fr) minmax(140px,230px);align-items:center;gap:18px;min-height:var(--row-h);padding:var(--cell-y) 18px;border-top:1px solid var(--border)}
 .nrow:first-child{border-top:0}
@@ -1106,6 +1124,9 @@ html.role-admin .role-readonly{display:none!important}
 <!-- MENU LATERALE -->
 <aside id="sidebar" inert aria-label="Menu">
   <nav class="nav" aria-label="Navigazione principale">
+    <button type="button" class="ni" id="home-nav" data-page="home" hidden>
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-8h6v8"/></svg>Tutti i cluster
+    </button>
     <button type="button" class="ni active" data-page="dashboard" aria-current="page">
       <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Panoramica
     </button>
@@ -1162,6 +1183,12 @@ html.role-admin .role-readonly{display:none!important}
 <!-- CONTENUTO -->
 <div id="main" inert>
 <main id="content" tabindex="-1">
+
+    <!-- ██ HOME MULTI-CLUSTER ██ -->
+    <div class="page" id="page-home">
+      <div class="cond" id="home-cond" aria-live="polite"></div>
+      <div class="home-grid" id="home-cards" aria-busy="false"></div>
+    </div>
 
     <!-- ██ DASHBOARD ██ -->
     <div class="page active" id="page-dashboard">
@@ -2286,7 +2313,7 @@ const Auth={
 async function api(path, opts={}) {
   const publicAuth=['/auth/me','/auth/login','/auth/setup','/auth/setup/totp','/auth/setup/complete'].includes(path);
   if(!publicAuth&&(Auth.locked||Auth.credentialsPending))throw new Error('Accesso richiesto. Accedi e ripeti l’azione.');
-  const NO_CLUSTER_ROUTES=['/auth/','/users','/audit','/clusters','/config','/version','/update-status','/update-check'];
+  const NO_CLUSTER_ROUTES=['/auth/','/users','/audit','/clusters','/overview','/config','/version','/update-status','/update-check'];
   const needsCluster=!NO_CLUSTER_ROUTES.some(p=>path.startsWith(p));
   let fullPath='/api'+path;
   if(needsCluster&&!new URLSearchParams(path.split('?')[1]||'').has('cluster')){
@@ -2748,6 +2775,12 @@ const ArchUI={
     for(const id of ['pv-arch','bal-arch','na-arch']){
       const hint=document.getElementById(id);hint.hidden=!show||!name;hint.textContent=name?'Architettura: '+name:'';
     }
+    // L'architettura arriva indipendentemente dal riepilogo: aggiorna solo i chip, senza ridisegnare le schede.
+    for(const cluster of ClusterMgr.clusters){
+      const hint=document.getElementById('home-arch-'+cluster.idx);if(!hint)continue;
+      const value=this.of(cluster.idx),label=this.label(value);
+      hint.hidden=!show||!label;hint.textContent=label;hint.classList.toggle('warn',value==='mixed');
+    }
   }
 };
 // pmgr:arch:end
@@ -2770,14 +2803,16 @@ const ClusterMgr={
     this.current=preserveCurrent&&this.clusters.some(c=>c.idx===this.current)?this.current:(def?def.idx:0);
     sel.value=this.current;
     sel.style.display=this.clusters.length>1?'':'none';
+    document.getElementById('home-nav').hidden=this.clusters.length<=1;
     ArchUI.paint();
   },
-  switchTo(idx){
+  switchTo(idx,openDashboard=false){
     const selected=Number(idx);
     const select=document.getElementById('cluster-select');
     select.value=this.current;
-    if(!Number.isInteger(selected)||!this.clusters.some(c=>c.idx===selected)||selected===this.current)return;
-    if(SettingsGuard.guardLeave(()=>this.switchTo(selected)))return;
+    if(!Number.isInteger(selected)||!this.clusters.some(c=>c.idx===selected))return;
+    if(selected===this.current){if(openDashboard)App.nav('dashboard');return;}
+    if(SettingsGuard.guardLeave(()=>this.switchTo(selected,openDashboard)))return;
     this.current=selected;
     select.value=selected;
     ArchUI.paint();
@@ -2785,7 +2820,7 @@ const ClusterMgr={
     VMs.clearCache&&VMs.clearCache();
     Nodes.clearCache&&Nodes.clearCache();
     Batch.clearCache&&Batch.clearCache();
-    App.refresh();
+    if(openDashboard)App.nav('dashboard');else App.refresh();
     AutoRefreshUI.reset();
   },
   async renderList(){
@@ -3240,7 +3275,7 @@ const Users={
 // ════════════════════════════════════════════════════════════════════════════
 // NAV
 // ════════════════════════════════════════════════════════════════════════════
-const PMETA={dashboard:'Panoramica',nodes:'Nodi',vms:'VM & Container',provision:'Nuova VM',batch:'Batch',cluster:'Cluster',ceph:'Ceph',gpu:'GPU',groups:'Gruppi',balance:'Bilanciamento',nodeprep:'Preparazione nodi',nodeadd:'Aggiungi nodo',noderemove:'Rimuovi nodo',reports:'Report',settings:'Impostazioni',users:'Utenti',audit:'Registro'};
+const PMETA={home:'Tutti i cluster',dashboard:'Panoramica',nodes:'Nodi',vms:'VM & Container',provision:'Nuova VM',batch:'Batch',cluster:'Cluster',ceph:'Ceph',gpu:'GPU',groups:'Gruppi',balance:'Bilanciamento',nodeprep:'Preparazione nodi',nodeadd:'Aggiungi nodo',noderemove:'Rimuovi nodo',reports:'Report',settings:'Impostazioni',users:'Utenti',audit:'Registro'};
 // Indirizzi nell'hash (memoria della navigazione): #/vms, #/nodes, ... e #/vm/<nodo>/<vmid>/<qemu|lxc> per il pannello di una VM.
 // Ogni valore letto dall'hash e' validato a whitelist prima di essere usato.
 const Route={
@@ -3256,7 +3291,7 @@ const Route={
   replace(h){if(location.hash!==h)history.replaceState(null,'',h);},
   apply(){
     if(Auth.locked||_IS_CONSOLE)return;
-    const r=Route.parse(location.hash)||{page:'dashboard'};
+    const r=Route.parse(location.hash)||{page:ClusterMgr.clusters.length>1?'home':'dashboard'};
     const dirty=SettingsGuard.dirtyForm();
     if(dirty){
       const target=location.hash;
@@ -3276,7 +3311,8 @@ const AutoRefresh={
   PAGES:['dashboard','nodes','vms','cluster','gpu','groups'],
   CHOICES:[0,15,30,60,120,300],
   shouldRun({page,hidden,modalOpen,busy,typing,blocked,unsaved,now,busySince}){
-    return this.PAGES.includes(page)&&!hidden&&!modalOpen&&!typing&&!blocked&&!unsaved&&(!busy||now-busySince>=120000);
+    // PAGES elenca le pagine del cluster; home legge il riepilogo di tutti i cluster con le stesse guardie.
+    return (page==='home'||this.PAGES.includes(page))&&!hidden&&!modalOpen&&!typing&&!blocked&&!unsaved&&(!busy||now-busySince>=120000);
   }
 };
 // pmgr:autorefresh:end
@@ -3311,7 +3347,7 @@ const AutoRefreshUI={
     this.timer=setTimeout(()=>this.tick(),this.seconds*1000);
     if(AutoRefresh.shouldRun(this.state())){
       this.busy=true;this.busySince=Date.now();const token=this.busySince;
-      try{await ({dashboard:()=>Dashboard.load(true),nodes:()=>Nodes.load(true),vms:()=>VMs.load(true),cluster:()=>Cluster.load(true),gpu:()=>Gpu.load(true),groups:()=>Groups.load(false,true)})[page]();if(generation===this.generation&&this.canApply(page))this.mark();}
+      try{await ({home:()=>Home.load(true),dashboard:()=>Dashboard.load(true),nodes:()=>Nodes.load(true),vms:()=>VMs.load(true),cluster:()=>Cluster.load(true),gpu:()=>Gpu.load(true),groups:()=>Groups.load(false,true)})[page]();if(generation===this.generation&&this.canApply(page))this.mark();}
       catch(e){console.error('Aggiornamento automatico non riuscito');}
       finally{if(this.busySince===token)this.busy=false;}
     }
@@ -3339,6 +3375,7 @@ const App={
   },
   nav(p,opts={}){
     if(Auth.locked)return;
+    if(p==='home'&&ClusterMgr.clusters.length<=1)p='dashboard';
     if(['users','audit'].includes(p)&&!RoleUI.canPage(p))p='dashboard';
     const dirty=SettingsGuard.dirtyForm();
     if(dirty){
@@ -3353,6 +3390,7 @@ const App={
     if(App.cur==='nodeprep'&&p!=='nodeprep')NodePrep.leave();
     if(App.cur==='nodeadd'&&p!=='nodeadd')NodeAdd.leave();
     if(App.cur==='noderemove'&&p!=='noderemove')NodeRemove.leave();
+    if(App.cur==='home'&&p!=='home')Home.leave();
     App.cur=p; if(!opts.silent)Route.push(p==='settings'?Settings.hash(Settings.tab):'#/'+p);
     App.refresh();
     AutoRefreshUI.reset();
@@ -3368,6 +3406,7 @@ const App={
     AutoRefreshUI.mark();
     App.crumb();
     const p=App.cur;
+    if(p==='home'){Home.load();return;}
     if(p==='dashboard') Dashboard.load();
     if(p==='nodes')     Nodes.load();
     if(p==='vms')       VMs.load();
@@ -3573,14 +3612,14 @@ const Palette={
     if(Palette.isOpen())Palette.render();
   },
   base(){
-    const KW={dashboard:'home panoramica stato salute',nodes:'nodi server host hardware',vms:'virtual machine container lxc qemu kvm',
+    const KW={home:'home tutti cluster stato salute bollettino',dashboard:'home panoramica stato salute',nodes:'nodi server host hardware',vms:'virtual machine container lxc qemu kvm',
       provision:'provisioning clone template cloud-init crea nuova',batch:'operazioni di massa azioni multiple',cluster:'gestione nodi riavvio spegnimento',ceph:'ceph storage osd pool rbd salute capacita meteo',gpu:'gpu scheda video nvidia assegna passthrough pci mapping',
       balance:'bilanciamento pareggio carico ram migrazione sposta vm nodo simulazione spegni nodo',
       nodeprep:'nodo nuovo snippet onboarding preparazione',
       nodeadd:'nuovo nodo onboarding aggiungere ingresso cluster',noderemove:'togliere nodo delnode rimuovere rimozione cluster',
       groups:'gruppo gruppi tag etichetta progetto laboratorio proprietario',
       reports:'report esporta excel storico grafici',settings:'impostazioni aspetto tema densita compatta token cluster'};
-    const items=Object.entries(PMETA).filter(([k])=>RoleUI.canPage(k)&&(k!=='ceph'||Ceph.isAvail())&&(k!=='gpu'||Gpu.isAvail())).map(([k,l])=>({group:'Pagine',label:l,sub:'',kw:KW[k]||'',minRole:RoleUI.pageRole(k),run:()=>App.nav(k)}));
+    const items=Object.entries(PMETA).filter(([k])=>RoleUI.canPage(k)&&(k!=='home'||ClusterMgr.clusters.length>1)&&(k!=='ceph'||Ceph.isAvail())&&(k!=='gpu'||Gpu.isAvail())).map(([k,l])=>({group:'Pagine',label:l,sub:'',kw:KW[k]||'',minRole:RoleUI.pageRole(k),run:()=>App.nav(k)}));
     items.push({group:'Azioni',label:'Aggiorna i dati',sub:'',run:()=>App.refresh()});
     for(const c of ClusterMgr.clusters.filter(c=>c.idx!==ClusterMgr.current)){
       items.push({group:'Azioni',label:`Passa al cluster ${c.label}`,sub:'',run:()=>{document.getElementById('cluster-select').value=c.idx;ClusterMgr.switchTo(c.idx);}});
@@ -5566,6 +5605,124 @@ const NodeCleanup={
   }
 };
 
+// pmgr:sparkline:begin
+const Sparkline={
+  points(points){
+    if(!Array.isArray(points)||points.length<2||points.length>4096||!points.every(Number.isFinite))return '';
+    const lo=Math.min(...points),hi=Math.max(...points),span=(hi-lo)||1;
+    return points.map((v,i)=>`${(i/(points.length-1)*200).toFixed(1)},${(26-(v-lo)/span*22-2).toFixed(1)}`).join(' ');
+  }
+};
+// pmgr:sparkline:end
+
+// pmgr:home-helpers:begin
+const HomeHelpers={
+  level(c){return c.reachable?c.level:'bad';},
+  word(level){return level==='ok'?'Sereno':level==='warn'?'Quasi sereno':'Attenzione';},
+  sorted(clusters){
+    const rank=level=>level==='bad'?0:level==='warn'?1:2;
+    return [...clusters].sort((a,b)=>rank(this.level(a))-rank(this.level(b))||a.label.localeCompare(b.label,'it',{numeric:true,sensitivity:'base'}));
+  },
+  general(clusters){
+    const affected=clusters.filter(c=>this.level(c)!=='ok').length;
+    const level=clusters.some(c=>this.level(c)==='bad')?'bad':affected?'warn':'ok';
+    return {level,text:this.word(level)+' · '+(affected?`${affected} cluster ${affected===1?'richiede':'richiedono'} attenzione`:`${clusters.length} cluster`)};
+  },
+  reasons(c){
+    if(!c.reachable){
+      const last=c.last_ok?`ultimo dato ${new Date(c.last_ok*1000).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`:'mai letto';
+      return 'non raggiungibile · '+last;
+    }
+    const parts=[];
+    if(c.down.length)parts.push(c.down.join(', ')+(c.down.length===1?' non risponde':' non rispondono'));
+    for(const h of c.hot)parts.push(`${h.node}: ${h.what==='ram'?'RAM':'CPU'} al ${h.pct}%`);
+    if(c.failed_tasks)parts.push(`${c.failed_tasks} ${c.failed_tasks===1?'task fallito':'task falliti'} nelle ultime 24 h`);
+    if(c.ceph&&c.ceph.level!=='ok'){
+      const health=c.ceph.health==='HEALTH_ERR'?'in errore':c.ceph.health==='HEALTH_WARN'?'con avvisi':c.ceph.health==='HEALTH_OK'?'operativo':'con stato sconosciuto';
+      parts.push(`Ceph ${health} · capacità al ${c.ceph.capacity_pct}%`);
+    }
+    if(c.gpu?.problems)parts.push(`${c.gpu.problems} GPU da correggere`);
+    return parts.join(' · ')||'Nessuna anomalia rilevata';
+  },
+  partial(parts){
+    const words=parts.map(p=>p==='tasks'?'task':p==='ceph'?'Ceph':p==='gpu'?'GPU':'storico RAM');
+    return words.length?'alcuni dati non disponibili ('+words.join(', ')+')':'';
+  }
+};
+// pmgr:home-helpers:end
+
+// pmgr:home-ui:begin
+const Home={
+  seq:0,
+  leave(){this.seq++;},
+  validate(d){
+    const levels=['ok','warn','bad'],indices=new Set(ClusterMgr.clusters.map(c=>c.idx)),seen=new Set();
+    const count=v=>Number.isSafeInteger(v)&&v>=0&&v<=1e9;
+    const number=v=>Number.isFinite(v)&&v>=0&&v<=1e9;
+    const text=v=>typeof v==='string'&&v.length<=1024;
+    const list=(v,max,test)=>Array.isArray(v)&&v.length<=max&&v.every(test);
+    const invalid=()=>{throw new Error('Risposta riepilogo cluster non valida.');};
+    if(!d||!levels.includes(d.level)||!Array.isArray(d.clusters)||d.clusters.length!==indices.size)invalid();
+    for(const c of d.clusters){
+      if(!c||!Number.isSafeInteger(c.index)||!indices.has(c.index)||seen.has(c.index)||!text(c.label)||
+        typeof c.reachable!=='boolean'||!levels.includes(c.level)||!Number.isSafeInteger(c.last_ok)||c.last_ok<0||c.last_ok>8640000000000||
+        !['nodes_online','nodes_total','vms_running','vms_total','failed_tasks'].every(k=>count(c[k]))||
+        c.nodes_online>c.nodes_total||c.vms_running>c.vms_total||!number(c.ram_assigned_pct)||
+        !list(c.down,4096,text)||!list(c.hot,8192,h=>h&&text(h.node)&&['ram','cpu'].includes(h.what)&&number(h.pct))||
+        !list(c.spark,4096,number)||!list(c.partial,4,p=>['tasks','ceph','gpu','spark'].includes(p)))invalid();
+      if(c.ceph!==null&&(!c.ceph||!levels.includes(c.ceph.level)||!text(c.ceph.health)||!number(c.ceph.capacity_pct)))invalid();
+      if(c.gpu!==null&&(!c.gpu||!['total','assigned','problems'].every(k=>count(c.gpu[k]))||c.gpu.assigned>c.gpu.total))invalid();
+      seen.add(c.index);
+    }
+    return d;
+  },
+  async load(silent=false){
+    const seq=++this.seq,epoch=Auth.epoch,generation=AutoRefreshUI.generation,cluster=ClusterMgr.current;
+    const host=document.getElementById('home-cards'),condition=document.getElementById('home-cond');
+    const current=()=>seq===this.seq&&!Auth.locked&&epoch===Auth.epoch&&App.cur==='home';
+    if(!silent){
+      condition.innerHTML='';
+      host.innerHTML='<div class="ldc"><div class="spin" role="status"><span class="sr">Caricamento in corso</span></div> Lettura dei cluster…</div>';
+    }
+    host.setAttribute('aria-busy','true');
+    try{
+      const d=this.validate(await api('/overview',{quiet:true,timeoutMs:15000}));
+      if(!current()||silent&&!AutoRefreshUI.canApply('home',generation,cluster))return;
+      this.paint(d);
+    }catch(e){
+      if(!current()||silent)return;
+      condition.innerHTML='';host.innerHTML=errBox(e.message,'Home.load()');
+    }finally{if(seq===this.seq)host.setAttribute('aria-busy','false');}
+  },
+  paint(d){
+    const general=HomeHelpers.general(d.clusters);
+    document.getElementById('home-cond').innerHTML=`${this.icon(general.level)}<div><h2>${esc(general.text)}</h2><p>Scegli un cluster per aprire la sua panoramica</p></div>`;
+    const host=document.getElementById('home-cards'),wanted=new Set(),focused=document.activeElement;
+    // Aggiorna i bottoni sul posto: il refresh conserva il focus della tastiera anche quando cambia l'ordine.
+    for(const c of HomeHelpers.sorted(d.clusters)){
+      let button=document.getElementById('home-cluster-'+c.index);
+      if(!button){
+        button=document.createElement('button');button.type='button';button.className='card home-card';button.id='home-cluster-'+c.index;
+        button.addEventListener('click',()=>{if(!Auth.locked&&App.cur==='home')ClusterMgr.switchTo(c.index,true);});
+      }
+      const level=HomeHelpers.level(c),word=HomeHelpers.word(level),reason=HomeHelpers.reasons(c),partial=HomeHelpers.partial(c.partial);
+      const summary=word+' · '+reason;
+      button.setAttribute('aria-label',`${c.label} · ${summary}${partial?' · '+partial:''} · Apri la panoramica`);
+      button.innerHTML=`<span class="home-label">${esc(c.label)} <span class="arch-chip" id="home-arch-${c.index}" hidden></span></span>
+        <span class="cond">${this.icon(level)}<span><span class="home-state">${esc(word)}</span><span class="home-reasons">${esc(reason)}</span></span></span>
+        ${c.reachable?`<span class="home-numbers"><span>Nodi in linea <b>${esc(c.nodes_online)}/${esc(c.nodes_total)}</b></span><span>VM in esecuzione <b>${esc(c.vms_running)}/${esc(c.vms_total)}</b></span><span>RAM assegnata <b>${esc(c.ram_assigned_pct)}%</b></span>${c.gpu?`<span>GPU assegnate <b>${esc(c.gpu.assigned)}/${esc(c.gpu.total)}</b></span>`:''}</span>${c.spark.length>=2?`<span class="home-spark">RAM · ultime 24 h${Dashboard.spark(c.spark)}</span>`:''}`:''}
+        ${partial?`<span class="home-partial">${esc(partial)}</span>`:''}`;
+      wanted.add(button);
+      const position=wanted.size-1;if(host.children[position]!==button)host.insertBefore(button,host.children[position]||null);
+    }
+    for(const child of [...host.children])if(!wanted.has(child))child.remove();
+    if(wanted.has(focused)&&document.activeElement!==focused)focused.focus({preventScroll:true});
+    ArchUI.paint();
+  },
+  icon(level){return `<svg class="cond-ico ${level}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${Dashboard.ICONS[level]}</svg>`;}
+};
+// pmgr:home-ui:end
+
 const Dashboard={
   CRIT:85,                                   // % oltre cui un valore è critico (stessa soglia di bar())
   WARN:65,                                   // % oltre cui un valore chiede attenzione
@@ -5707,9 +5864,7 @@ const Dashboard={
   },
 
   spark(points,cls){
-    if(!points||points.length<2)return'';
-    const lo=Math.min(...points), hi=Math.max(...points), span=(hi-lo)||1;
-    const d=points.map((v,i)=>`${(i/(points.length-1)*200).toFixed(1)},${(26-(v-lo)/span*22-2).toFixed(1)}`).join(' ');
+    const d=Sparkline.points(points);if(!d)return '';
     return`<svg viewBox="0 0 200 28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline class="spark ${cls||''}" points="${d}"/></svg>`;
   },
   bars(tasks){
