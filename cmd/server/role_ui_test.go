@@ -71,7 +71,7 @@ func TestWriteControlsDeclareRole(t *testing.T) {
 		{"POST /api/nodes/{node}/qemu/{vmid}/gpu", []string{"Gpu.assign", "Gpu.next"}},
 		{"DELETE /api/nodes/{node}/qemu/{vmid}/gpu/{slot}", []string{"Gpu.unassign"}},
 		{"PUT /api/gpu-models", []string{"Gpu.modelEdit", "Gpu.modelSave"}},
-		{"POST /api/nodes/{node}/cmd/{cmd}", []string{"Cluster.run"}},
+		{"POST /api/nodes/{node}/cmd/{cmd}", []string{"Nodes.run"}},
 		{"POST /api/config", []string{"Settings.pickTheme", "Settings.pickDensity", "AutoRefreshUI.save"}},
 		{"POST /api/clusters", []string{"ClusterMgr.showAdd"}},
 		{"PUT /api/clusters/{idx}", []string{"ClusterMgr.showEdit", "ClusterMgr.saveForm"}},
@@ -157,7 +157,7 @@ func TestRoleNavigation(t *testing.T) {
 	runAuthUI(t, `
 const assert=require('node:assert/strict');
 global.Auth={role:'reader',locked:false};global._IS_CONSOLE=false;
-global.window={addEventListener(){}};
+const listeners={};global.window={addEventListener(name,fn){listeners[name]=fn;}};
 global.location={hash:'#/users'};
 global.history={replaceState(a,b,h){location.hash=h;},pushState(a,b,h){location.hash=h;}};
 global.SettingsGuard={dirtyForm:()=>null};global.Settings={tab:'general',showTab(){},hash:()=>"#/settings"};
@@ -169,16 +169,19 @@ global.document={getElementById:get,querySelectorAll:()=>[]};
 global.closeModal=()=>{};
 `+source+`
 App.refresh=()=>{};
-assert.deepEqual(Route.parse('#/audit'),{page:'audit'});assert.deepEqual(Route.parse('#/users'),{page:'users'});assert.equal(Route.parse('#/unknown'),null);
+assert.deepEqual(Route.parse('#/audit'),{page:'audit'});assert.deepEqual(Route.parse('#/users'),{page:'users'});assert.equal(Route.parse('#/unknown'),null);assert.deepEqual(Route.parse('#/cluster'),{page:'nodes'});for(const hash of ['#/cluster/','#/cluster?x=1','#/CLUSTER','#/%63luster'])assert.equal(Route.parse(hash),null);
 for(const role of ['reader','operator','admin']){
  Auth.role=role;location.hash='#/users';Route.apply();
  assert.equal(App.cur,role==='admin'?'users':'dashboard');assert.equal(location.hash,'#/'+App.cur);
  location.hash='#/audit';Route.apply();assert.equal(App.cur,role==='admin'?'audit':'dashboard');assert.equal(location.hash,'#/'+App.cur);
  // Read pages remain accessible, including settings tabs and simulations.
- for(const page of ['vms','groups','balance','cluster','settings','gpu','reports','profiles']){App.nav(page);assert.equal(App.cur,page);}
+ for(const page of ['vms','groups','balance','nodes','settings','gpu','reports','profiles']){App.nav(page);assert.equal(App.cur,page);}
+ App.nav('cluster');assert.equal(App.cur,'nodes');assert.equal(location.hash,'#/nodes');
+ for(const event of ['popstate','hashchange']){location.hash='#/cluster';listeners[event]();assert.equal(App.cur,'nodes');assert.equal(location.hash,'#/nodes');}
  // Direct read access is retained for the two workflows whose navigation is hidden from readers.
  for(const page of ['provision','batch']){App.nav(page);assert.equal(App.cur,page);}
- const pages=Palette.base().filter(it=>it.group==='Pagine');
+ for(const query of ['cluster','riavvia','spegni nodo']){const hit=Palette.items(query).find(i=>i.group==='Pagine'&&i.label==='Nodi');assert(hit,query);hit.run();assert.equal(App.cur,'nodes');}
+ const pages=Palette.base().filter(it=>it.group==='Pagine');assert(!pages.some(it=>it.label==='Cluster'));assert.equal(pages.filter(it=>it.label==='Nodi').length,1);
  assert(pages.some(it=>it.label==='Template avanzati'));
  for(const label of ['Nuova VM','Azioni di massa'])assert.equal(pages.some(it=>it.label===label),role!=='reader');
  assert.equal(pages.some(it=>it.label==='Utenti'),role==='admin');assert.equal(pages.some(it=>it.label==='Registro'),role==='admin');
