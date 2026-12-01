@@ -759,6 +759,7 @@ td.spk{width:130px}
 .nc-n{font-size:15px;font-weight:600;background:none;border:0;color:var(--text);padding:0;font-family:inherit;cursor:pointer}
 .nc-s{flex-basis:100%;font-size:12px;color:var(--text3);margin-top:-8px}
 .nc-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.nc-pick{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;cursor:pointer}
 .nc-chk{width:16px;height:16px;accent-color:var(--accent);flex-shrink:0}
 .ns-warning{padding:var(--card-pad);margin-bottom:16px;border:1px solid var(--red);border-radius:var(--r-card);color:var(--red);font-size:13px;overflow-wrap:anywhere}
 .ns-steps{list-style:none;padding:0;margin:0}
@@ -817,6 +818,17 @@ td.spk{width:130px}
 .nc .rb{min-width:0}
 .rb .track .range{left:0}
 .ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:var(--gap);margin-bottom:20px}
+.nodes-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:var(--gap);align-items:start}
+.nodes-cols .ngrid{grid-template-columns:minmax(0,1fr)}
+.nodes-side,.nodes-cols .nc{min-width:0;overflow-wrap:anywhere}
+.nodes-cols .nc-n{min-width:24px;min-height:24px}
+.nodes-side h3{font-size:15px;font-weight:600;margin:0}
+.nodes-side .g2{grid-template-columns:minmax(0,1fr)}
+.nodes-side .dl{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.nodes-side .dl dd{min-width:0;overflow-wrap:anywhere}
+@media(max-width:850px){.nodes-cols{grid-template-columns:minmax(0,1fr)}}
+@media(pointer:coarse){.nc-pick,.nodes-cols .nc-n{min-width:44px;min-height:44px}}
+
 .cl-row{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0;padding:12px 0;border-top:1px solid var(--border)}
 .cl-row:first-child{border-top:0}
 .cl-row strong{font-size:14px;font-weight:600}
@@ -1199,9 +1211,6 @@ html.role-admin .role-readonly{display:none!important}
     <button data-min-role="operator" type="button" class="ni" data-page="batch">
       <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 10h16M4 14h10"/><circle cx="17" cy="17" r="3"/><path d="m19.5 19.5 2 2"/></svg>Azioni di massa
     </button>
-    <button type="button" class="ni" data-page="cluster">
-      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>Cluster
-    </button>
     <button type="button" class="ni" data-page="balance">
       <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></svg>Bilanciamento
     </button>
@@ -1372,31 +1381,61 @@ html.role-admin .role-readonly{display:none!important}
           <option value="hour">Ultima ora</option><option value="day">Ultimo giorno</option>
           <option value="week">Ultima settimana</option><option value="month">Ultimo mese</option>
         </select>
+        <button data-min-role="admin" class="btn bg2 sm" onclick="Nodes.selAll()">Seleziona tutti</button>
+        <button data-min-role="admin" class="btn bg2 sm" onclick="Nodes.selNone()">Deseleziona</button>
         <span class="sp"></span>
         <button class="btn bg2 sm" onclick="Nodes.load()" aria-label="Aggiorna i nodi"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
       </div>
-      <div class="ngrid" id="ngrid"><div class="ldc"><div class="spin" role="status"><span class="sr">Caricamento in corso</span></div></div></div>
-      <div class="panel" id="nsel-empty"><div class="empty">Scegli un nodo per vedere le sue VM e il suo andamento.</div></div>
-      <div id="nsel-area" hidden>
-        <div class="panel">
-          <div class="panel-h"><h2 id="nsel-title">VM sul nodo</h2></div>
-          <div class="tw"><table>
-            <thead><tr>
-              <th class="s" onclick="NodeVMs.sort('type')">Tipo</th>
-              <th class="s" onclick="NodeVMs.sort('vmid')">VMID</th>
-              <th class="s" onclick="NodeVMs.sort('name')">Nome</th>
-              <th class="s" onclick="NodeVMs.sort('status')">Stato</th>
-              <th class="s" onclick="NodeVMs.sort('cpu')">CPU %</th>
-              <th class="s" onclick="NodeVMs.sort('mem')">RAM %</th>
-              <th class="s" onclick="NodeVMs.sort('disk')">Disco</th>
-              <th>Net In</th><th>Net Out</th>
-            </tr></thead>
-            <tbody id="nvtbody"><tr><td colspan="9" class="empty">Seleziona un nodo</td></tr></tbody>
-          </table></div>
-        </div>
-        <div class="g g2">
-          <div class="cc"><div class="ct" id="ncpuT">CPU nodo</div><canvas id="cNcpu" height="150"></canvas></div>
-          <div class="cc"><div class="ct" id="nmemT">RAM nodo</div><canvas id="cNmem" height="150"></canvas></div>
+      <div class="nodes-cols">
+        <div class="ngrid" id="ngrid"><div class="ldc"><div class="spin" role="status"><span class="sr">Caricamento in corso</span></div></div></div>
+        <div class="nodes-side">
+          <div class="panel" data-min-role="admin" id="node-operation">
+            <div class="panel-h"><h2>Operazione sui nodi selezionati</h2></div>
+            <div class="panel-b">
+              <div class="fr">
+                <label class="fl" for="ccmd">Comando</label>
+                <select class="inp w" data-min-role="admin" id="ccmd">
+                  <option value="reboot">Riavvia nodo</option>
+                  <option value="shutdown">Spegni nodo</option>
+                </select>
+              </div>
+              <div id="csinfo" class="sel-sum">Nessun nodo selezionato</div>
+              <div class="sh-danger" style="margin-top:8px">
+                <p>Riavvio e spegnimento fermano le VM dei nodi scelti. Prima di eseguire ti viene chiesto di confermare scrivendo il nome del nodo.</p>
+                <button data-min-role="admin" class="btn bd" id="crun" onclick="Nodes.run()">Esegui sui nodi selezionati</button>
+              </div>
+            </div>
+          </div>
+          <section class="panel" aria-labelledby="node-detail-title">
+            <div class="panel-h"><h2 id="node-detail-title" aria-live="polite" aria-atomic="true">Dettaglio nodo</h2></div>
+            <div id="nsel-empty"><div class="empty">Scegli un nodo per vedere le sue VM e il suo andamento.</div></div>
+            <div id="nsel-area" hidden>
+              <div class="panel-b" id="cdetail"></div>
+              <div class="panel-h"><h3 id="nsel-title">VM sul nodo</h3></div>
+              <div class="tw"><table>
+                <thead><tr>
+                  <th class="s" onclick="NodeVMs.sort('type')">Tipo</th>
+                  <th class="s" onclick="NodeVMs.sort('vmid')">VMID</th>
+                  <th class="s" onclick="NodeVMs.sort('name')">Nome</th>
+                  <th class="s" onclick="NodeVMs.sort('status')">Stato</th>
+                  <th class="s" onclick="NodeVMs.sort('cpu')">CPU %</th>
+                  <th class="s" onclick="NodeVMs.sort('mem')">RAM %</th>
+                  <th class="s" onclick="NodeVMs.sort('disk')">Disco</th>
+                  <th>Rete in ingresso</th><th>Rete in uscita</th>
+                </tr></thead>
+                <tbody id="nvtbody"><tr><td colspan="9" class="empty">Seleziona un nodo</td></tr></tbody>
+              </table></div>
+
+              <div class="panel-h"><h3>Utilizzo nodo</h3></div>
+              <div class="panel-b">
+                <div id="nrrd-state" role="status"></div>
+                <div class="g g2">
+                  <div class="cc"><div class="ct" id="ncpuT">CPU nodo</div><canvas id="cNcpu" height="150"></canvas></div>
+                  <div class="cc"><div class="ct" id="nmemT">RAM nodo</div><canvas id="cNmem" height="150"></canvas></div>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </div>
@@ -1658,45 +1697,6 @@ html.role-admin .role-readonly{display:none!important}
           </div>
           <h2 class="sec" style="margin-bottom:0">Log</h2>
           <div class="plog" id="blog" style="flex:1;min-height:80px;max-height:none"><span class="td">In attesa...</span></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ██ CLUSTER ██ -->
-    <div class="page" id="page-cluster">
-      <div class="g g2 g16" style="align-items:start">
-        <div>
-          <div class="toolbar">
-            <button class="btn bg2 sm" onclick="Cluster.selAll()">Seleziona tutti</button>
-            <button class="btn bg2 sm" onclick="Cluster.selNone()">Deseleziona</button>
-            <span class="sp"></span>
-            <button class="btn bg2 sm" onclick="Cluster.load()" aria-label="Aggiorna i nodi del cluster"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
-          </div>
-          <div id="cnlist"></div>
-        </div>
-        <div>
-          <div class="panel">
-            <div class="panel-h"><h2>Operazione sui nodi selezionati</h2></div>
-            <div class="panel-b">
-              <div class="fr">
-                <label class="fl" for="ccmd">Comando</label>
-                <select class="inp w" id="ccmd">
-                  <option value="reboot">Riavvia nodo</option>
-                  <option value="shutdown">Spegni nodo</option>
-                </select>
-              </div>
-              <div id="csinfo" class="sel-sum">Nessun nodo selezionato</div>
-              <div class="sh-danger" style="margin-top:8px">
-                <p>Riavvio e spegnimento fermano le VM dei nodi scelti. Prima di eseguire ti viene chiesto di confermare scrivendo il nome del nodo.</p>
-                <button data-min-role="admin" class="btn bd" id="crun" onclick="Cluster.run()">Esegui sui nodi selezionati</button>
-              </div>
-            </div>
-          </div>
-          <div class="panel">
-            <div class="panel-h"><h2>Dettaglio nodo</h2></div>
-            <div class="panel-b" id="cdetail"><span class="td">Clicca su un nodo per vederne i dettagli.</span></div>
-          </div>
-          <div class="cc"><div class="ct" id="cnchT">Utilizzo nodo</div><canvas id="cCN" height="170"></canvas></div>
         </div>
       </div>
     </div>
@@ -3311,11 +3311,12 @@ const Users={
 // ════════════════════════════════════════════════════════════════════════════
 // NAV
 // ════════════════════════════════════════════════════════════════════════════
-const PMETA={home:'Tutti i cluster',dashboard:'Panoramica',nodes:'Nodi',vms:'VM e container',provision:'Nuova VM',batch:'Azioni di massa',cluster:'Cluster',ceph:'Ceph',gpu:'GPU',groups:'Gruppi',balance:'Bilanciamento',nodeprep:'Preparazione nodi',nodeadd:'Aggiungi nodo',noderemove:'Rimuovi nodo',reports:'Report',settings:'Impostazioni',profiles:'Template avanzati',users:'Utenti',audit:'Registro'};
+const PMETA={home:'Tutti i cluster',dashboard:'Panoramica',nodes:'Nodi',vms:'VM e container',provision:'Nuova VM',batch:'Azioni di massa',ceph:'Ceph',gpu:'GPU',groups:'Gruppi',balance:'Bilanciamento',nodeprep:'Preparazione nodi',nodeadd:'Aggiungi nodo',noderemove:'Rimuovi nodo',reports:'Report',settings:'Impostazioni',profiles:'Template avanzati',users:'Utenti',audit:'Registro'};
 // Indirizzi nell'hash (memoria della navigazione): #/vms, #/nodes, ... e #/vm/<nodo>/<vmid>/<qemu|lxc> per il pannello di una VM.
 // Ogni valore letto dall'hash è validato a whitelist prima di essere usato.
 const Route={
   parse(h){
+    if(h==='#/cluster')return{page:'nodes'};
     if(h==='#/settings/infra')return{page:'settings',tab:'infra'};
     if(h==='#/settings/report')return{page:'settings',tab:'report'};
     const m=/^#\/([a-z]+)$/.exec(h||'');
@@ -3341,10 +3342,10 @@ const Route={
   }
 };
 window.addEventListener('popstate',()=>Route.apply());
-window.addEventListener('hashchange',()=>{const r=Route.parse(location.hash);if(r?.page!==App.cur||r?.page==='settings'&&(r.tab??'general')!==Settings.tab||!r)Route.apply();});
+window.addEventListener('hashchange',()=>{const r=Route.parse(location.hash);if(location.hash==='#/cluster'||r?.page!==App.cur||r?.page==='settings'&&(r.tab??'general')!==Settings.tab||!r)Route.apply();});
 // pmgr:autorefresh:begin
 const AutoRefresh={
-  PAGES:['dashboard','nodes','vms','cluster','gpu','groups'],
+  PAGES:['dashboard','nodes','vms','gpu','groups'],
   CHOICES:[0,15,30,60,120,300],
   shouldRun({page,hidden,modalOpen,busy,typing,blocked,unsaved,now,busySince}){
     // PAGES elenca le pagine del cluster; home legge il riepilogo di tutti i cluster con le stesse guardie.
@@ -3383,7 +3384,7 @@ const AutoRefreshUI={
     this.timer=setTimeout(()=>this.tick(),this.seconds*1000);
     if(AutoRefresh.shouldRun(this.state())){
       this.busy=true;this.busySince=Date.now();const token=this.busySince;
-      try{await ({home:()=>Home.load(true),dashboard:()=>Dashboard.load(true),nodes:()=>Nodes.load(true),vms:()=>VMs.load(true),cluster:()=>Cluster.load(true),gpu:()=>Gpu.load(true),groups:()=>Groups.load(false,true)})[page]();if(generation===this.generation&&this.canApply(page))this.mark();}
+      try{await ({home:()=>Home.load(true),dashboard:()=>Dashboard.load(true),nodes:()=>Nodes.load(true),vms:()=>VMs.load(true),gpu:()=>Gpu.load(true),groups:()=>Groups.load(false,true)})[page]();if(generation===this.generation&&this.canApply(page))this.mark();}
       catch(e){console.error('Aggiornamento automatico non riuscito');}
       finally{if(this.busySince===token)this.busy=false;}
     }
@@ -3411,6 +3412,7 @@ const App={
   },
   nav(p,opts={}){
     if(Auth.locked)return;
+    if(p==='cluster')p='nodes';
     if(p==='home'&&ClusterMgr.clusters.length<=1)p='dashboard';
     if(['users','audit'].includes(p)&&!RoleUI.canPage(p))p='dashboard';
     const dirty=SettingsGuard.dirtyForm();
@@ -3448,7 +3450,6 @@ const App={
     if(p==='vms')       VMs.load();
     if(p==='provision') Provision.load();
     if(p==='batch')     Batch.load();
-    if(p==='cluster')   Cluster.load();
     if(p==='ceph')      Ceph.load();
     else                Ceph.probe();
     if(p==='groups')    Groups.load();
@@ -3649,8 +3650,8 @@ const Palette={
     if(Palette.isOpen())Palette.render();
   },
   base(){
-    const KW={home:'home tutti cluster stato salute bollettino',dashboard:'home panoramica stato salute',nodes:'nodi server host hardware',vms:'virtual machine container lxc qemu kvm',
-      provision:'provisioning clone template cloud-init crea nuova',batch:'operazioni di massa azioni multiple',cluster:'gestione nodi riavvio spegnimento',ceph:'ceph storage osd pool rbd salute capacita meteo',gpu:'gpu scheda video nvidia assegna passthrough pci mapping',
+    const KW={home:'home tutti cluster stato salute bollettino',dashboard:'home panoramica stato salute',nodes:'nodi server host hardware cluster gestione riavvia riavvio spegni spegnimento nodo',vms:'virtual machine container lxc qemu kvm',
+      provision:'provisioning clone template cloud-init crea nuova',batch:'operazioni di massa azioni multiple',ceph:'ceph storage osd pool rbd salute capacita meteo',gpu:'gpu scheda video nvidia assegna passthrough pci mapping',
       balance:'bilanciamento pareggio carico ram migrazione sposta vm nodo simulazione spegni nodo',
       nodeprep:'nodo nuovo snippet onboarding preparazione',
       nodeadd:'nuovo nodo onboarding aggiungere ingresso cluster',noderemove:'togliere nodo delnode rimuovere rimozione cluster',
@@ -6154,7 +6155,7 @@ const NodeVMs=(()=>{
   const S=mkSorter('nvtbody','page-nodes');
   let data=[];
   return{
-    setData(d){data=d;NodeVMs.renderWith(data);},
+    setData(d,silent=false){data=d;NodeVMs.renderWith(silent?S.apply(data):data);},
     sort(k){NodeVMs.renderWith(S.sort(data,k));},
     renderWith(d){
       document.getElementById('nvtbody').innerHTML=d.map(v=>`<tr>
@@ -6167,66 +6168,191 @@ const NodeVMs=(()=>{
   };
 })();
 
+// pmgr:nodes-ui:begin
 const Nodes={
-  data:[], sel:null, pending:null,
-  clearCache(){this.data=[];const s=document.getElementById('nfsel');if(s)s.innerHTML='<option value="">Tutti i nodi</option>';},
-  async load(silent=false){
-    const generation=AutoRefreshUI.generation, cluster=ClusterMgr.current;
-    let nodes;
-    try{nodes=await api('/nodes',{quiet:true});}
-    catch(e){if(!silent)document.getElementById('ngrid').innerHTML=errBox(e.message,'Nodes.load()');return;}
-    if(silent&&!AutoRefreshUI.canApply('nodes',generation,cluster))return;
-    if(!Array.isArray(nodes))return;
-    nodes.sort((a,b)=>a.node.localeCompare(b.node,undefined,{numeric:true,sensitivity:'base'}));
-    Nodes.data=nodes;
-    const sel=document.getElementById('nfsel');
-    const ex=[...sel.options].map(o=>o.value);
-    for(const n of nodes) if(!ex.includes(n.node)) sel.add(new Option(n.node,n.node));
-    const filter=sel.value;
-    Nodes.renderGrid(filter?nodes.filter(n=>n.node===filter):nodes);
-    if(Nodes.pending){const n=Nodes.pending;Nodes.pending=null;if(nodes.some(x=>x.node===n))Nodes.selNode(n);}
+  data:[],sel:null,pending:null,checked:new Set(),seq:0,detailSeq:0,rrdSeq:0,
+  validNode(node){return typeof node==='string'&&node!=='.'&&node!=='..'&&/^[A-Za-z0-9._-]{1,64}$/.test(node);},
+  vmList(all,node){
+    const nd=Array.isArray(all)?all.find(x=>x.node===node):null;
+    return [...(nd?.vms||[]).map(v=>({...v,type:'qemu',node})),...(nd?.lxcs||[]).map(v=>({...v,type:'lxc',node}))].sort((a,b)=>a.vmid-b.vmid);
   },
-  filter(){const v=document.getElementById('nfsel').value;Nodes.renderGrid(v?Nodes.data.filter(n=>n.node===v):Nodes.data);if(v)Nodes.selNode(v);},
+  context(){const cluster=ClusterMgr.current,epoch=Auth.epoch;return ()=>!Auth.locked&&cluster===ClusterMgr.current&&epoch===Auth.epoch&&App.cur==='nodes';},
+  resetDetail(){
+    this.sel=null;this.detailSeq++;this.rrdSeq++;
+    document.getElementById('nsel-empty').hidden=false;document.getElementById('nsel-area').hidden=true;
+    document.getElementById('node-detail-title').textContent='Dettaglio nodo';
+    this.clearCharts();
+  },
+  clearCharts(){
+    for(const id of ['cNcpu','cNmem']){
+      if(_ch[id]){_ch[id].destroy();delete _ch[id];}
+      const description=document.getElementById(id+'-desc');if(description)description.textContent='';
+    }
+  },
+  clearCache(){
+    this.seq++;this.data=[];this.pending=null;this.checked.clear();this.resetDetail();this.summary();
+    document.getElementById('nfsel').innerHTML='<option value="">Tutti i nodi</option>';
+    document.getElementById('ngrid').replaceChildren();
+  },
+  async load(silent=false){
+    const seq=++this.seq,current=this.context(),generation=AutoRefreshUI.generation,cluster=ClusterMgr.current;
+    const applicable=()=>seq===this.seq&&current()&&(!silent||AutoRefreshUI.canApply('nodes',generation,cluster));
+    let nodes;
+    try{nodes=await api('/nodes',{quiet:true});if(!Array.isArray(nodes))throw new Error('Elenco nodi non valido');}
+    catch(e){if(applicable()&&!silent)document.getElementById('ngrid').innerHTML=errBox(e.message,'Nodes.load()');return;}
+    if(!applicable())return;
+    this.data=nodes.filter(n=>n&&this.validNode(n.node)).sort((a,b)=>a.node.localeCompare(b.node,undefined,{numeric:true,sensitivity:'base'}));
+    const names=new Set(this.data.map(n=>n.node));
+    this.checked=new Set([...this.checked].filter(n=>names.has(n)));
+    if(!canDo(Auth.role,'admin'))this.checked.clear();
+    if(this.sel&&!names.has(this.sel))this.resetDetail();
+    const filter=document.getElementById('nfsel'),previous=filter.value;
+    filter.innerHTML='<option value="">Tutti i nodi</option>'+this.data.map(n=>`<option value="${esc(n.node)}">${esc(n.node)}</option>`).join('');
+    filter.value=names.has(previous)?previous:'';
+    this.render();
+    const node=this.pending||this.sel;this.pending=null;
+    if(node&&names.has(node))await this.selNode(node,silent,applicable);
+  },
+  filter(){this.render();const node=document.getElementById('nfsel').value;if(node)this.selNode(node);},
+  render(){const filter=document.getElementById('nfsel').value;this.renderGrid(filter?this.data.filter(n=>n.node===filter):this.data);this.summary();},
   renderGrid(nodes){
     const g=document.getElementById('ngrid');
-    if(!nodes.length){g.innerHTML='<div class="td">Nessun nodo</div>';return;}
+    const active=document.activeElement,card=active?.closest?.('#ngrid .nc');
+    const focusNode=card?.dataset.node,focusControl=active?.matches?.('input')?'input':'button';
     g.innerHTML=nodes.map(n=>{
-      const off=n.status!=='online', c=Math.round((n.cpu||0)*100), m=pct(n.mem,n.maxmem), d=pct(n.disk,n.maxdisk);
+      const off=n.status!=='online',c=Math.round((n.cpu||0)*100),m=pct(n.mem,n.maxmem),d=pct(n.disk,n.maxdisk);
       const ns=nodeState({online:!off,cpu:c,mem:m,disk:d});
       const up=n.uptime?`${Math.floor(n.uptime/86400)} g ${Math.floor((n.uptime%86400)/3600)} h`:'—';
-      return`<div class="nc${off?' off':''}${Nodes.sel===n.node?' sel':''}" data-node="${esc(n.node)}" role="button" tabindex="0" aria-pressed="${Nodes.sel===n.node}" aria-label="Dettagli nodo ${esc(n.node)}" onclick="Nodes.selNode(${js(n.node)})">
-        <div class="nc-h"><span class="nc-n">${esc(n.node)}</span><span class="st ${ns.cls}">${ns.word}</span>
-          <span class="nc-s">${esc(n.maxcpu||0)} CPU · ${fmtB(n.maxmem)} ${n.uptime?` · attivo da ${up}`:''}</span></div>
+      return `<div class="nc${off?' off':''}${this.sel===n.node?' sel':''}" data-node="${esc(n.node)}" onclick="Nodes.selNode(${js(n.node)})">
+        <div class="nc-h">
+          ${canDo(Auth.role,'admin')?`<label class="nc-pick" data-min-role="admin" onclick="event.stopPropagation()"><input data-min-role="admin" type="checkbox" class="nc-chk" aria-label="Seleziona nodo ${esc(n.node)}" ${this.checked.has(n.node)?'checked':''} onchange="Nodes.onCheck(event,${js(n.node)})"></label>`:''}
+          <button type="button" class="nc-n" aria-pressed="${this.sel===n.node}" aria-label="Dettagli nodo ${esc(n.node)}">${esc(n.node)}</button>
+          <span class="st ${ns.cls}">${ns.word}</span>
+          <span class="nc-s">${esc(n.maxcpu||0)} CPU · ${fmtB(n.maxmem)} ${n.uptime?` · attivo da ${up}`:''}</span>
+        </div>
         <div class="nc-m">${meter('CPU',c,off)}${meter('RAM',m,off)}${meter('Disco',d,off)}</div>
       </div>`;
-    }).join('');
+    }).join('')||'<div class="td">Nessun nodo</div>';
+    if(focusNode)for(const el of g.querySelectorAll('.nc'))if(el.dataset.node===focusNode)el.querySelector(focusControl)?.focus({preventScroll:true});
   },
-  async selNode(node){
-    Nodes.sel=node; document.getElementById('nfsel').value=node;
-    document.getElementById('nsel-empty').hidden=true; document.getElementById('nsel-area').hidden=false;
+  summary(){document.getElementById('csinfo').textContent=this.checked.size?`${this.checked.size===1?'1 nodo selezionato':this.checked.size+' nodi selezionati'}: ${[...this.checked].join(', ')}`:'Nessun nodo selezionato';},
+  onCheck(e,node){if(Auth.locked||!canDo(Auth.role,'admin')||!this.data.some(n=>n.node===node))return;e.target.checked?this.checked.add(node):this.checked.delete(node);this.summary();},
+  selAll(){if(Auth.locked||!canDo(Auth.role,'admin'))return;this.data.forEach(n=>this.checked.add(n.node));this.render();},
+  selNone(){if(Auth.locked||!canDo(Auth.role,'admin'))return;this.checked.clear();this.render();},
+  async selNode(node,silent=false,parent=()=>true){
+    if(!this.validNode(node)||!this.data.some(n=>n.node===node))return;
+    const changed=this.sel!==node;
+    this.sel=node;
+    const seq=++this.detailSeq,current=this.context();
+    const applicable=()=>seq===this.detailSeq&&this.sel===node&&current()&&parent();
+    document.getElementById('nsel-empty').hidden=true;document.getElementById('nsel-area').hidden=false;
+    if(changed)document.getElementById('node-detail-title').textContent=`Dettaglio nodo — ${node}`;
     document.getElementById('nsel-title').textContent=`VM sul nodo ${node}`;
-    document.querySelectorAll('#ngrid .nc').forEach(el=>{const on=el.dataset.node===node;el.classList.toggle('sel',on);el.setAttribute('aria-pressed',on);});
-    let all;
-    try{all=await api('/vms',{quiet:true});}
-    catch(e){document.getElementById('nvtbody').innerHTML=errRow(9,e.message,`Nodes.selNode(${js(node)})`);return;}
-    const nd=Array.isArray(all)?all.find(x=>x.node===node):null;
-    const vms=[...(nd?.vms||[]).map(v=>({...v,type:'qemu',node})), ...(nd?.lxcs||[]).map(v=>({...v,type:'lxc',node}))].sort((a,b)=>a.vmid-b.vmid);
-    NodeVMs.setData(vms);
-    Nodes.loadRRD();
+    document.querySelectorAll('#ngrid .nc').forEach(el=>{const on=el.dataset.node===node;el.classList.toggle('sel',on);el.querySelector('button').setAttribute('aria-pressed',String(on));});
+    if(changed){
+      this.clearCharts();
+      document.getElementById('cdetail').textContent='Caricamento in corso…';
+      document.getElementById('nvtbody').innerHTML='<tr><td colspan="9" class="empty">Caricamento in corso…</td></tr>';
+    }
+    await Promise.all([
+      this.loadInfo(node,silent,applicable),this.loadVMs(node,silent,applicable),this.loadRRD(silent,applicable)
+    ]);
   },
-  async loadRRD(){
-    if(!Nodes.sel)return;
-    const tf=document.getElementById('ntfsel').value;
-    const rrd=await api(`/nodes/${Nodes.sel}/rrd?timeframe=${tf}`,{quiet:true}).catch(()=>[]);
-    if(!Array.isArray(rrd)||!rrd.length)return;
-    const fmt2=t=>{const d=new Date(t*1000);return tf==='hour'?d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('it-IT',{month:'2-digit',day:'2-digit'});};
-    const labels=rrd.map(p=>fmt2(p.time));
-    document.getElementById('ncpuT').textContent=`CPU — ${Nodes.sel} (${tf})`;
-    document.getElementById('nmemT').textContent=`RAM — ${Nodes.sel} (${tf})`;
-    mkChart('cNcpu',{type:'line',data:{labels,datasets:[{label:'CPU %',data:rrd.map(p=>((p.cpu||0)*100).toFixed(2)),...ser('--amber',.1),tension:.2,pointRadius:0,fill:true}]},options:{...CD,scales:{...CD.scales,y:{...CD.scales.y,max:100}}}});
-    mkChart('cNmem',{type:'line',data:{labels,datasets:[{label:'RAM %',data:rrd.map(p=>((p.memused||0)/(p.memtotal||1)*100).toFixed(2)),...ser('--blue',.1),tension:.2,pointRadius:0,fill:true}]},options:{...CD,scales:{...CD.scales,y:{...CD.scales.y,max:100}}}});
+  async loadInfo(node,silent,current){
+    try{
+      const r=await api(`/nodes/${encodeURIComponent(node)}/status`,{quiet:true});if(!current())return;
+      const s=r.status||{};
+      document.getElementById('cdetail').innerHTML=`<dl class="dl">
+        <dt>Proxmox VE</dt><dd>${esc(s.pveversion||'—')}</dd>
+        <dt>Kernel</dt><dd>${esc(s.kversion||'—')}</dd>
+        <dt>CPU</dt><dd>${esc(s.cpuinfo?.model||'—')} (${esc(s.cpuinfo?.cpus||'?')} core)</dd>
+        <dt>Carico</dt><dd>${esc((s.loadavg||[]).join(' / '))}</dd>
+        <dt>Attivo da</dt><dd>${s.uptime?Math.floor(s.uptime/86400)+' g '+Math.floor((s.uptime%86400)/3600)+' h':'—'}</dd>
+      </dl>`;
+    }catch(e){if(current()&&!silent)document.getElementById('cdetail').innerHTML=errBox(e.message,`Nodes.selNode(${js(node)})`);}
+  },
+  async loadVMs(node,silent,current){
+    try{
+      const all=await api('/vms',{quiet:true});if(!Array.isArray(all))throw new Error('Elenco VM non valido');
+      if(current())NodeVMs.setData(this.vmList(all,node),silent);
+    }catch(e){if(current()&&!silent)document.getElementById('nvtbody').innerHTML=errRow(9,e.message,`Nodes.selNode(${js(node)})`);}
+  },
+  async loadRRD(silent=false,parent=()=>true){
+    const node=this.sel,tf=document.getElementById('ntfsel').value;
+    if(!node||!['hour','day','week','month'].includes(tf))return;
+    const seq=++this.rrdSeq,current=this.context();
+    const applicable=()=>seq===this.rrdSeq&&node===this.sel&&tf===document.getElementById('ntfsel').value&&current()&&parent();
+    const state=document.getElementById('nrrd-state');
+    if(!silent){this.clearCharts();state.textContent='Caricamento in corso…';}
+    try{
+      const rrd=await api(`/nodes/${encodeURIComponent(node)}/rrd?timeframe=${tf}`,{quiet:true});
+      if(!Array.isArray(rrd))throw new Error('Dati di utilizzo non validi');
+      if(!applicable())return;
+      if(!rrd.length){this.clearCharts();state.textContent='Nessun dato di utilizzo disponibile.';return;}
+      await lib('chart');if(!applicable())return;
+      state.textContent='';
+      const fmt2=t=>{const d=new Date(t*1000);return tf==='hour'?d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('it-IT',{month:'2-digit',day:'2-digit'});};
+      const labels=rrd.map(p=>fmt2(p.time)),period=document.getElementById('ntfsel').selectedOptions[0].textContent;
+      document.getElementById('ncpuT').textContent=`CPU — ${node} (${period})`;
+      document.getElementById('nmemT').textContent=`RAM — ${node} (${period})`;
+      mkChart('cNcpu',{type:'line',data:{labels,datasets:[{label:'CPU %',data:rrd.map(p=>((p.cpu||0)*100).toFixed(2)),...ser('--amber',.1),tension:.2,pointRadius:0,fill:true}]},options:{...CD,scales:{...CD.scales,y:{...CD.scales.y,max:100}}}});
+      mkChart('cNmem',{type:'line',data:{labels,datasets:[{label:'RAM %',data:rrd.map(p=>((p.memused||0)/(p.memtotal||1)*100).toFixed(2)),...ser('--blue',.1),tension:.2,pointRadius:0,fill:true}]},options:{...CD,scales:{...CD.scales,y:{...CD.scales.y,max:100}}}});
+    }catch(e){if(applicable()&&!silent)state.innerHTML=errBox(e.message,'Nodes.loadRRD()');}
+  },
+  async run(){
+    if(Auth.locked||!canDo(Auth.role,'admin'))return;
+    const cluster=ClusterMgr.current,epoch=Auth.epoch;
+    const current=()=>!Auth.locked&&canDo(Auth.role,'admin')&&cluster===ClusterMgr.current&&epoch===Auth.epoch;
+    if(!Nodes.checked.size){toast('Seleziona almeno un nodo','err');return;}
+    const cmd=document.getElementById('ccmd').value;
+    const CMDS={
+      reboot:{label:'Riavvia',cons:'I nodi vengono riavviati in sequenza. Le VM in esecuzione su questi nodi vengono spente o migrate secondo la configurazione del cluster (HA, avvio automatico).'},
+      shutdown:{label:'Spegni',cons:'I nodi vengono spenti e restano spenti finché non vengono riaccesi fisicamente o via IPMI. Le VM in esecuzione su questi nodi si fermano.'}
+    };
+    const c=Object.prototype.hasOwnProperty.call(CMDS,cmd)?CMDS[cmd]:null;
+    if(!c){toast(`Comando non supportato: ${cmd}`,'err');return;}
+    const nodes=[...Nodes.checked];
+    const btn=document.getElementById('crun'); btn.disabled=true;
+    // Conteggio VM in esecuzione per nodo: se non disponibile lo si dichiara, non si blocca.
+    let running=null;
+    try{
+      const all=await api('/vms',{quiet:true});
+      running=new Map(nodes.map(n=>{
+        const nd=(Array.isArray(all)?all:[]).find(x=>x.node===n);
+        const cnt=[...(nd?.vms||[]),...(nd?.lxcs||[])].filter(v=>v.status==='running').length;
+        return [n,cnt];
+      }));
+    }catch{running=null;}
+    btn.disabled=false;
+    if(!current())return;
+    const total=running?[...running.values()].reduce((a,b)=>a+b,0):null;
+    askConfirm({minRole:'admin',
+      title:`${c.label}: ${nodes.length===1?'1 nodo':nodes.length+' nodi'}`,
+      lines:[total==null?'VM in esecuzione: conteggio non disponibile':`VM in esecuzione coinvolte: ${total}`],
+      consequence:c.cons,
+      items:nodes.map(n=>running?`${n} — ${running.get(n)} VM in esecuzione`:n),
+      level:'danger',
+      typed:nodes.length===1?nodes[0]:String(nodes.length),
+      okLabel:`${c.label} ${nodes.length===1?nodes[0]:nodes.length+' nodi'}`
+    },()=>Nodes.exec(cmd,c.label,nodes,cluster,epoch));
+  },
+  async exec(cmd,label,nodes,cluster=ClusterMgr.current,epoch=Auth.epoch){
+    const current=()=>!Auth.locked&&canDo(Auth.role,'admin')&&cluster===ClusterMgr.current&&epoch===Auth.epoch;
+    if(!current()||!['reboot','shutdown'].includes(cmd)||!Array.isArray(nodes)||!nodes.length||nodes.some(n=>!Nodes.validNode(n)||!Nodes.data.some(x=>x.node===n)))return;
+    const btn=document.getElementById('crun'); btn.disabled=true;
+    let failed=0;
+    try{
+      for(const n of nodes){
+        if(!current()){toast('Sessione o cluster cambiato: operazione interrotta.','err');return;}
+        try{await api(`/nodes/${encodeURIComponent(n)}/cmd/${cmd}`,{method:'POST',body:'{}',quiet:true});toast(`${label} inviato a ${n}`,'ok');}
+        catch(e){failed++;toast(`${label} su ${n} non riuscito: ${e.message}`,'err');}
+      }
+      if(nodes.length>1) toast(`${label}: ${nodes.length-failed}/${nodes.length} nodi OK`,failed?'err':'ok');
+    }finally{btn.disabled=false;}
   }
 };
+
+// pmgr:nodes-ui:end
 
 // ════════════════════════════════════════════════════════════════════════════
 // VMs — multi-node filter
@@ -6333,7 +6459,7 @@ const VMs=(()=>{
   function updateBtn(){
     const ns=allNodes();
     document.getElementById('vm-node-btn').textContent=
-      selectedNodes.size===0?'Nessun nodo':selectedNodes.size===ns.length?'Tutti i nodi':`${selectedNodes.size} nodo/i`;
+      selectedNodes.size===0?'Nessun nodo':selectedNodes.size===ns.length?'Tutti i nodi':(selectedNodes.size===1?'1 nodo':`${selectedNodes.size} nodi`);
   }
 
   function doFilter(){
@@ -7891,110 +8017,6 @@ const Batch=(()=>{
     }
   };
 })();
-
-// ════════════════════════════════════════════════════════════════════════════
-// CLUSTER — multi-node selector con checkbox
-// ════════════════════════════════════════════════════════════════════════════
-const Cluster={
-  nodes:[], sel:new Set(),
-  async load(silent=false){
-    const generation=AutoRefreshUI.generation, cluster=ClusterMgr.current;
-    let ns;
-    try{ns=await api('/nodes',{quiet:true});}
-    catch(e){if(!silent)document.getElementById('cnlist').innerHTML=errBox(e.message,'Cluster.load()');return;}
-    if(silent&&!AutoRefreshUI.canApply('cluster',generation,cluster))return;
-    Cluster.nodes=(Array.isArray(ns)?ns:[]).sort((a,b)=>a.node.localeCompare(b.node,undefined,{numeric:true,sensitivity:'base'}));
-    Cluster.render();
-  },
-  render(){
-    document.getElementById('cnlist').innerHTML=Cluster.nodes.map(n=>{
-      const off=n.status!=='online', c=Math.round((n.cpu||0)*100), m=pct(n.mem,n.maxmem), d=pct(n.disk,n.maxdisk);
-      const up=n.uptime?`${Math.floor(n.uptime/86400)} g ${Math.floor((n.uptime%86400)/3600)} h`:'—';
-      const ns=nodeState({online:!off,cpu:c,mem:m,disk:d});
-      return`<div class="nc${off?' off':''}" style="margin-bottom:var(--gap)" onclick="Cluster.selDetail(${js(n.node)})">
-        <div class="nc-h">
-          <input type="checkbox" class="nc-chk" aria-label="Seleziona nodo ${esc(n.node)}" ${Cluster.sel.has(n.node)?'checked':''} onchange="Cluster.onCheck(event,${js(n.node)})" onclick="event.stopPropagation()">
-          <button type="button" class="nc-n" aria-label="Dettagli nodo ${esc(n.node)}">${esc(n.node)}</button>
-          <span class="st ${ns.cls}">${ns.word}</span>
-          <span class="nc-s">${esc(n.maxcpu||'?')} CPU · ${fmtB(n.maxmem)} ${n.uptime?` · attivo da ${up}`:''}</span>
-        </div>
-        <div class="nc-m">${meter('CPU',c,off)}${meter('RAM',m,off)}${meter('Disco',d,off)}</div>
-      </div>`;
-    }).join('')||'<div class="td">Nessun nodo</div>';
-    document.getElementById('csinfo').textContent=Cluster.sel.size>0?`${Cluster.sel.size} nodo/i selezionato/i`:'Nessun nodo selezionato';
-  },
-  onCheck(e,node){e.target.checked?Cluster.sel.add(node):Cluster.sel.delete(node);document.getElementById('csinfo').textContent=Cluster.sel.size>0?`${Cluster.sel.size} nodo/i selezionato/i`:'Nessun nodo selezionato';},
-  selAll(){Cluster.nodes.forEach(n=>Cluster.sel.add(n.node));Cluster.render();},
-  selNone(){Cluster.sel.clear();Cluster.render();},
-  async selDetail(node){
-    try{
-      const r=await api(`/nodes/${node}/status`,{quiet:true});
-      const s=r.status||{};
-      document.getElementById('cdetail').innerHTML=`
-        <div style="font-size:15px;font-weight:600;margin-bottom:10px">${esc(node)}</div>
-        <dl class="dl">
-          <dt>Proxmox VE</dt><dd>${esc(s.pveversion||'—')}</dd>
-          <dt>Kernel</dt><dd>${esc(s.kversion||'—')}</dd>
-          <dt>CPU</dt><dd>${esc(s.cpuinfo?.model||'—')} (${esc(s.cpuinfo?.cpus||'?')} core)</dd>
-          <dt>Carico</dt><dd>${esc((s.loadavg||[]).join(' / '))}</dd>
-          <dt>Attivo da</dt><dd>${s.uptime?Math.floor(s.uptime/86400)+' g '+Math.floor((s.uptime%86400)/3600)+' h':'—'}</dd>
-        </dl>`;
-      const rrd=await api(`/nodes/${node}/rrd?timeframe=hour`,{quiet:true}).catch(()=>[]);
-      if(Array.isArray(rrd)&&rrd.length){
-        const labels=rrd.map(p=>new Date(p.time*1000).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}));
-        document.getElementById('cnchT').textContent=`${node} — ultima ora`;
-        mkChart('cCN',{type:'line',data:{labels,datasets:[
-          {label:'CPU %',data:rrd.map(p=>((p.cpu||0)*100).toFixed(2)),...ser('--amber'),tension:.2,pointRadius:0},
-          {label:'RAM %',data:rrd.map(p=>((p.memused||0)/(p.memtotal||1)*100).toFixed(2)),...ser('--blue'),tension:.2,pointRadius:0}
-        ]},options:{...CD,scales:{...CD.scales,y:{...CD.scales.y,max:100}}}});
-      }
-    }catch(e){document.getElementById('cdetail').innerHTML=errBox(e.message,`Cluster.selDetail(${js(node)})`);}
-  },
-  async run(){
-    if(!Cluster.sel.size){toast('Seleziona almeno un nodo','err');return;}
-    const cmd=document.getElementById('ccmd').value;
-    const CMDS={
-      reboot:{label:'Riavvia',cons:'I nodi vengono riavviati in sequenza. Le VM in esecuzione su questi nodi vengono spente o migrate secondo la configurazione del cluster (HA, avvio automatico).'},
-      shutdown:{label:'Spegni',cons:'I nodi vengono spenti e restano spenti finché non vengono riaccesi fisicamente o via IPMI. Le VM in esecuzione su questi nodi si fermano.'}
-    };
-    const c=CMDS[cmd];
-    if(!c){toast(`Comando non supportato: ${cmd}`,'err');return;}
-    const nodes=[...Cluster.sel];
-    const btn=document.getElementById('crun'); btn.disabled=true;
-    // Conteggio VM in esecuzione per nodo: se non disponibile lo si dichiara, non si blocca.
-    let running=null;
-    try{
-      const all=await api('/vms',{quiet:true});
-      running=new Map(nodes.map(n=>{
-        const nd=(Array.isArray(all)?all:[]).find(x=>x.node===n);
-        const cnt=[...(nd?.vms||[]),...(nd?.lxcs||[])].filter(v=>v.status==='running').length;
-        return [n,cnt];
-      }));
-    }catch{running=null;}
-    btn.disabled=false;
-    const total=running?[...running.values()].reduce((a,b)=>a+b,0):null;
-    askConfirm({minRole:'admin',
-      title:`${c.label} di ${nodes.length} nodo/i`,
-      lines:[total==null?'VM in esecuzione: conteggio non disponibile':`VM in esecuzione coinvolte: ${total}`],
-      consequence:c.cons,
-      items:nodes.map(n=>running?`${n} — ${running.get(n)} VM in esecuzione`:n),
-      level:'danger',
-      typed:nodes.length===1?nodes[0]:String(nodes.length),
-      okLabel:`${c.label} ${nodes.length===1?nodes[0]:nodes.length+' nodi'}`
-    },()=>Cluster.exec(cmd,c.label,nodes));
-  },
-  async exec(cmd,label,nodes){
-    const btn=document.getElementById('crun'); btn.disabled=true;
-    let failed=0;
-    try{
-      for(const n of nodes){
-        try{await api(`/nodes/${n}/cmd/${cmd}`,{method:'POST',body:'{}',quiet:true});toast(`${label} inviato a ${n}`,'ok');}
-        catch(e){failed++;toast(`${label} su ${n} non riuscito: ${e.message}`,'err');}
-      }
-      if(nodes.length>1) toast(`${label}: ${nodes.length-failed}/${nodes.length} nodi OK`,failed?'err':'ok');
-    }finally{btn.disabled=false;}
-  }
-};
 
 // ════════════════════════════════════════════════════════════════════════════
 // REPORTS — sortable table

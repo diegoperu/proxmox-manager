@@ -30,8 +30,8 @@ func TestAutoRefreshDecision(t *testing.T) {
 const assert=require('assert');
 const base={page:'nodes',hidden:false,modalOpen:false,busy:false,typing:false,now:200000,busySince:100000};
 for(const page of AutoRefresh.PAGES) assert(AutoRefresh.shouldRun({...base,page}));
-assert.deepEqual([...AutoRefresh.PAGES].sort(),['cluster','dashboard','gpu','groups','nodes','vms']);
-for(const page of ['provision','batch','balance','settings','ceph','reports','other']) assert(!AutoRefresh.shouldRun({...base,page}));
+assert.deepEqual([...AutoRefresh.PAGES].sort(),['dashboard','gpu','groups','nodes','vms']);
+for(const page of ['cluster','provision','batch','balance','settings','ceph','reports','other']) assert(!AutoRefresh.shouldRun({...base,page}));
 for(const field of ['hidden','modalOpen','typing','blocked','unsaved']) assert(!AutoRefresh.shouldRun({...base,[field]:true}));
 assert(!AutoRefresh.shouldRun({...base,busy:true}));
 assert(AutoRefresh.shouldRun({...base,busy:true,busySince:80000}));
