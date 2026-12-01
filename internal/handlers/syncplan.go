@@ -96,6 +96,9 @@ func buildSyncPlan(ctx context.Context, c clusterStatusAPI, ssh nodeSSH, b bundl
 	if err != nil {
 		return res, err
 	}
+	if bundle, err = withProfileSnippets(c, bundle); err != nil {
+		return res, err
+	}
 	res.bundle, res.BundleDigest = bundle, bundle.Digest
 	for _, f := range bundle.Files {
 		if f.Dir == "snippets" {
