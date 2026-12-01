@@ -69,20 +69,20 @@ func TestOverviewCondition(t *testing.T) {
 	if c.RAMPct != 12.5 { // 25 GiB assigned on 200 GiB
 		t.Errorf("ram pct %v", c.RAMPct)
 	}
-	if len(c.Spark) != 2 || c.Spark[0] != 50 {
-		t.Errorf("curve %v", c.Spark)
+	if len(c.Nodes) != 2 || c.Nodes[0].Name != "n1" || c.Nodes[0].State != "ok" || c.Nodes[1].State != "ok" {
+		t.Errorf("nodes %+v", c.Nodes)
 	}
 	if c.Ceph != nil {
 		t.Error("no Ceph must stay nil")
 	}
 
 	down := readOverview(&fakeOverview{res: ovResources("1", "offline"), tasks: `[]`}, 0, "A", now)
-	if down.Level != "bad" || len(down.Down) != 1 || down.Down[0] != "n2" || down.NodesOn != 1 {
+	if down.Level != "bad" || len(down.Down) != 1 || down.Down[0] != "n2" || down.NodesOn != 1 || down.Nodes[1].State != "down" {
 		t.Errorf("node down: %+v", down)
 	}
 
 	hot := readOverview(&fakeOverview{res: ovResources(fmt.Sprint(90*ovGiB), "online"), tasks: `[]`}, 0, "A", now)
-	if hot.Level != "warn" || len(hot.Hot) != 1 || hot.Hot[0].What != "ram" {
+	if hot.Level != "warn" || len(hot.Hot) != 1 || hot.Hot[0].What != "ram" || hot.Nodes[0].State != "hot" {
 		t.Errorf("hot node: %+v", hot)
 	}
 
