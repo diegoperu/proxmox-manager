@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
+	"proxmox-manager/internal/config"
 	"regexp"
 	"strings"
 	"testing"
@@ -117,6 +118,28 @@ func TestIndexUsesOnlyEmbeddedAssets(t *testing.T) {
 	for _, ref := range refs {
 		if _, err := fs.Stat(staticFiles, "web"+ref); err != nil {
 			t.Errorf("%s referenced but not embedded: %v", ref, err)
+		}
+	}
+}
+
+func TestInjectLoginLogo(t *testing.T) {
+	page := []byte(`<html lang="it"><head></head>`)
+	if got := string(injectLoginLogo(page, nil)); got != string(page) {
+		t.Errorf("no logo must not change the page: %s", got)
+	}
+	got := string(injectLoginLogo(page, &config.LoginLogo{Mode: "beside", Version: 42}))
+	if !strings.Contains(got, `<html lang="it" data-login-logo="beside" data-login-logo-v="42">`) {
+		t.Errorf("injected: %s", got)
+	}
+	// combined with the theme classes, in either order
+	themed := injectLoginLogo(injectRootClasses(page, "dark", "compact"), &config.LoginLogo{Mode: "replace", Version: 7})
+	if !strings.Contains(string(themed), `data-login-logo="replace"`) || !strings.Contains(string(themed), `class="dark compact"`) {
+		t.Errorf("theme + logo: %s", themed)
+	}
+	// never anything outside the whitelist
+	for _, l := range []*config.LoginLogo{{Mode: `x" onload="alert(1)`, Version: 1}, {Mode: "beside", Version: 0}, {Mode: "beside", Version: -3}} {
+		if got := string(injectLoginLogo(page, l)); got != string(page) {
+			t.Errorf("accepted %+v: %s", l, got)
 		}
 	}
 }

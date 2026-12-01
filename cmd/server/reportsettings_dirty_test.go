@@ -47,6 +47,7 @@ function element(){return {value:'',textContent:'',innerHTML:'',hidden:false,dis
  addEventListener(event,fn){this.events[event]=fn;},querySelector:()=>null,querySelectorAll:()=>[]};}
 const get=id=>{if(!nodes.has(id))nodes.set(id,element());return nodes.get(id);};
 global.Auth={locked:false,role:'admin'};global.RoleUI={readonly(){},canPage:()=>true};global._IS_CONSOLE=false;
+global.LoginLogoUI={revision:0,receive(){}};
 global.document={hidden:false,activeElement:null,getElementById:get,querySelectorAll:()=>[],querySelector:()=>null};
 global.window={addEventListener:(event,fn)=>listeners[event]=fn};
 global.location={hash:'#/settings/report'};

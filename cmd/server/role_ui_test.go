@@ -73,6 +73,7 @@ func TestWriteControlsDeclareRole(t *testing.T) {
 		{"PUT /api/gpu-models", []string{"Gpu.modelEdit", "Gpu.modelSave"}},
 		{"POST /api/nodes/{node}/cmd/{cmd}", []string{"Nodes.run"}},
 		{"POST /api/config", []string{"Settings.pickTheme", "Settings.pickDensity", "AutoRefreshUI.save"}},
+		{"PUT /api/branding/login-logo", []string{"LoginLogoUI.choose", "LoginLogoUI.pickMode", "LoginLogoUI.save", "LoginLogoUI.remove"}},
 		{"POST /api/clusters", []string{"ClusterMgr.showAdd"}},
 		{"PUT /api/clusters/{idx}", []string{"ClusterMgr.showEdit", "ClusterMgr.saveForm"}},
 		{"DELETE /api/clusters/{idx}", []string{"ClusterMgr.deleteCluster"}},
