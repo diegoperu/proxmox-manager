@@ -27,6 +27,20 @@ func vmInstance(cfg map[string]interface{}) string {
 	return inst
 }
 
+// guestUID returns the `uid` Proxmox VE 9.3 reports in /cluster/resources (D161), "" when absent or malformed:
+// guests not rewritten by a 9.3 node yet have none, so callers must work without it.
+func guestUID(res map[string]interface{}) string {
+	u, _ := res["uid"].(string)
+	if !history.UIDPattern.MatchString(u) {
+		return ""
+	}
+	return u
+}
+
+// uidCompatible says whether two readings can be the same guest: an unknown uid (guest not yet rewritten
+// by a 9.3 node) never contradicts a known one, two known uids must be equal.
+func uidCompatible(prev, cur string) bool { return prev == "" || cur == "" || prev == cur }
+
 type vmInstKey struct {
 	vmid int
 	inst string

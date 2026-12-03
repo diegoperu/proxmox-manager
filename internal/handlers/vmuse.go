@@ -47,6 +47,7 @@ type vmUseStore interface {
 
 type vmUseGuest struct {
 	vmid                  int
+	uid                   string // Proxmox VE 9.3 guest uid (D161), "" if not reported
 	kind, node, name, grp string
 	cores                 int
 	mem, disk             int64
@@ -120,7 +121,7 @@ func vmUseGuests(raw json.RawMessage) ([]vmUseGuest, error) {
 		if as := resolver.resolve(name, ts); len(as.Groups) > 0 {
 			grp = as.Groups[0]
 		}
-		out = append(out, vmUseGuest{vmid: vmid, kind: typ, node: node, name: asciiText(name, 64), grp: grp,
+		out = append(out, vmUseGuest{vmid: vmid, uid: guestUID(r), kind: typ, node: node, name: asciiText(name, 64), grp: grp,
 			cores: int(intField(r, "maxcpu")), mem: intField(r, "maxmem"), disk: intField(r, "maxdisk")})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].vmid < out[j].vmid })
@@ -232,6 +233,7 @@ var errInternal = errors.New("errore interno")
 
 type vmUseLast struct {
 	inst, day, name string
+	uid             string
 	hadData         bool
 }
 
@@ -312,7 +314,7 @@ func (v *vmUseCollector) collectCluster(st vmUseStore, cl config.ClusterConfig) 
 				}
 				l = &vmUseLast{}
 				if found {
-					*l = vmUseLast{inst: prev.Inst, day: prev.Day, name: prev.Name, hadData: true}
+					*l = vmUseLast{inst: prev.Inst, day: prev.Day, name: prev.Name, uid: prev.UID, hadData: true}
 				}
 				last[rd.g.vmid] = l
 			}
@@ -323,19 +325,22 @@ func (v *vmUseCollector) collectCluster(st vmUseStore, cl config.ClusterConfig) 
 			inst := rd.inst
 			if inst == "" {
 				prevDay := t0.AddDate(0, 0, -1).Format("2006-01-02")
-				if l.inst != "" && l.day == prevDay && l.name == rd.g.name {
-					inst = l.inst // same LXC (or uuid-less VM) as yesterday
-				} else {
+				switch {
+				case l.inst != "" && l.day == prevDay && l.name == rd.g.name && uidCompatible(l.uid, rd.g.uid):
+					inst = l.inst // same LXC (or uuid-less VM) as yesterday; a first uid links to it (D161 A)
+				case rd.g.uid != "":
+					inst = "i:" + rd.g.uid // a different uid is a different guest even with the same VMID and name
+				default:
 					inst = "l:" + day
 				}
 			}
-			row.Day, row.Cluster, row.VMID, row.Inst = day, cl.Label, rd.g.vmid, inst
+			row.Day, row.Cluster, row.VMID, row.Inst, row.UID = day, cl.Label, rd.g.vmid, inst, rd.g.uid
 			if err := history.ValidVMUse(row); err != nil {
 				log.Printf("vm usage %q VM %d %s: riga scartata: %v", cl.Label, rd.g.vmid, day, err)
 				continue
 			}
 			rows = append(rows, row)
-			*l = vmUseLast{inst: inst, day: day, name: rd.g.name, hadData: true}
+			*l = vmUseLast{inst: inst, day: day, name: rd.g.name, uid: rd.g.uid, hadData: true}
 		}
 		if err := st.SaveVMUseDay(day, cl.Label, rows, now); err != nil {
 			log.Printf("vm usage %q %s: salvataggio non riuscito: %v", cl.Label, day, err)

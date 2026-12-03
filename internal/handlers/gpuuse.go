@@ -71,6 +71,7 @@ type GPUUseLive struct {
 }
 
 type gpuUseAcc struct {
+	uid                           string
 	node, group, model            string
 	cards                         int
 	expected, valid, off          int
@@ -104,6 +105,7 @@ type gpuUseProbe struct {
 type gpuUseTarget struct {
 	vmid               int
 	inst               string
+	uid                string // Proxmox VE 9.3 guest uid (D161)
 	node, name, status string
 	group, model       string
 	cards              int
@@ -216,7 +218,7 @@ func gpuTargets(inv GPUInventory, resources json.RawMessage) ([]gpuUseTarget, er
 					if len(as.Groups) > 0 {
 						group = as.Groups[0]
 					}
-					t = &gpuUseTarget{vmid: u.VMID, inst: u.Inst, node: node, name: clampText(name, 64), status: status,
+					t = &gpuUseTarget{vmid: u.VMID, inst: u.Inst, uid: guestUID(r), node: node, name: clampText(name, 64), status: status,
 						group: group, model: asciiText(card.Name, 80)}
 					targets[u.VMID] = t
 				}
@@ -315,6 +317,7 @@ func (g *gpuUseCollector) record(cluster, day string, t gpuUseTarget, state stri
 		g.acc[k] = a
 	}
 	a.node, a.group, a.model, a.cards = t.node, t.group, t.model, t.cards
+	a.uid = t.uid
 	switch state {
 	case gpuStVMOff:
 		a.off++
@@ -364,7 +367,7 @@ func (g *gpuUseCollector) record(cluster, day string, t gpuUseTarget, state stri
 }
 
 func (a *gpuUseAcc) row(k gpuUseAccKey) history.GPUUseDay {
-	r := history.GPUUseDay{Day: k.day, Cluster: k.cluster, VMID: k.vmid, Inst: k.inst, Node: a.node, Group: a.group, Model: a.model,
+	r := history.GPUUseDay{Day: k.day, Cluster: k.cluster, VMID: k.vmid, Inst: k.inst, UID: a.uid, Node: a.node, Group: a.group, Model: a.model,
 		Cards: a.cards, Expected: a.expected, Valid: a.valid, Off: a.off, NoDriver: a.noDriver, DriverError: a.driverError,
 		NoData: a.noData, Reserved: a.reserved, BusyMinutes: min(a.busy*int(gpuUseEvery/time.Minute), 24*60), TempMax: -1, PowerAvg: -1}
 	if n := len(a.utils); n > 0 {
