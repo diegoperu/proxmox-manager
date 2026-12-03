@@ -31,3 +31,6 @@ test-reports/
 
 # copia degli script del nodo-1 (puo' contenere segreti): mai nel repository
 /SUPPORT-FILES/
+
+# login logo uploaded from Settings: local data, and an untracked folder makes the build "dirty"
+/branding/
