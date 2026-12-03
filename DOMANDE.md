@@ -1610,7 +1610,7 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Risposta utente**: A, da realizzare dopo lo step 8 (2026-11-25).
 
 ### D161 — Identita' dei guest con l'`uid` di Proxmox VE 9.3
-**Stato**: RISPOSTA
+**Stato**: RISPOSTA (implementata in PR #112, 2026-12-03)
 **Bloccante**: no
 **Domanda**: come usare l'`uid` dei guest introdotto da PVE 9.3 (unico, stabile dopo migrazioni, rollback, backup e restore anche con un altro VMID) al posto del nostro identificativo di istanza (D121)?
 **Perché conta**: per le VM oggi usiamo l'UUID di `smbios1` (buono), per i container un'euristica (primo giorno + nome) fragile. L'`uid` compare in `/cluster/resources`, quindi non serve leggere la configurazione di ogni guest. Le VM esistenti lo ricevono solo quando un nodo 9.3 riscrive la loro configurazione: per un periodo ci saranno guest con e senza `uid`.
