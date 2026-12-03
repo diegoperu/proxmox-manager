@@ -413,6 +413,9 @@ func (h *Handler) GetAllVMs(w http.ResponseWriter, r *http.Request) {
 									vms[j]["ip"] = ip
 								}
 							}
+							if storage := bootStorage(config, "qemu"); storage != "" {
+								vms[j]["boot_storage"] = storage
+							}
 							vms[j]["gpus"] = VMGPUs(config, pciTab, mapTab)
 							_, hasSerial := config["serial0"]
 							vms[j]["has_serial"] = hasSerial
@@ -463,6 +466,9 @@ func (h *Handler) GetAllVMs(w http.ResponseWriter, r *http.Request) {
 							var config map[string]interface{}
 							if json.Unmarshal(cfg, &config) != nil {
 								return
+							}
+							if storage := bootStorage(config, "lxc"); storage != "" {
+								lxcs[j]["boot_storage"] = storage
 							}
 							if ot, ok := config["ostype"].(string); ok {
 								lxcs[j]["ostype"] = ot

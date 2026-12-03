@@ -1844,3 +1844,12 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Opzioni**: A) solo per le release di cui il cluster ha un template (si legge dal `cicustom vendor=` dei template): il profilo mostra per ciascuna cosa installa e cosa salta ("Slurm non e' disponibile su Rocky"); B) tutte e otto sempre.
 **Suggerimento**: A.
 **Risposta utente**: A, come suggerito (2026-12-01)
+
+### D187 — Inventory Ansible: variabili del dominio di storage per NIS2 Audit
+**Stato**: RISPOSTA
+**Bloccante**: sì
+**Domanda**: il toolkit NIS2 (`~/ai-workspace/NIS2`) chiede 5 variabili in piu' per host nell'Inventory Ansible (`infra_storage_domain`, `infra_host_kind`, `infra_site`, `pmgr_storage`, `pmgr_storage_shared`), additive. Tre punti da decidere: (1) dove si calcola lo storage del disco di boot; (2) cosa fare se `<slug>-<storage|nodo>` supera i 63 caratteri della regex; (3) prefisso `infra_*` accettato cosi'.
+**Perché conta**: (1) `GetAllVMs` e' chiamato a ogni aggiornamento automatico; (2) un troncamento semplice puo' fondere due domini diversi (NIS2 li tratterebbe come un solo I/O: piu' prudente, non pericoloso) ma il nome perde leggibilita'; (3) il lanciatore NIS2 legge esattamente quei nomi.
+**Opzioni**: (1) A) il server aggiunge `boot_storage` a ogni VM/container in `GetAllVMs` (config gia' letta, nessuna chiamata in piu') e la pagina legge `/api/storage` solo al clic su "Inventory Ansible" per il flag `shared`; B) il server calcola anche `shared` (una lettura di `/storage` in piu' a ogni `GetAllVMs`). (2) A) troncare a 54 caratteri e aggiungere `-` + 8 esadecimali dell'hash del valore completo (unico e stabile); B) troncare a 63 senza hash. (3) A) si'; B) altro prefisso concordato con NIS2.
+**Suggerimento**: 1A, 2A, 3A. Nessun privilegio nuovo del token: bastano `VM.Audit` e `Datastore.Audit`, gia' nel ruolo `PMGRManager`.
+**Risposta utente**: tutto come suggerito: 1A, 2A, 3A (2026-12-03)

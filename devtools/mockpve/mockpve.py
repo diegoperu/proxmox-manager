@@ -324,7 +324,13 @@ def route(path, query=None):
                     cfg["virtio0"] = f"ceph-vm:base-{v['vmid']}-disk-0,size={v['maxdisk'] // GB}G"
                     cfg["cicustom"] = "vendor=local:snippets/vendor.yaml"  # file che sta sul nodo e il clone non copia
                     cfg["net0"] = "virtio=02:00:00:00:00:01,bridge=vmbr0"
-                if seg[0] == "qemu" and not v.get("template"): cfg["virtio0"] = f"ceph-vm:vm-{v['vmid']}-disk-0,size={v['maxdisk'] // GB}G"; cfg["virtio1"] = f"ceph-vm:vm-{v['vmid']}-disk-1,size=20G"; cfg["ide2"] = f"ceph-vm:vm-{v['vmid']}-cloudinit,media=cdrom"
+                if seg[0] == "qemu" and not v.get("template"):
+                    storage = "local-lvm" if v["vmid"] % 3 == 0 else "ceph-vm"
+                    cfg["virtio0"] = f"{storage}:vm-{v['vmid']}-disk-0,size={v['maxdisk'] // GB}G"
+                    cfg["virtio1"] = f"ceph-vm:vm-{v['vmid']}-disk-1,size=20G"
+                    cfg["ide2"] = f"ceph-vm:vm-{v['vmid']}-cloudinit,media=cdrom"
+                    cfg["boot"] = "order=ide2;virtio0;net0" if v["vmid"] % 2 == 0 else "order=virtio0;ide2;net0"
+                if seg[0] == "lxc": cfg["rootfs"] = f"local-lvm:vm-{v['vmid']}-disk-0,size=8G"
                 if v.get("mem_mb"): cfg["memory"] = v["mem_mb"]
                 if v.get("maxcpu"): cfg["cores"] = v["maxcpu"]
                 if val: cfg[key] = val
