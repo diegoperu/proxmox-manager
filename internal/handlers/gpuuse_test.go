@@ -35,6 +35,7 @@ type fakeGPUAPI struct {
 	attempts    map[int]int
 	inFlight    int
 	maxInFlight int
+	status      json.RawMessage // /cluster/status; nil = standalone node
 }
 
 func newFakeGPUAPI() *fakeGPUAPI {
@@ -443,4 +444,14 @@ func TestGPUUseSELinuxProbeCachedAndBackoff(t *testing.T) {
 	if f.count(f.probes, 101) != 2 {
 		t.Fatalf("probe not refreshed")
 	}
+}
+
+// GetClusterStatus answers like a standalone node unless a status is set (D162 tests).
+func (f *fakeGPUAPI) GetClusterStatus() (json.RawMessage, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.status == nil {
+		return json.RawMessage(`[]`), nil
+	}
+	return f.status, nil
 }

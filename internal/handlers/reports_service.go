@@ -448,21 +448,29 @@ func (h *Handler) GetReport(w http.ResponseWriter, r *http.Request) {
 			return nil, errReportBusy
 		}
 		defer g.Unlock()
+		// D162: stored history is read under the Cluster ID key; the label stays the name shown.
+		hkey := func() string { return historyKeyOrLabel(linkerOf(h.hist), cl, client, now) }
 		switch model {
 		case "service":
-			return buildServiceReport(client, h.hist, cl.Label, p, now, options)
+			rep, err := buildServiceReport(client, h.hist, hkey(), p, now, options)
+			rep.Meta.Cluster = cl.Label
+			return rep, err
 		case "nodes":
 			return buildNodesReport(client, cl.Label, p, now)
 		case "vms":
 			return buildVMsReport(client, cl.Label, p, now)
 		case "trend":
-			return buildTrendReport(client, h.hist, cl.Label, p, now)
+			rep, err := buildTrendReport(client, h.hist, hkey(), p, now)
+			rep.Meta.Cluster = cl.Label
+			return rep, err
 		case "storage":
 			return buildStorageReport(client, cl.Label, p, now)
 		case "reliability":
 			return buildReliabilityReport(client, cl.Label, p, now)
 		}
-		return buildGPUReport(client, h.hist, cl.Label, p, now)
+		rep, err := buildGPUReport(client, h.hist, hkey(), p, now)
+		rep.Meta.Cluster = cl.Label
+		return rep, err
 	})
 	if err != nil {
 		if errors.Is(err, errReportBusy) {

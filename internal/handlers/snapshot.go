@@ -38,6 +38,7 @@ func vmGroup(name string) string {
 type snapshotAPI interface {
 	gpuAPI
 	GetClusterResources(resType string) (json.RawMessage, error)
+	GetClusterStatus() (json.RawMessage, error)
 }
 
 var _ snapshotAPI = (*api.Client)(nil)
@@ -207,13 +208,19 @@ func takeMissingSnapshots(store *history.Store, clusters []config.ClusterConfig,
 		if cl.URL == "" || cl.Label == "" {
 			continue
 		}
-		if has, err := store.Has(day, cl.Label); err != nil {
+		client := newClient(cl)
+		key, err := historyKey(linkerOf(store), cl, client, now) // D162: Cluster ID, label for a standalone node
+		if err != nil {
+			log.Printf("snapshot %q: %v, riprovo tra un'ora", cl.Label, err)
+			continue
+		}
+		if has, err := store.Has(day, key); err != nil {
 			log.Printf("snapshot %q: %v", cl.Label, err)
 			continue
 		} else if has {
 			continue
 		}
-		snap, err := collectSnapshot(newClient(cl), cl.Label, now)
+		snap, err := collectSnapshot(client, key, now)
 		if err != nil {
 			log.Printf("snapshot %q: lettura non riuscita, riprovo tra un'ora: %v", cl.Label, err)
 			continue
