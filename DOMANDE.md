@@ -111,11 +111,11 @@ Domande a cui rispondere prima di scrivere codice per il redesign grafico/UX.
 **Risposta utente**: 2026-11-02 — VM di prova: `ai-testing-diego` (Ubuntu 24.04, nodo 5, VMID 202) e `tosi-vm-8` (Rocky 8.10 con SELinux, nodo 3, VMID 219). Richiesta aggiuntiva: colonna Sistema operativo (nome e versione) nella lista VM & Container.
 
 ### D14 — Elenco degli host ammessi (`allowed_hosts`)
-**Stato**: APERTA
+**Stato**: SUPERATA
 **Bloccante**: no
 **Domanda**: La guardia su `/api` blocca CSRF e richieste da altre origini senza configurazione. Il controllo sull'intestazione `Host` (contro il DNS rebinding) e' pero' opzionale (`allowed_hosts` in config.json, vuoto = spento) perche' dipende dai nomi con cui raggiungete il servizio. Vuoi attivarlo sul servizio vero? Servono i nomi che si digitano nel browser (es. localhost, il nome del server).
 **Suggerimento**: si', con i nomi che usate davvero.
-**Risposta utente**:
+**Risposta utente**: **Chiusa (2026-12-03):** `allowed_hosts` e' impostato nel servizio e l'avvio avvisa se manca; per il deploy dietro proxy e' obbligatorio (voce 20).
 
 ## Pagina Ceph e riepilogo nella dashboard (branch `feat/ceph`)
 
@@ -1012,22 +1012,22 @@ Verificato e corretto (vedi `CLAUDE.md` e `SUPPORT-FILES/pmgr-scripts/README.md`
 **Risposta utente**: A (2026-11-09). Da realizzare con l'integrazione del manager (non ancora scritta).
 
 ### D95 — Chi puo' premere "Sincronizza"
-**Stato**: APERTA
+**Stato**: SUPERATA
 **Bloccante**: si'
 **Domanda**: Il manager non ha login: basta la protezione delle altre azioni per una copia che finisce in codice eseguito come root nelle VM future?
 **Perche' conta**: chi raggiunge la pagina non puo' inserire contenuti, ma puo' propagare a tutti i nodi una sorgente modificata a meta'.
 **Opzioni**: A) guardia `/api` + anteprima obbligatoria + conferma di pericolo + `--expect <digest>`: la copia parte solo se la sorgente e' ancora identica a quella vista nell'anteprima, altrimenti 409; B) come A piu' un codice segreto da digitare (in `config.json`, hash lento); C) solo stato, copia a mano sul nodo (torna a D70 A).
 **Suggerimento**: A, coerente con le altre azioni distruttive del manager; B se la VPN e' condivisa con persone che non devono poter sincronizzare.
-**Risposta utente**: (2026-11-09) in attesa: proposta A oggi + un punto unico di autorizzazione per il futuro manager multiutente con livelli (vedi ROADMAP).
+**Risposta utente**: (2026-11-09) in attesa: proposta A oggi + un punto unico di autorizzazione per il futuro manager multiutente con livelli (vedi ROADMAP). **Chiusa (2026-12-03):** la sincronizzazione e' riservata agli amministratori con TOTP (D136, D138), con anteprima, digest del piano e registro delle azioni.
 
 ### D96 — Limite di indirizzo della chiave del manager
-**Stato**: APERTA
+**Stato**: SUPERATA
 **Bloccante**: no
 **Domanda**: `from=` nella chiave del manager: quale indirizzo?
 **Perche' conta**: su Magi la postazione arriva come 10.75.132.254 (router), quindi `from=` limita alla rete dietro il router e non a una macchina. La chiave resta comunque ristretta a `status|diff|run`.
 **Opzioni**: A) accettare il router, sapendo che il limite vero e' la chiave (0600 sulla postazione); B) far girare il manager su una macchina della rete dei nodi, con `from=` esatto.
 **Suggerimento**: A per Magi; per CALCOLO decidere prima della messa in produzione.
-**Risposta utente**: (2026-11-09) in pausa fino al manager multiutente e alla macchina dedicata (ROADMAP, idee).
+**Risposta utente**: (2026-11-09) in pausa fino al manager multiutente e alla macchina dedicata (ROADMAP, idee). **Chiusa (2026-12-03):** `from=` si imposta per cluster con `manager_from` (D158).
 
 ### D97 — Dove sta `pmgr-snippets-sync.sh`
 **Stato**: RISPOSTA
@@ -1166,7 +1166,7 @@ Contesto: le schede sono in passthrough (vfio), quindi l'host Proxmox non vede n
 **Risposta utente**: (2026-11-19) "Tutto come suggerisci": opzione suggerita.
 
 ### D113 — Soglia di "scheda al lavoro" per i minuti di uso (assunzione provvisoria)
-**Stato**: APERTA
+**Stato**: SUPERATA
 **Bloccante**: no
 **Domanda**: Per contare i minuti di uso al giorno si considera "al lavoro" un campione con utilizzo >= 10% oppure memoria usata >= 10% della totale?
 **Perche' conta**: e' il numero che distingue un uso a raffiche da una scheda ferma; il 5% di D111 e' una media su 14 giorni, questa e' la soglia del singolo campione.
@@ -1363,7 +1363,7 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Risposta utente**: (2026-11-19) "come suggerisci": semi-automatico con conferma (Azure, OVHcloud, poi AWS se regge), manuale per gli altri.
 
 ### D132 — Una GPU rimossa (guasta, obsoleta) non deve cancellare la storia
-**Stato**: APERTA (verifica tecnica, nessuna scelta richiesta)
+**Stato**: RISPOSTA (verifica fatta nel backend v3, 2026-11-19: test sulla rimozione di una GPU)
 **Analisi**: le righe giornaliere (`gpu_use_day`, `inv_gpu`) restano dopo la rimozione e portano il modello come lo nominava Proxmox: la taglia si ricava ancora (tabella interna o correzioni di `gpu_models`, che restano valide per i modelli gia' corretti); il report usa le righe salvate, non l'inventario attuale; il totale delle schede scende dal giorno della rimozione nella fotografia. Da **provare con un test** (scheda che sparisce dall'inventario: storico intatto, report invariato per i giorni passati, conteggi giusti dopo) nello step del backend.
 **Risposta utente**: (2026-11-19) ok: test nello step del backend.
 
