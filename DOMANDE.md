@@ -111,11 +111,11 @@ Domande a cui rispondere prima di scrivere codice per il redesign grafico/UX.
 **Risposta utente**: 2026-11-02 — VM di prova: `ai-testing-diego` (Ubuntu 24.04, nodo 5, VMID 202) e `tosi-vm-8` (Rocky 8.10 con SELinux, nodo 3, VMID 219). Richiesta aggiuntiva: colonna Sistema operativo (nome e versione) nella lista VM & Container.
 
 ### D14 — Elenco degli host ammessi (`allowed_hosts`)
-**Stato**: APERTA
+**Stato**: SUPERATA
 **Bloccante**: no
 **Domanda**: La guardia su `/api` blocca CSRF e richieste da altre origini senza configurazione. Il controllo sull'intestazione `Host` (contro il DNS rebinding) e' pero' opzionale (`allowed_hosts` in config.json, vuoto = spento) perche' dipende dai nomi con cui raggiungete il servizio. Vuoi attivarlo sul servizio vero? Servono i nomi che si digitano nel browser (es. localhost, il nome del server).
 **Suggerimento**: si', con i nomi che usate davvero.
-**Risposta utente**:
+**Risposta utente**: **Chiusa (2026-12-03):** `allowed_hosts` e' impostato nel servizio e l'avvio avvisa se manca; per il deploy dietro proxy e' obbligatorio (voce 20).
 
 ## Pagina Ceph e riepilogo nella dashboard (branch `feat/ceph`)
 
@@ -1012,22 +1012,22 @@ Verificato e corretto (vedi `CLAUDE.md` e `SUPPORT-FILES/pmgr-scripts/README.md`
 **Risposta utente**: A (2026-11-09). Da realizzare con l'integrazione del manager (non ancora scritta).
 
 ### D95 — Chi puo' premere "Sincronizza"
-**Stato**: APERTA
+**Stato**: SUPERATA
 **Bloccante**: si'
 **Domanda**: Il manager non ha login: basta la protezione delle altre azioni per una copia che finisce in codice eseguito come root nelle VM future?
 **Perche' conta**: chi raggiunge la pagina non puo' inserire contenuti, ma puo' propagare a tutti i nodi una sorgente modificata a meta'.
 **Opzioni**: A) guardia `/api` + anteprima obbligatoria + conferma di pericolo + `--expect <digest>`: la copia parte solo se la sorgente e' ancora identica a quella vista nell'anteprima, altrimenti 409; B) come A piu' un codice segreto da digitare (in `config.json`, hash lento); C) solo stato, copia a mano sul nodo (torna a D70 A).
 **Suggerimento**: A, coerente con le altre azioni distruttive del manager; B se la VPN e' condivisa con persone che non devono poter sincronizzare.
-**Risposta utente**: (2026-11-09) in attesa: proposta A oggi + un punto unico di autorizzazione per il futuro manager multiutente con livelli (vedi ROADMAP).
+**Risposta utente**: (2026-11-09) in attesa: proposta A oggi + un punto unico di autorizzazione per il futuro manager multiutente con livelli (vedi ROADMAP). **Chiusa (2026-12-03):** la sincronizzazione e' riservata agli amministratori con TOTP (D136, D138), con anteprima, digest del piano e registro delle azioni.
 
 ### D96 — Limite di indirizzo della chiave del manager
-**Stato**: APERTA
+**Stato**: SUPERATA
 **Bloccante**: no
 **Domanda**: `from=` nella chiave del manager: quale indirizzo?
 **Perche' conta**: su Magi la postazione arriva come 10.75.132.254 (router), quindi `from=` limita alla rete dietro il router e non a una macchina. La chiave resta comunque ristretta a `status|diff|run`.
 **Opzioni**: A) accettare il router, sapendo che il limite vero e' la chiave (0600 sulla postazione); B) far girare il manager su una macchina della rete dei nodi, con `from=` esatto.
 **Suggerimento**: A per Magi; per CALCOLO decidere prima della messa in produzione.
-**Risposta utente**: (2026-11-09) in pausa fino al manager multiutente e alla macchina dedicata (ROADMAP, idee).
+**Risposta utente**: (2026-11-09) in pausa fino al manager multiutente e alla macchina dedicata (ROADMAP, idee). **Chiusa (2026-12-03):** `from=` si imposta per cluster con `manager_from` (D158).
 
 ### D97 — Dove sta `pmgr-snippets-sync.sh`
 **Stato**: RISPOSTA
@@ -1166,7 +1166,7 @@ Contesto: le schede sono in passthrough (vfio), quindi l'host Proxmox non vede n
 **Risposta utente**: (2026-11-19) "Tutto come suggerisci": opzione suggerita.
 
 ### D113 — Soglia di "scheda al lavoro" per i minuti di uso (assunzione provvisoria)
-**Stato**: APERTA
+**Stato**: SUPERATA
 **Bloccante**: no
 **Domanda**: Per contare i minuti di uso al giorno si considera "al lavoro" un campione con utilizzo >= 10% oppure memoria usata >= 10% della totale?
 **Perche' conta**: e' il numero che distingue un uso a raffiche da una scheda ferma; il 5% di D111 e' una media su 14 giorni, questa e' la soglia del singolo campione.
@@ -1363,7 +1363,7 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Risposta utente**: (2026-11-19) "come suggerisci": semi-automatico con conferma (Azure, OVHcloud, poi AWS se regge), manuale per gli altri.
 
 ### D132 — Una GPU rimossa (guasta, obsoleta) non deve cancellare la storia
-**Stato**: APERTA (verifica tecnica, nessuna scelta richiesta)
+**Stato**: RISPOSTA (verifica fatta nel backend v3, 2026-11-19: test sulla rimozione di una GPU)
 **Analisi**: le righe giornaliere (`gpu_use_day`, `inv_gpu`) restano dopo la rimozione e portano il modello come lo nominava Proxmox: la taglia si ricava ancora (tabella interna o correzioni di `gpu_models`, che restano valide per i modelli gia' corretti); il report usa le righe salvate, non l'inventario attuale; il totale delle schede scende dal giorno della rimozione nella fotografia. Da **provare con un test** (scheda che sparisce dall'inventario: storico intatto, report invariato per i giorni passati, conteggi giusti dopo) nello step del backend.
 **Risposta utente**: (2026-11-19) ok: test nello step del backend.
 
@@ -1610,13 +1610,13 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Risposta utente**: A, da realizzare dopo lo step 8 (2026-11-25).
 
 ### D161 — Identita' dei guest con l'`uid` di Proxmox VE 9.3
-**Stato**: RISPOSTA
+**Stato**: RISPOSTA (implementata in PR #112, 2026-12-03)
 **Bloccante**: no
 **Domanda**: come usare l'`uid` dei guest introdotto da PVE 9.3 (unico, stabile dopo migrazioni, rollback, backup e restore anche con un altro VMID) al posto del nostro identificativo di istanza (D121)?
 **Perché conta**: per le VM oggi usiamo l'UUID di `smbios1` (buono), per i container un'euristica (primo giorno + nome) fragile. L'`uid` compare in `/cluster/resources`, quindi non serve leggere la configurazione di ogni guest. Le VM esistenti lo ricevono solo quando un nodo 9.3 riscrive la loro configurazione: per un periodo ci saranno guest con e senza `uid`.
 **Opzioni**: A) nuova colonna `uid` nelle righe di `vm_use_day` e `gpu_use_day`; le istanze gia' registrate si collegano all'`uid` appena compare (storico intatto), le nuove istanze si identificano con l'`uid`, chi non lo ha usa il metodo attuale; B) passare solo all'`uid` dal momento dell'aggiornamento (lo storico precedente resta separato); C) non usarlo.
 **Suggerimento**: A, dopo la verifica del formato su Magi aggiornato.
-**Risposta utente**: A (2026-11-26); formato dell'`uid` da verificare su Magi aggiornato a 9.3 prima del codice.
+**Risposta utente**: A (2026-11-26); formato dell'`uid` da verificare su Magi aggiornato a 9.3 prima del codice. **Verifica 2026-12-03 (sola lettura, PVE 9.3.1):** `uid` = 20 caratteri `[a-z0-9]`, unico; su CALCOLO 93 guest su 110 lo hanno (template 8/8, container 1/1), su Magi 0 su 14 (nessuna configurazione ancora riscritta da un nodo 9.3): lo stato misto previsto c'e' davvero.
 
 ### D162 — Storico legato al Cluster ID
 **Stato**: RISPOSTA
@@ -1625,7 +1625,7 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Perché conta**: oggi rinominare l'etichetta in Impostazioni spezza le serie storiche.
 **Opzioni**: A) chiave = Cluster ID quando disponibile, etichetta solo come nome mostrato; le righe esistenti si collegano al Cluster ID alla prima lettura; B) lasciare l'etichetta.
 **Suggerimento**: A.
-**Risposta utente**: A (2026-11-26); da fare con D161 dopo l'aggiornamento di Magi.
+**Risposta utente**: A (2026-11-26); da fare con D161 dopo l'aggiornamento di Magi. **Verifica 2026-12-03:** `/cluster/status` riporta `cluster-id` (20 caratteri `[a-z0-9]`) su CALCOLO e Magi. La chiave `cluster` e' l'etichetta in 7 tabelle (`inv_*`, `vm_use_*`, `gpu_use_day`): la migrazione tocca dati con retention di anni, quindi va fatta con una copia di sicurezza e un test su una copia del database vero.
 
 ### D163 — Verifica TLS verso Proxmox con la chiave della CA fissata
 **Stato**: RISPOSTA
@@ -1642,7 +1642,7 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Domanda**: dare una scadenza ai token `pmgr@pve!manager` e `pmgr@pve!local` (PVE 9.3 introduce la politica dei token) e avvisare prima che scadano?
 **Opzioni**: A) scadenza di un anno, README aggiornato con la rotazione, avviso in Preparazione nodi a 30 giorni dalla scadenza se il token puo' leggere la propria scadenza; B) nessuna scadenza.
 **Suggerimento**: A; la politica del datacenter si attiva solo dopo aver aggiornato tutti i nodi del cluster.
-**Risposta utente**: A (2026-11-26); la politica dei token del datacenter si attiva solo dopo l'aggiornamento di tutti i nodi a 9.3.
+**Risposta utente**: A (2026-11-26); la politica dei token del datacenter si attiva solo dopo l'aggiornamento di tutti i nodi a 9.3. **Verifica 2026-12-03:** il token `pmgr@pve!manager` NON puo' leggere la propria scadenza (403 su `/access/users/pmgr@pve/token/...`: servirebbe un privilegio di gestione utenti, che il ruolo `PMGRManager` volutamente non ha), quindi l'avviso a 30 giorni della opzione A non e' realizzabile cosi': resta la scadenza impostata alla creazione + promemoria nel README.
 
 ### D165 — Un solo set di script per x86 e ARM
 **Stato**: RISPOSTA
