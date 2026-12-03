@@ -1616,7 +1616,7 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Perché conta**: per le VM oggi usiamo l'UUID di `smbios1` (buono), per i container un'euristica (primo giorno + nome) fragile. L'`uid` compare in `/cluster/resources`, quindi non serve leggere la configurazione di ogni guest. Le VM esistenti lo ricevono solo quando un nodo 9.3 riscrive la loro configurazione: per un periodo ci saranno guest con e senza `uid`.
 **Opzioni**: A) nuova colonna `uid` nelle righe di `vm_use_day` e `gpu_use_day`; le istanze gia' registrate si collegano all'`uid` appena compare (storico intatto), le nuove istanze si identificano con l'`uid`, chi non lo ha usa il metodo attuale; B) passare solo all'`uid` dal momento dell'aggiornamento (lo storico precedente resta separato); C) non usarlo.
 **Suggerimento**: A, dopo la verifica del formato su Magi aggiornato.
-**Risposta utente**: A (2026-11-26); formato dell'`uid` da verificare su Magi aggiornato a 9.3 prima del codice.
+**Risposta utente**: A (2026-11-26); formato dell'`uid` da verificare su Magi aggiornato a 9.3 prima del codice. **Verifica 2026-12-03 (sola lettura, PVE 9.3.1):** `uid` = 20 caratteri `[a-z0-9]`, unico; su CALCOLO 93 guest su 110 lo hanno (template 8/8, container 1/1), su Magi 0 su 14 (nessuna configurazione ancora riscritta da un nodo 9.3): lo stato misto previsto c'e' davvero.
 
 ### D162 — Storico legato al Cluster ID
 **Stato**: RISPOSTA
@@ -1625,7 +1625,7 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Perché conta**: oggi rinominare l'etichetta in Impostazioni spezza le serie storiche.
 **Opzioni**: A) chiave = Cluster ID quando disponibile, etichetta solo come nome mostrato; le righe esistenti si collegano al Cluster ID alla prima lettura; B) lasciare l'etichetta.
 **Suggerimento**: A.
-**Risposta utente**: A (2026-11-26); da fare con D161 dopo l'aggiornamento di Magi.
+**Risposta utente**: A (2026-11-26); da fare con D161 dopo l'aggiornamento di Magi. **Verifica 2026-12-03:** `/cluster/status` riporta `cluster-id` (20 caratteri `[a-z0-9]`) su CALCOLO e Magi. La chiave `cluster` e' l'etichetta in 7 tabelle (`inv_*`, `vm_use_*`, `gpu_use_day`): la migrazione tocca dati con retention di anni, quindi va fatta con una copia di sicurezza e un test su una copia del database vero.
 
 ### D163 — Verifica TLS verso Proxmox con la chiave della CA fissata
 **Stato**: RISPOSTA
@@ -1642,7 +1642,7 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Domanda**: dare una scadenza ai token `pmgr@pve!manager` e `pmgr@pve!local` (PVE 9.3 introduce la politica dei token) e avvisare prima che scadano?
 **Opzioni**: A) scadenza di un anno, README aggiornato con la rotazione, avviso in Preparazione nodi a 30 giorni dalla scadenza se il token puo' leggere la propria scadenza; B) nessuna scadenza.
 **Suggerimento**: A; la politica del datacenter si attiva solo dopo aver aggiornato tutti i nodi del cluster.
-**Risposta utente**: A (2026-11-26); la politica dei token del datacenter si attiva solo dopo l'aggiornamento di tutti i nodi a 9.3.
+**Risposta utente**: A (2026-11-26); la politica dei token del datacenter si attiva solo dopo l'aggiornamento di tutti i nodi a 9.3. **Verifica 2026-12-03:** il token `pmgr@pve!manager` NON puo' leggere la propria scadenza (403 su `/access/users/pmgr@pve/token/...`: servirebbe un privilegio di gestione utenti, che il ruolo `PMGRManager` volutamente non ha), quindi l'avviso a 30 giorni della opzione A non e' realizzabile cosi': resta la scadenza impostata alla creazione + promemoria nel README.
 
 ### D165 — Un solo set di script per x86 e ARM
 **Stato**: RISPOSTA
