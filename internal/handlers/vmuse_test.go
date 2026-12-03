@@ -16,21 +16,36 @@ import (
 
 // fakeVMUse serves /cluster/resources, VM configs and month RRDs (30-minute points over 30 days).
 type fakeVMUse struct {
-	mu      sync.Mutex
-	now     time.Time
-	guests  []map[string]interface{}
-	uuid    map[int]string
-	onFrom  map[int]time.Time // first instant with data (zero = always)
-	offFrom map[int]time.Time // first instant without data again (zero = never)
-	cpu     map[int]float64   // fraction of the allocated vCPUs
-	fail    map[int]bool
-	rrdHits int
+	mu        sync.Mutex
+	now       time.Time
+	guests    []map[string]interface{}
+	uuid      map[int]string
+	onFrom    map[int]time.Time // first instant with data (zero = always)
+	offFrom   map[int]time.Time // first instant without data again (zero = never)
+	cpu       map[int]float64   // fraction of the allocated vCPUs
+	fail      map[int]bool
+	rrdHits   int
+	status    json.RawMessage // /cluster/status; nil = standalone node
+	statusErr error
 }
 
 func (f *fakeVMUse) GetClusterResources(string) (json.RawMessage, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return json.Marshal(f.guests)
+}
+
+// GetClusterStatus answers like a standalone node unless status is set (D162 tests).
+func (f *fakeVMUse) GetClusterStatus() (json.RawMessage, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.statusErr != nil {
+		return nil, f.statusErr
+	}
+	if f.status == nil {
+		return json.RawMessage(`[]`), nil
+	}
+	return f.status, nil
 }
 
 func (f *fakeVMUse) GetVMConfig(node string, vmid int) (json.RawMessage, error) {

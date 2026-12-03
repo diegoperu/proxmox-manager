@@ -159,7 +159,10 @@ func (s *Store) migrate() error {
 	if err := s.migrateGPUUse(); err != nil {
 		return err
 	}
-	return s.migrateVMUse()
+	if err := s.migrateVMUse(); err != nil {
+		return err
+	}
+	return s.migrateClusterLink()
 }
 
 // hasColumn reports whether table has col. table is a constant of this package, never request data.

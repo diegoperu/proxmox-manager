@@ -52,6 +52,7 @@ const (
 
 type gpuUseAPI interface {
 	GetClusterResources(resType string) (json.RawMessage, error)
+	GetClusterStatus() (json.RawMessage, error)
 	agentExecer
 }
 
@@ -397,6 +398,18 @@ func (g *gpuUseCollector) collectCluster(idx int, cl config.ClusterConfig) {
 		return
 	}
 	c := g.newClient(cl)
+	var linker histLinker
+	switch s := g.store.(type) {
+	case *history.Store:
+		linker = linkerOf(s)
+	case histLinker:
+		linker = s
+	}
+	hkey, err := historyKey(linker, cl, c, g.now()) // D162: Cluster ID, label for a standalone node
+	if err != nil {
+		log.Printf("gpu usage %q: %v, salto il giro", cl.Label, err)
+		return
+	}
 	raw, err := c.GetClusterResources("vm")
 	if err != nil {
 		log.Printf("gpu usage %q: risorse del cluster non lette: %v", cl.Label, err)
@@ -420,7 +433,7 @@ func (g *gpuUseCollector) collectCluster(idx int, cl config.ClusterConfig) {
 			Cards: cards, Rejected: rejected}
 		liveMu.Unlock()
 		g.mu.Lock()
-		g.record(cl.Label, day, t, state, cards)
+		g.record(hkey, day, t, state, cards)
 		g.mu.Unlock()
 	}
 	sem := make(chan struct{}, gpuUseWorkers)

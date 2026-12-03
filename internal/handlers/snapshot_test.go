@@ -89,6 +89,14 @@ type fakeSnapAPI struct {
 	fakeGPU
 	resErr error
 	calls  *int
+	status json.RawMessage // /cluster/status; nil = standalone node
+}
+
+func (f fakeSnapAPI) GetClusterStatus() (json.RawMessage, error) {
+	if f.status == nil {
+		return json.RawMessage(`[]`), nil
+	}
+	return f.status, nil
 }
 
 func (f fakeSnapAPI) GetClusterResources(string) (json.RawMessage, error) {

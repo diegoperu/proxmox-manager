@@ -1619,7 +1619,7 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Risposta utente**: A (2026-11-26); formato dell'`uid` da verificare su Magi aggiornato a 9.3 prima del codice. **Verifica 2026-12-03 (sola lettura, PVE 9.3.1):** `uid` = 20 caratteri `[a-z0-9]`, unico; su CALCOLO 93 guest su 110 lo hanno (template 8/8, container 1/1), su Magi 0 su 14 (nessuna configurazione ancora riscritta da un nodo 9.3): lo stato misto previsto c'e' davvero.
 
 ### D162 — Storico legato al Cluster ID
-**Stato**: RISPOSTA
+**Stato**: RISPOSTA (implementata 2026-12-03: chiave `cid:<id>`, collegamento delle righe esistenti, prova su copia del database vero)
 **Bloccante**: no
 **Domanda**: legare fotografie e storico al Cluster ID di PVE 9.3 (`/cluster/status`) invece che all'etichetta del cluster?
 **Perché conta**: oggi rinominare l'etichetta in Impostazioni spezza le serie storiche.

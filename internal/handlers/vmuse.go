@@ -32,6 +32,7 @@ const (
 
 type vmUseAPI interface {
 	GetClusterResources(resType string) (json.RawMessage, error)
+	GetClusterStatus() (json.RawMessage, error)
 	GetVMConfig(node string, vmid int) (json.RawMessage, error)
 	GetGuestRRDcf(node, kind string, vmid int, tf, cf string) (json.RawMessage, error)
 }
@@ -39,6 +40,7 @@ type vmUseAPI interface {
 var _ vmUseAPI = (*api.Client)(nil)
 
 type vmUseStore interface {
+	histLinker
 	HasVMUseDay(day, cluster string) (bool, error)
 	SaveVMUseDay(day, cluster string, rows []history.VMUseDay, takenAt time.Time) error
 	VMUseLastBefore(cluster string, vmid int, kind, day string) (history.VMUseDay, bool, error)
@@ -240,7 +242,13 @@ type vmUseLast struct {
 // collectCluster stores every missing complete day of one cluster. It returns how many days were saved.
 func (v *vmUseCollector) collectCluster(st vmUseStore, cl config.ClusterConfig) int {
 	now := v.now()
-	days, err := missingDays(st, cl.Label, now)
+	c := v.newClient(cl)
+	key, err := historyKey(st, cl, c, now) // D162: Cluster ID, label for a standalone node
+	if err != nil {
+		log.Printf("vm usage %q: %v, riprovo tra un'ora", cl.Label, err)
+		return 0
+	}
+	days, err := missingDays(st, key, now)
 	if err != nil {
 		log.Printf("vm usage %q: %v", cl.Label, err)
 		return 0
@@ -248,7 +256,6 @@ func (v *vmUseCollector) collectCluster(st vmUseStore, cl config.ClusterConfig) 
 	if len(days) == 0 {
 		return 0
 	}
-	c := v.newClient(cl)
 	raw, err := c.GetClusterResources("vm")
 	if err != nil {
 		log.Printf("vm usage %q: risorse non lette, riprovo tra un'ora: %v", cl.Label, err)
@@ -307,7 +314,7 @@ func (v *vmUseCollector) collectCluster(st vmUseStore, cl config.ClusterConfig) 
 			row, ok := dayAggregate(rd, from, to)
 			l := last[rd.g.vmid]
 			if l == nil {
-				prev, found, err := st.VMUseLastBefore(cl.Label, rd.g.vmid, rd.g.kind, day)
+				prev, found, err := st.VMUseLastBefore(key, rd.g.vmid, rd.g.kind, day)
 				if err != nil {
 					log.Printf("vm usage %q VM %d: %v", cl.Label, rd.g.vmid, err)
 					continue
@@ -334,7 +341,7 @@ func (v *vmUseCollector) collectCluster(st vmUseStore, cl config.ClusterConfig) 
 					inst = "l:" + day
 				}
 			}
-			row.Day, row.Cluster, row.VMID, row.Inst, row.UID = day, cl.Label, rd.g.vmid, inst, rd.g.uid
+			row.Day, row.Cluster, row.VMID, row.Inst, row.UID = day, key, rd.g.vmid, inst, rd.g.uid
 			if err := history.ValidVMUse(row); err != nil {
 				log.Printf("vm usage %q VM %d %s: riga scartata: %v", cl.Label, rd.g.vmid, day, err)
 				continue
@@ -342,7 +349,7 @@ func (v *vmUseCollector) collectCluster(st vmUseStore, cl config.ClusterConfig) 
 			rows = append(rows, row)
 			*l = vmUseLast{inst: inst, day: day, name: rd.g.name, uid: rd.g.uid, hadData: true}
 		}
-		if err := st.SaveVMUseDay(day, cl.Label, rows, now); err != nil {
+		if err := st.SaveVMUseDay(day, key, rows, now); err != nil {
 			log.Printf("vm usage %q %s: salvataggio non riuscito: %v", cl.Label, day, err)
 			break
 		}
