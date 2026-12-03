@@ -317,6 +317,7 @@ func TestGPUUseStaleLive(t *testing.T) {
 func TestGPUUseAggregateAndDayRollover(t *testing.T) {
 	f := newFakeGPUAPI()
 	f.addVM(101, "running", "rossi-gpu-1", "gruppo-rossi", &fakeGPUGuest{out: gpuLineBusy})
+	f.res[0]["uid"] = "25yheybse7bdnnqbcv2z" // D161: stored next to the instance; the stopped VM has none
 	f.addVM(103, "stopped", "bianchi-gpu", "", &fakeGPUGuest{})
 	g, clk, store := newTestCollector(t, f, gpuTestInventory(101, 103))
 	g.cycle(testClusters) // busy
@@ -347,6 +348,9 @@ func TestGPUUseAggregateAndDayRollover(t *testing.T) {
 		!near(r.MemAvgPct, (2*memBusy+memQuiet)/3) || !near(r.MemMaxPct, memBusy) || r.TempMax != 65 ||
 		!near(r.PowerAvg, (210.5*2+40)/3) {
 		t.Fatalf("aggregate of 101: %+v", r)
+	}
+	if r.UID != "25yheybse7bdnnqbcv2z" || rows[1].UID != "" {
+		t.Fatalf("guest uid must be stored when reported and empty otherwise: %q %q", r.UID, rows[1].UID)
 	}
 	if off := rows[1]; off.VMID != 103 || off.Off != 3 || off.Expected != 0 || off.Group != "altro" || off.TempMax != -1 || off.PowerAvg != -1 {
 		t.Fatalf("aggregate of the stopped VM: %+v", off)

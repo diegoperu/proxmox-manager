@@ -287,6 +287,14 @@ pveum acl modify / --tokens 'pmgr@pve!local' --roles PMGRManager
 
 Then put the new secret in the manager that uses it. Removing a token stops that instance only; the other token keeps working.
 
+**Expiry (D164).** Give each token an expiry when you create it, for example one year (`--expire` takes a Unix time; `date -d '+1 year' +%s`):
+
+```bash
+pveum user token add pmgr@pve manager --privsep 1 --expire "$(date -d '+1 year' +%s)" --comment "ProxmoxManager server"
+```
+
+The manager cannot warn you before a token expires: reading a token's own expiry needs a user-management privilege, which the `PMGRManager` role deliberately does not have (checked on Proxmox VE 9.3.1: 403). An expired token shows up as 401 on every call to that cluster. Put the renewal date in your calendar, create the new token (steps above), paste its secret in Settings, then remove the old one. If the datacenter has a token policy (new in 9.3), turn it on only after every node of the cluster runs 9.3.
+
 ### 4. Verified
 
 On Proxmox VE 9.2 (test cluster, 2026-11-23) with the `pmgr@pve!local` token: all 34 read calls used by the manager, and the writes snapshot create/delete, tags, cores/RAM, guest agent exec, reboot, live migration both ways, clone from a template, cloud-init and network settings, disk resize and extra disk, VM deletion. Not exercised yet: node reboot/shutdown (`Sys.PowerMgmt`) and GPU assignment (`VM.Config.HWType`, `Mapping.Use`, no PCI mapping on the test cluster). A missing privilege shows up in the manager as an explained 403 on the feature that needs it.

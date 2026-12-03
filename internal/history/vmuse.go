@@ -18,8 +18,11 @@ import (
 const VMUseRetention = 396 * 24 * time.Hour
 
 var (
-	// InstPattern: "u:<uuid>" for QEMU VMs, "l:<YYYY-MM-DD>" for LXC (first day of the instance).
-	InstPattern   = regexp.MustCompile(`^(u:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|l:[0-9]{4}-[0-9]{2}-[0-9]{2})$`)
+	// InstPattern: "u:<uuid>" for QEMU VMs, "l:<YYYY-MM-DD>" for LXC (first day of the instance), and
+	// "i:<uid>" for a guest with no smbios uuid that Proxmox VE 9.3 identifies with its `uid` (D161).
+	InstPattern = regexp.MustCompile(`^(u:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|l:[0-9]{4}-[0-9]{2}-[0-9]{2}|i:[a-z0-9]{20})$`)
+	// UIDPattern is the guest `uid` of Proxmox VE 9.3 (measured: 20 characters [a-z0-9], unique per cluster).
+	UIDPattern    = regexp.MustCompile(`^[a-z0-9]{20}$`)
 	vmNamePattern = regexp.MustCompile(`^[\x20-\x7e]{0,64}$`)
 )
 
@@ -30,6 +33,7 @@ type VMUseDay struct {
 	Cluster   string
 	VMID      int
 	Inst      string
+	UID       string // Proxmox VE 9.3 guest uid (D161), "" when the cluster does not report it yet
 	Kind      string // qemu | lxc
 	Name      string
 	Group     string
@@ -67,7 +71,10 @@ func (s *Store) migrateVMUse() error {
 		day TEXT NOT NULL, cluster TEXT NOT NULL, taken_at INTEGER NOT NULL, vms INTEGER NOT NULL,
 		PRIMARY KEY (day, cluster));
 	`)
-	return err
+	if err != nil {
+		return err
+	}
+	return s.addColumn("vm_use_day", "uid", "TEXT NOT NULL DEFAULT ''")
 }
 
 func pctOrUnknown(v float64) bool {
@@ -85,6 +92,8 @@ func ValidVMUse(r VMUseDay) error {
 		return errors.New("history: invalid vmid")
 	case !InstPattern.MatchString(r.Inst):
 		return errors.New("history: invalid instance")
+	case r.UID != "" && !UIDPattern.MatchString(r.UID):
+		return errors.New("history: invalid uid")
 	case r.Kind != "qemu" && r.Kind != "lxc":
 		return errors.New("history: invalid kind")
 	case !vmNamePattern.MatchString(r.Name):
@@ -127,15 +136,15 @@ func (s *Store) SaveVMUseDay(day, cluster string, rows []VMUseDay, takenAt time.
 		return err
 	}
 	st, err := tx.Prepare(`INSERT INTO vm_use_day (day, cluster, vmid, inst, kind, name, grp, node, cores, mem_bytes, disk_bytes,
-		points, step_s, cpu_avg, cpu_p95, cpu_max, mem_avg, mem_p95, mem_max, net_in, net_out, disk_read, disk_write)
-		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+		points, step_s, cpu_avg, cpu_p95, cpu_max, mem_avg, mem_p95, mem_max, net_in, net_out, disk_read, disk_write, uid)
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
 	if err != nil {
 		return err
 	}
 	defer st.Close()
 	for _, r := range rows {
 		if _, err := st.Exec(r.Day, r.Cluster, r.VMID, r.Inst, r.Kind, r.Name, r.Group, r.Node, r.Cores, r.MemBytes, r.DiskBytes,
-			r.Points, r.StepS, r.CPUAvg, r.CPUP95, r.CPUMax, r.MemAvg, r.MemP95, r.MemMax, r.NetIn, r.NetOut, r.DiskRead, r.DiskWrite); err != nil {
+			r.Points, r.StepS, r.CPUAvg, r.CPUP95, r.CPUMax, r.MemAvg, r.MemP95, r.MemMax, r.NetIn, r.NetOut, r.DiskRead, r.DiskWrite, r.UID); err != nil {
 			return err
 		}
 	}
@@ -157,8 +166,8 @@ func (s *Store) HasVMUseDay(day, cluster string) (bool, error) {
 // the collector uses it to keep an LXC instance across days (D121).
 func (s *Store) VMUseLastBefore(cluster string, vmid int, kind, day string) (VMUseDay, bool, error) {
 	var r VMUseDay
-	err := s.db.QueryRow(`SELECT day, inst, name FROM vm_use_day WHERE cluster=? AND vmid=? AND kind=? AND day<? ORDER BY day DESC LIMIT 1`,
-		cluster, vmid, kind, day).Scan(&r.Day, &r.Inst, &r.Name)
+	err := s.db.QueryRow(`SELECT day, inst, name, uid FROM vm_use_day WHERE cluster=? AND vmid=? AND kind=? AND day<? ORDER BY day DESC LIMIT 1`,
+		cluster, vmid, kind, day).Scan(&r.Day, &r.Inst, &r.Name, &r.UID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return r, false, nil
 	}
@@ -171,7 +180,7 @@ func (s *Store) VMUseDays(cluster, from, to string) ([]VMUseDay, error) {
 		return nil, errors.New("history: invalid query")
 	}
 	rows, err := s.db.Query(`SELECT day, cluster, vmid, inst, kind, name, grp, node, cores, mem_bytes, disk_bytes, points, step_s,
-		cpu_avg, cpu_p95, cpu_max, mem_avg, mem_p95, mem_max, net_in, net_out, disk_read, disk_write
+		cpu_avg, cpu_p95, cpu_max, mem_avg, mem_p95, mem_max, net_in, net_out, disk_read, disk_write, uid
 		FROM vm_use_day WHERE cluster=? AND day>=? AND day<=? ORDER BY day, vmid, inst`, cluster, from, to)
 	if err != nil {
 		return nil, err
@@ -182,7 +191,7 @@ func (s *Store) VMUseDays(cluster, from, to string) ([]VMUseDay, error) {
 		var r VMUseDay
 		if err := rows.Scan(&r.Day, &r.Cluster, &r.VMID, &r.Inst, &r.Kind, &r.Name, &r.Group, &r.Node, &r.Cores, &r.MemBytes,
 			&r.DiskBytes, &r.Points, &r.StepS, &r.CPUAvg, &r.CPUP95, &r.CPUMax, &r.MemAvg, &r.MemP95, &r.MemMax, &r.NetIn,
-			&r.NetOut, &r.DiskRead, &r.DiskWrite); err != nil {
+			&r.NetOut, &r.DiskRead, &r.DiskWrite, &r.UID); err != nil {
 			return nil, err
 		}
 		out = append(out, r)

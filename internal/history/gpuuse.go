@@ -28,6 +28,7 @@ type GPUUseDay struct {
 	Cluster     string
 	VMID        int
 	Inst        string // instance id (D121: "u:<smbios1 uuid>"); "" = row written before instances existed
+	UID         string // Proxmox VE 9.3 guest uid (D161), "" when not reported yet
 	Node        string
 	Group       string // first group of the VM (D36), "altro" when none
 	Model       string // card model as Proxmox names it (not the guest's text)
@@ -69,6 +70,14 @@ func gpuUseSchema(table string) string {
 // and the instance id (D121) enters the primary key, which SQLite can only do by rebuilding the table.
 // Old rows are kept with inst "" (the reports merge them with the VM's only instance).
 func (s *Store) migrateGPUUse() error {
+	if err := s.migrateGPUUseBase(); err != nil {
+		return err
+	}
+	// Proxmox VE 9.3 guest uid (D161): additive, empty on old rows.
+	return s.addColumn("gpu_use_day", "uid", "TEXT NOT NULL DEFAULT ''")
+}
+
+func (s *Store) migrateGPUUseBase() error {
 	var n int
 	if err := s.db.QueryRow(`SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='gpu_use_day'`).Scan(&n); err != nil {
 		return err
@@ -118,6 +127,8 @@ func ValidGPUUse(r GPUUseDay) error {
 		return errors.New("history: invalid vmid")
 	case r.Inst != "" && !InstPattern.MatchString(r.Inst):
 		return errors.New("history: invalid instance")
+	case r.UID != "" && !UIDPattern.MatchString(r.UID):
+		return errors.New("history: invalid uid")
 	case !gpuNodePattern.MatchString(r.Node):
 		return errors.New("history: invalid node")
 	case !gpuGroupPattern.MatchString(r.Group):
@@ -149,13 +160,14 @@ func (s *Store) UpsertGPUUse(rows []GPUUseDay) error {
 		return err
 	}
 	defer tx.Rollback() //nolint:errcheck // no-op after Commit
-	st, err := tx.Prepare(`INSERT INTO gpu_use_day (` + gpuUseColumns + `)
-		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	st, err := tx.Prepare(`INSERT INTO gpu_use_day (` + gpuUseColumns + `, uid)
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 		ON CONFLICT(day, cluster, vmid, inst) DO UPDATE SET node=excluded.node, grp=excluded.grp, model=excluded.model,
 		cards=excluded.cards, expected=excluded.expected, valid=excluded.valid, off=excluded.off, no_driver=excluded.no_driver,
 		driver_error=excluded.driver_error, no_data=excluded.no_data, reserved=excluded.reserved, busy_minutes=excluded.busy_minutes,
 		util_avg=excluded.util_avg, util_p95=excluded.util_p95, util_max=excluded.util_max,
-		mem_avg_pct=excluded.mem_avg_pct, mem_max_pct=excluded.mem_max_pct, temp_max=excluded.temp_max, power_avg=excluded.power_avg`)
+		mem_avg_pct=excluded.mem_avg_pct, mem_max_pct=excluded.mem_max_pct, temp_max=excluded.temp_max, power_avg=excluded.power_avg,
+		uid=excluded.uid`)
 	if err != nil {
 		return err
 	}
@@ -163,7 +175,7 @@ func (s *Store) UpsertGPUUse(rows []GPUUseDay) error {
 	for _, r := range rows {
 		if _, err := st.Exec(r.Day, r.Cluster, r.VMID, r.Inst, r.Node, r.Group, r.Model, r.Cards, r.Expected, r.Valid, r.Off,
 			r.NoDriver, r.DriverError, r.NoData, r.Reserved, r.BusyMinutes, r.UtilAvg, r.UtilP95, r.UtilMax, r.MemAvgPct, r.MemMaxPct,
-			r.TempMax, r.PowerAvg); err != nil {
+			r.TempMax, r.PowerAvg, r.UID); err != nil {
 			return err
 		}
 	}
@@ -175,7 +187,7 @@ func (s *Store) GPUUseDays(cluster, from, to string) ([]GPUUseDay, error) {
 	if !dayPattern.MatchString(from) || !dayPattern.MatchString(to) || !labelPattern.MatchString(cluster) {
 		return nil, errors.New("history: invalid query")
 	}
-	rows, err := s.db.Query(`SELECT `+gpuUseColumns+`
+	rows, err := s.db.Query(`SELECT `+gpuUseColumns+`, uid
 		FROM gpu_use_day WHERE cluster=? AND day>=? AND day<=? ORDER BY day, vmid, inst`, cluster, from, to)
 	if err != nil {
 		return nil, err
@@ -186,7 +198,7 @@ func (s *Store) GPUUseDays(cluster, from, to string) ([]GPUUseDay, error) {
 		var r GPUUseDay
 		if err := rows.Scan(&r.Day, &r.Cluster, &r.VMID, &r.Inst, &r.Node, &r.Group, &r.Model, &r.Cards, &r.Expected, &r.Valid, &r.Off,
 			&r.NoDriver, &r.DriverError, &r.NoData, &r.Reserved, &r.BusyMinutes, &r.UtilAvg, &r.UtilP95, &r.UtilMax, &r.MemAvgPct,
-			&r.MemMaxPct, &r.TempMax, &r.PowerAvg); err != nil {
+			&r.MemMaxPct, &r.TempMax, &r.PowerAvg, &r.UID); err != nil {
 			return nil, err
 		}
 		out = append(out, r)
