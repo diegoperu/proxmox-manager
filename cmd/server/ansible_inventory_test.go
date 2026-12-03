@@ -54,6 +54,32 @@ const empty=AnsibleInv.build([vm(1,'x',{ip:'1.2.3'})],opts);
 assert.equal(empty.exported,0); assert.equal(empty.skipped,1); assert(!empty.yaml.includes('  children:'));
 const collision=AnsibleInv.build([vm(1,'a'),vm(2,'a'),vm(3,'a-1')],opts);
 assert.equal(new Set(collision.yaml.split('\n').filter(s=>/^    ".*":$/.test(s))).size,3);
+const storageOpts={...opts,storages:[{storage:'Shared.Store',shared:1},{storage:'local-lvm',shared:0},{storage:'constructor',shared:true},{storage:'__proto__',shared:1},null,{storage:'bad \"\n'}]};
+const storageData=[vm(101,'shared',{boot_storage:'Shared.Store'}),vm(102,'local',{boot_storage:'local-lvm',node:'NODE_1'}),vm(103,'container',{type:'lxc',boot_storage:'local-lvm'}),vm(104,'missing'),vm(105,'unlisted',{boot_storage:'absent'}),vm(106,'proto',{boot_storage:'__proto__'}),vm(107,'constructor',{boot_storage:'constructor'}),vm(108,'invalid',{boot_storage:'bad \"\n'})];
+const storageResult=AnsibleInv.build(storageData,storageOpts);
+assert.equal(storageResult.exported,8); assert.equal(storageResult.unknownStorage,4);
+const hostBlock=(yaml,name)=>yaml.split('    "'+name+'":\n')[1].split('    "')[0].split('  children:')[0];
+assert(hostBlock(storageResult.yaml,'shared').includes('      pmgr_storage: "shared.store"\n      pmgr_storage_shared: true\n      infra_storage_domain: "calcolo-0-shared.store"\n      infra_host_kind: vm\n      infra_site: "calcolo-0"'));
+assert(hostBlock(storageResult.yaml,'local').includes('infra_storage_domain: "calcolo-0-node_1"'));
+assert(hostBlock(storageResult.yaml,'container').includes('infra_host_kind: lxc'));
+assert(hostBlock(storageResult.yaml,'constructor').includes('pmgr_storage_shared: true'));
+assert(hostBlock(storageResult.yaml,'proto').includes('pmgr_storage: "unknown"'));
+assert.equal(AnsibleInv.build(storageData,{...storageOpts,storages:null}).unknownStorage,8);
+const longSlug='a'.repeat(40)+'-12345';
+const longOpts={...opts,slug:longSlug,storages:[{storage:'a'.repeat(63),shared:true},{storage:'a'.repeat(62)+'b',shared:true}]};
+const longResult=AnsibleInv.build([vm(201,'long1',{boot_storage:'a'.repeat(63)}),vm(202,'long2',{boot_storage:'a'.repeat(62)+'b'})],longOpts);
+const domains=[...longResult.yaml.matchAll(/infra_storage_domain: "([^"\n]+)"/g)].map(m=>m[1]);
+assert.equal(domains.length,2);assert.notEqual(domains[0],domains[1]);assert.equal(longResult.yaml,AnsibleInv.build([vm(201,'long1',{boot_storage:'a'.repeat(63)}),vm(202,'long2',{boot_storage:'a'.repeat(62)+'b'})],longOpts).yaml);
+assert(longResult.yaml.includes('infra_site: "'+AnsibleInv.limit(longSlug,40)+'"'));
+for(const yaml of [storageResult.yaml,longResult.yaml,AnsibleInv.build(storageData,{...opts,storages:null}).yaml]){
+  for(const line of yaml.split('\n')){
+    let m=line.match(/^      (pmgr_storage|infra_storage_domain): "(.*)"$/);if(m)assert.match(m[2],/^[a-z0-9][a-z0-9._-]{0,62}$/);
+    m=line.match(/^      infra_site: "(.*)"$/);if(m)assert.match(m[1],/^[a-z0-9][a-z0-9-]{0,39}$/);
+    if(line.includes('infra_host_kind:'))assert.match(line,/^      infra_host_kind: (vm|lxc)$/);
+    if(line.includes('pmgr_storage_shared:'))assert.match(line,/^      pmgr_storage_shared: (true|false)$/);
+  }
+}
+
 `
 	cmd := exec.Command(node, "-e", text[start:finish]+driver)
 	if out, err := cmd.CombinedOutput(); err != nil {

@@ -6453,11 +6453,20 @@ const AnsibleInv={
     }
     return `inventory-${own}.yml`;
   },
-  build(vms,{label,idx,slug,now}){
+  // FNV-1a suffix avoids merging distinct domains by plain truncation.
+  hash(value){let h=0x811c9dc5;for(let i=0;i<value.length;i++)h=Math.imul(h^value.charCodeAt(i),0x01000193);return (h>>>0).toString(16).padStart(8,'0');},
+  clean(value){return value.toLowerCase().replace(/[^a-z0-9._-]/g,'-').replace(/^[^a-z0-9]+/,'');},
+  limit(value,max){return value.length>max?value.slice(0,max-9)+'-'+this.hash(value):value;},
+  build(vms,{label,idx,slug,now,storages}){
     const safeSlug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)?slug:`cluster${Number.isSafeInteger(idx)&&idx>=0?idx:0}`;
     const comment=(typeof label==='string'?label:'').replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g,'').slice(0,80);
     const lines=['# Inventory Ansible generato da ProxmoxManager',`# Cluster: ${comment}`,`# Solo VM e container in esecuzione, generato il ${now.toISOString()}`,'all:','  hosts:'];
-    let skipped=0;
+    let skipped=0,unknownStorage=0;
+    const storageMap=new Map();
+    if(Array.isArray(storages))for(const item of storages){
+      if(item&&typeof item==='object'&&typeof item.storage==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(item.storage))storageMap.set(item.storage,item.shared===1||item.shared===true);
+    }
+    const site=this.limit(safeSlug,40);
     const hosts=[];
     for(const v of vms){
       if(!v||v.status!=='running'||v.template===1||v.template==='1'||/template/i.test(typeof v.name==='string'?v.name:''))continue;
@@ -6481,7 +6490,15 @@ const AnsibleInv={
       h.alias=name;seen.add(name);
     }
     hosts.sort((a,b)=>a.alias<b.alias?-1:a.alias>b.alias?1:0);
-    for(const h of hosts)lines.push(`    "${h.alias}":`,`      ansible_host: ${h.v.ip}`,`      pmgr_vmid: ${h.v.vmid}`,`      pmgr_node: "${h.v.node}"`,`      pmgr_type: ${h.v.type}`,`      pmgr_cluster: "${safeSlug}"`);
+    for(const h of hosts){
+      const id=h.v.boot_storage;
+      const determined=typeof id==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id)&&storageMap.has(id);
+      if(!determined)unknownStorage++;
+      const shared=determined&&storageMap.get(id);
+      const storage=determined?this.limit(this.clean(id),63):'unknown';
+      const domain=this.limit(this.clean(`${safeSlug}-${determined?(shared?id:h.v.node):'unknown'}`),63);
+      lines.push(`    "${h.alias}":`,`      ansible_host: ${h.v.ip}`,`      pmgr_vmid: ${h.v.vmid}`,`      pmgr_node: "${h.v.node}"`,`      pmgr_type: ${h.v.type}`,`      pmgr_cluster: "${safeSlug}"`,`      pmgr_storage: "${storage}"`,`      pmgr_storage_shared: ${shared}`,`      infra_storage_domain: "${domain}"`,`      infra_host_kind: ${h.v.type==='qemu'?'vm':'lxc'}`,`      infra_site: "${site}"`);
+    }
     if(hosts.length){
       lines.push('  children:',`    cluster_${safeSlug.replace(/-/g,'_')}:`,'      hosts:');
       for(const h of hosts)lines.push(`        "${h.alias}": {}`);
@@ -6492,7 +6509,7 @@ const AnsibleInv={
         for(const alias of groups.get(g))lines.push(`        "${alias}": {}`);
       }
     }
-    return {yaml:lines.join('\n')+'\n',exported:hosts.length,skipped};
+    return {yaml:lines.join('\n')+'\n',exported:hosts.length,skipped,unknownStorage};
   }
 };
 // pmgr:ansible-inventory:end
@@ -6656,12 +6673,15 @@ const VMs=(()=>{
         if(ClusterMgr.current!==idx||all!==list)throw new Error('La lista o il cluster sono cambiati');
         if(running.some(v=>v.type==='qemu'&&!v.ip))await loadAgentIps();
         if(ClusterMgr.current!==idx||all!==list)throw new Error('La lista o il cluster sono cambiati');
+        let storages=null;
+        try{const data=await api('/storage',{quiet:true});if(Array.isArray(data))storages=data;}catch(e){storages=null;}
+        if(ClusterMgr.current!==idx||all!==list)throw new Error('La lista o il cluster sono cambiati');
         const name=AnsibleInv.fileName(label,idx,ClusterMgr.clusters);
         const slug=name.slice('inventory-'.length,-'.yml'.length);
-        const result=AnsibleInv.build(list,{label,idx,slug,now:new Date()});
+        const result=AnsibleInv.build(list,{label,idx,slug,now:new Date(),storages});
         if(!result.exported){toast('Nessuna VM in esecuzione da esportare','info');return;}
         Reports.download(new Blob([result.yaml],{type:'text/yaml;charset=utf-8'}),name);
-        toast(`Esportate ${result.exported} VM in esecuzione (${result.skipped} senza IP saltate)`,'ok');
+        toast(`Esportate ${result.exported} VM in esecuzione (${result.skipped} senza IP saltate)${result.unknownStorage?` · ${result.unknownStorage} con storage sconosciuto`:''}${storages===null?' · impossibile leggere le definizioni degli storage':''}`,'ok');
       }catch(e){toast('Esportazione inventario non riuscita: '+e.message,'err');}
       finally{button.disabled=false;}
     },
