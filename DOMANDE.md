@@ -1853,3 +1853,75 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Opzioni**: (1) A) il server aggiunge `boot_storage` a ogni VM/container in `GetAllVMs` (config gia' letta, nessuna chiamata in piu') e la pagina legge `/api/storage` solo al clic su "Inventory Ansible" per il flag `shared`; B) il server calcola anche `shared` (una lettura di `/storage` in piu' a ogni `GetAllVMs`). (2) A) troncare a 54 caratteri e aggiungere `-` + 8 esadecimali dell'hash del valore completo (unico e stabile); B) troncare a 63 senza hash. (3) A) si'; B) altro prefisso concordato con NIS2.
 **Suggerimento**: 1A, 2A, 3A. Nessun privilegio nuovo del token: bastano `VM.Audit` e `Datastore.Audit`, gia' nel ruolo `PMGRManager`.
 **Risposta utente**: tutto come suggerito: 1A, 2A, 3A (2026-12-03)
+
+### D188 — IPMI: come si parla con il BMC
+**Stato**: APERTA
+**Bloccante**: sì
+**Domanda**: il manager deve usare `ipmitool` (programma esterno) o una libreria Go?
+**Perché conta**: `ipmitool` va installato sulla macchina del manager (dipendenza di deploy, da aggiungere a `deploy/install.sh`) e lanciato con `os/exec`; una libreria Go e' una dipendenza nuova da approvare (§1.1) e il binario resta statico.
+**Opzioni**: A) `ipmitool` via `os/exec`, solo argomenti a lista, `-I lanplus`, password mai in argv (variabile `IPMI_PASSWORD` con `-E`, ambiente minimo), timeout 15 s, output ripulito e limitato; B) libreria Go (es. `bougou/go-ipmi`), nessun programma esterno; C) Redfish (HTTPS) dove il BMC lo supporta, IPMI solo di ripiego.
+**Suggerimento**: A: e' quello che hai indicato, e' lo standard dei BMC, lo strumento e' gia' sulla postazione per provarlo; una libreria nuova da approvare e Redfish sono rinviabili.
+**Risposta utente**:
+
+### D189 — IPMI: dove si salvano le credenziali
+**Stato**: APERTA
+**Bloccante**: sì
+**Domanda**: dove vive la password dell'utente IPMI?
+**Perché conta**: `config.json` oggi ha i token Proxmox in chiaro (0600). Una password BMC e' piu' pericolosa di un token: con privilegio sufficiente comanda l'hardware anche con Proxmox spento. Non deve mai arrivare al browser ne' ai log.
+**Opzioni**: A) cifrata in `config.json` con la chiave `auth.key` gia' usata per i segreti TOTP (AES-256-GCM), mai restituita dalle API (solo "impostata si'/no"), sostituibile ma non leggibile; B) in chiaro in `config.json` come i token; C) file separato 0600 in `ipmi/` accanto a `config.json`, cifrato come A.
+**Suggerimento**: A: stessa chiave e stesso meccanismo gia' revisionati; chi copia `config.json` senza `auth.key` non ottiene le password.
+**Risposta utente**:
+
+### D190 — IPMI: granularita' delle credenziali
+**Stato**: APERTA
+**Bloccante**: sì
+**Domanda**: un utente IPMI per nodo o uno per cluster con solo l'indirizzo del BMC per nodo?
+**Perché conta**: sui server dello stesso lotto il BMC ha di solito lo stesso utente; un utente per cluster riduce il lavoro ma una password compromessa vale per tutti i nodi. Nodi senza BMC (la scheda ARM) devono poter restare senza.
+**Opzioni**: A) per cluster: utente e password uniche, piu' indirizzo BMC per nodo (vuoto = nodo senza IPMI), con la possibilita' di un'eccezione per nodo; B) tutto per nodo (indirizzo, utente, password).
+**Suggerimento**: A con eccezione per nodo.
+**Risposta utente**:
+
+### D191 — IPMI: privilegio dell'utente sul BMC
+**Stato**: APERTA
+**Bloccante**: sì
+**Domanda**: con quale privilegio si crea l'utente sul BMC?
+**Perché conta**: "credenziali limitate": il livello `OPERATOR` di IPMI permette stato, sensori, log eventi e controllo dell'alimentazione (`chassis power on|off|cycle|soft`), ma non cambia utenti ne' configurazione del BMC. `USER` legge soltanto. `ADMINISTRATOR` non serve e non va usato. Il manager non crea l'utente: lo crea l'amministratore sul BMC (la pagina mostrera' i comandi `ipmitool user ...` compilati, come per `pveum`).
+**Opzioni**: A) `OPERATOR`; B) due utenti: `USER` per lo stato (tutti i ruoli) e `OPERATOR` per l'alimentazione (solo azioni).
+**Suggerimento**: A (un solo utente); la separazione per ruolo si fa nel manager (D193), non sul BMC. Solo `lanplus` con cipher suite 17 o 3, mai IPMI 1.5 ne' cipher 0.
+**Risposta utente**:
+
+### D192 — IPMI: quali operazioni
+**Stato**: APERTA
+**Bloccante**: sì
+**Domanda**: oltre a stato e riaccensione, cosa fa il manager, e cosa sono i "casi critici" per lo spegnimento forzato?
+**Perché conta**: `chassis power off` e' uno spegnimento brusco: le VM del nodo muoiono, un OSD Ceph cade, l'HA fa partire il recupero. Lo spegnimento ordinato resta quello di Proxmox (gia' presente).
+**Opzioni**: lettura: A) solo `chassis power status`; B) piu' sensori (temperature, ventole, alimentatori) e ultimi eventi del log (SEL). Azioni: C) accensione; D) spegnimento forzato (`power off`); E) riavvio hardware (`power cycle`) e `soft` ACPI (non in v1). Casi critici dello spegnimento forzato: F) sempre disponibile all'amministratore, con conferma; G) disponibile solo se Proxmox vede il nodo non raggiungibile o se un sensore e' oltre soglia critica, altrimenti nascosto.
+**Suggerimento**: B, C, D con F: conferma di pericolo con il nome del nodo da digitare + TOTP, elenco di cio' che si ferma (VM accese, OSD Ceph, HA) mostrato prima, riga nel registro. `power cycle` e `soft` rinviati.
+**Risposta utente**:
+
+### D193 — IPMI: chi puo' fare cosa
+**Stato**: APERTA
+**Bloccante**: no
+**Domanda**: ruoli per le operazioni IPMI.
+**Perché conta**: oggi riavvio e spegnimento di un nodo da Proxmox sono per amministratori con TOTP.
+**Opzioni**: A) configurazione e spegnimento forzato = Amministratore (spegnimento con TOTP); accensione = Amministratore con TOTP; stato e sensori = Operatore; B) accensione = Operatore senza TOTP; C) stato visibile anche al Lettore.
+**Suggerimento**: A: accendere un server e' reversibile ma consuma e puo' avviare un nodo spento di proposito; lo stato resta agli Operatori (mostra il BMC e i sensori, non vale per i Lettori).
+**Risposta utente**:
+
+### D194 — IPMI: rete, indirizzi e SSRF
+**Stato**: APERTA
+**Bloccante**: no
+**Domanda**: il manager raggiunge la rete dei BMC (UDP 623)? Dalla postazione e dalla Debian di management?
+**Perché conta**: i BMC sono di solito su una rete di gestione separata: se non e' raggiungibile la funzione non serve. Lato sicurezza l'indirizzo viene solo dalla configurazione dell'amministratore (mai dalle richieste di azione, che indicano solo il nodo), validato come IPv4/IPv6 letterale o nome DNS, rifiutando loopback, link-local (169.254.x.x, metadati) e multicast.
+**Opzioni**: A) indirizzi solo da configurazione e azioni per nome del nodo, con la validazione sopra; B) in piu' un controllo "il BMC risponde" al salvataggio.
+**Suggerimento**: A + B (prova di collegamento in sola lettura, `chassis power status`, prima di salvare).
+**Risposta utente**:
+
+### D195 — IPMI: prove reali
+**Stato**: APERTA
+**Bloccante**: sì
+**Domanda**: su quali nodi c'e' un BMC raggiungibile (CALCOLO, HOSTING, Magi?), di che marca (iDRAC, iLO, Supermicro...), e quale nodo si puo' usare per provare accensione e spegnimento forzato davvero?
+**Perché conta**: il comportamento di cipher suite, privilegi e `power off` cambia da un BMC all'altro e non si indovina; un nodo di prova libero (Magi) e' l'unico su cui spegnere con la forza senza danni.
+**Opzioni**: A) prova di sola lettura sui BMC di produzione + prova di accensione/spegnimento solo su un nodo di Magi; B) solo sola lettura ovunque, scritture mai provate (da dichiarare).
+**Suggerimento**: A, con il tuo via esplicito per ogni scrittura.
+**Risposta utente**:
