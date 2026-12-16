@@ -2027,3 +2027,13 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Opzioni**: A) senza codice si risponde `step_up` senza chiamare `StepUp` (un codice sbagliato continua a contare), con test; B) lasciare com'è.
 **Suggerimento**: A, con Opus (codice di autenticazione), in un ramo a parte da `main`.
 **Risposta utente**:
+
+### D207 — Spegnimento o riavvio di più nodi: un codice TOTP per nodo e ordine sbagliato
+**Stato**: APERTA
+**Bloccante**: no (ma il difetto è in servizio)
+**Domanda**: Sostituisco il ciclo di richieste della pagina con una sola richiesta per tutti i nodi scelti?
+**Perché conta**: segnalato dall'utente su Magi (2026-12-09). La pagina manda una richiesta per nodo (`Nodes.exec`) e il server chiede un codice TOTP nuovo per ciascuna: N nodi = N codici, con l'attesa tra l'uno e l'altro (e ogni richiesta senza codice conta come fallimento, D206). Intanto il primo nodo si spegne: dal registro `magi-node-1` ha accettato il comando alle 10:03:14, `magi-node-3` ha risposto 502 alle 10:04:10, per `magi-node-2` non c'è nessuna riga. L'indirizzo del cluster nel manager è quello di `magi-node-1`: spento quello, i comandi per gli altri non passano più.
+**Opzioni**: A) una sola richiesta `{cmd, nodi}` con un solo codice TOTP: il server invia i comandi tutti insieme, il nodo usato dal manager per ultimo, esito per nodo e una riga di registro per nodo; B) finestra di validità del codice per alcuni secondi (più debole, lascia il problema dell'ordine).
+**Suggerimento**: A, con Opus, insieme a D206 (stesso codice di autorizzazione). Vale anche per un futuro "accendi tutti" via IPMI, oggi fuori scope.
+**Ripiego intanto**: spuntare i nodi uno per uno lasciando per ultimo quello dell'indirizzo del cluster.
+**Risposta utente**:
