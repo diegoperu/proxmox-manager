@@ -151,18 +151,24 @@ func TestIPMIOnAllUI(t *testing.T) {
 (async()=>{
  const list={installed:true,nodes:[{node:'n1',confirmed:true},{node:'n2',confirmed:true},{node:'n3',confirmed:false}]};
  for(const role of ['operator','admin']){Auth.role=role;IPMI.lists.set(0,list);get('ipmi-power')._html='';IPMI.render();assert.equal(get('ipmi-power').innerHTML.includes('Accendi tutti'),role==='admin');}
- Auth.role='operator';confirmation=null;IPMI.onAll();assert.equal(confirmation,null);Auth.role='admin';
- IPMI.onAll();assert.equal(confirmation.level,'safe');assert(confirmation.lines.includes('n2'));assert(!confirmation.lines.includes('n3'));assert(confirmation.lines.some(x=>x.includes('Esclusi')));
+ Auth.role='operator';confirmation=null;await IPMI.onAll();assert.equal(confirmation,null);Auth.role='admin';
+ await IPMI.onAll();assert.equal(confirmation.level,'safe');assert(confirmation.lines.includes('n2'));assert(!confirmation.lines.includes('n3'));assert(confirmation.lines.some(x=>x.includes('Esclusi')));
  // Cluster changed after the dialog opened: nothing is sent.
  ClusterMgr.current=1;calls=[];await confirmAction();assert.equal(calls.length,0);ClusterMgr.current=0;
- api=async(path,options)=>{calls.push({path,options});const e=new Error('Cluster muto');e.status=409;e.body={reason:'ack_required'};throw e;};
- IPMI.onAll();await confirmAction();assert.equal(calls.length,1);assert.equal(calls[0].path,'/ipmi/on?cluster=0');assert.deepEqual(JSON.parse(calls[0].options.body),{nodes:['n1','n2'],ack:[]});
+ api=async(path,options)=>{calls.push({path,options});if(!options.method)return [];const e=new Error('Cluster muto');e.status=409;e.body={reason:'ack_required'};throw e;};
+ await IPMI.onAll();calls=[];await confirmAction();assert.equal(calls.length,1);assert.equal(calls[0].path,'/ipmi/on?cluster=0');assert.deepEqual(JSON.parse(calls[0].options.body),{nodes:['n1','n2'],ack:[]});
  assert.equal(confirmation.level,'warn');assert(confirmation.lines.includes('Cluster muto'));
  IPMI.states.set('0/n1',{data:{power:{on:false},identity:'ok'}});
  api=async(path,options)=>{calls.push({path,options});return {results:[{node:'n1',status:'on',message:''},{node:'n2',status:'identity_changed',message:''}]};};
- await confirmAction();assert.deepEqual(JSON.parse(calls[1].options.body).ack,['cluster_unreadable']);
+ await confirmAction();assert.deepEqual(JSON.parse(calls.at(-1).options.body).ack,['cluster_unreadable']);
  assert(toasts.at(-1).includes('1 avviati')&&toasts.at(-1).includes('n2'));assert(!IPMI.states.has('0/n1'));assert(IPMI.states.get('0/n2').error.includes('altro server'));assert(!IPMI.pending.size);
- api=async()=>{const e=new Error('x');e.network=true;throw e;};IPMI.onAll();await confirmAction();assert(toasts.at(-1).includes('Esito sconosciuto'));
+ api=async(path,options)=>{if(!options.method)return [];const e=new Error('x');e.network=true;throw e;};await IPMI.onAll();await confirmAction();assert(toasts.at(-1).includes('Esito sconosciuto'));
+ // Cluster off: known before the dialog, so one request and one TOTP code.
+ api=async(path,options)=>{calls.push({path,options});if(!options.method)throw new Error('Proxy non raggiungibile');return {results:[]};};
+ calls=[];await IPMI.onAll();assert.equal(confirmation.level,'warn');assert(confirmation.lines[0].includes('non risponde'));assert(!IPMI.pending.size);
+ await confirmAction();const posts=calls.filter(x=>x.options.method==='POST');assert.equal(posts.length,1);assert.deepEqual(JSON.parse(posts[0].options.body).ack,['cluster_unreadable']);
+ IPMI.states.set('0/n1',{data:{confirmed:true,identity:'ok',power:{on:false}}});calls=[];await IPMI.on('n1');assert.equal(confirmation.level,'warn');await confirmAction();await new Promise(r=>setImmediate(r));
+ assert.deepEqual(JSON.parse(calls.filter(x=>x.options.method==='POST')[0].options.body),{ack:['cluster_unreadable']});
 })().catch(e=>{console.error(e);process.exitCode=1;});
 `)
 }

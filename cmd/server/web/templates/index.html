@@ -6309,7 +6309,7 @@ const IPMI={
   render(){
     const box=document.getElementById('ipmi-power'),idx=ClusterMgr.current,d=this.lists.get(idx);box.hidden=!this.allowed()||!d?.nodes?.length;if(box.hidden)return;
     const all=this.confirmed(idx),busyAll=this.pending.has(this.key(idx,'*'));
-    const action=this.allowed(true)&&all.length>1?`<button type="button" class="btn bg2 sm" data-min-role="admin" onclick="IPMI.onAll()" ${busyAll?'disabled':''}>${busyAll?'Accensione in corso…':'Accendi tutti'}</button>`:'';
+    const action=this.allowed(true)&&all.length>1?`<button type="button" class="btn bg2 sm" data-min-role="admin" onclick="IPMI.onAll()" ${busyAll?'disabled':''}>${busyAll?'Attendi…':'Accendi tutti'}</button>`:'';
     const html=this.panel((!d.installed?'<p>ipmitool non installato sul manager. Installa con <code>apt install ipmitool</code>.</p>':'')+'<div class="ipmi-grid">'+d.nodes.map(n=>{
       const key=this.key(idx,n.node),r=this.states.get(key)||{},s=r.data,busy=this.pending.has(key),reason=!n.confirmed?'Seriale non confermato':!s?'Leggi prima lo stato':s.identity!=='ok'?'Identità non verificata: '+s.identity:'';
       const btn=(text,action,disabled=false,extra='')=>`<button type="button" class="btn bg2 sm ${extra}" onclick="IPMI.${action}(${js(n.node)})" ${busy||disabled?'disabled':''}>${text}</button>`;
@@ -6326,15 +6326,33 @@ const IPMI={
     finally{this.pending.delete(key);if(c.valid())this.render();}
   },
   eligible(node){const d=this.states.get(this.key(ClusterMgr.current,node))?.data;return this.allowed(true)&&d?.confirmed&&d.identity==='ok'&&!this.pending.has(this.key(ClusterMgr.current,node));},
+  // With the cluster off the server asks to accept it (D205): find out before the TOTP code, not after it.
+  async silentCluster(c){
+    try{await api(`/nodes?cluster=${c.idx}`,{isCurrent:c.valid,quiet:true,timeoutMs:8000});return false;}
+    catch{return true;}
+  },
+  silentText:'Il cluster non risponde: non si può sapere se ne fa ancora parte ogni nodo. Un nodo rimosso dal cluster non va riacceso sulla stessa rete.',
   async on(node,ack=[],serverText=''){
     if(!this.eligible(node))return;const c=this.context('nodes');
+    if(!ack.length){
+      const key=this.key(c.idx,node);this.pending.add(key);this.render();
+      const silent=await this.silentCluster(c);this.pending.delete(key);
+      if(!c.valid())return;this.render();if(!this.eligible(node))return;
+      if(silent){ack=['cluster_unreadable'];serverText=this.silentText;}
+    }
     askConfirm({title:`Accendere ${node}?`,lines:serverText?[serverText]:[],level:serverText?'warn':'safe',minRole:'admin',okLabel:'Accendi'},()=>{if(c.valid()&&this.eligible(node))this.send(node,'on',{ack},c);});
   },
   confirmed(idx){return (this.lists.get(idx)?.nodes||[]).filter(n=>n.confirmed).map(n=>n.node);},
   // One request and one TOTP code for every node with a confirmed serial number; the server skips those already on.
-  onAll(ack=[],serverText=''){
-    const c=this.context('nodes'),nodes=this.confirmed(c.idx);
-    if(!this.allowed(true)||nodes.length<2||this.pending.has(this.key(c.idx,'*')))return;
+  async onAll(ack=[],serverText=''){
+    const c=this.context('nodes'),nodes=this.confirmed(c.idx),all=this.key(c.idx,'*');
+    if(!this.allowed(true)||nodes.length<2||this.pending.has(all))return;
+    if(!ack.length){
+      this.pending.add(all);this.render();
+      const silent=await this.silentCluster(c);this.pending.delete(all);
+      if(!c.valid())return;this.render();
+      if(silent){ack=['cluster_unreadable'];serverText=this.silentText;}
+    }
     const skipped=(this.lists.get(c.idx)?.nodes||[]).length-nodes.length;
     askConfirm({title:`Accendere ${nodes.length} nodi?`,lines:[...(serverText?[serverText]:[]),'I nodi già accesi vengono saltati.',...(skipped?[`Esclusi perché senza numero di serie confermato: ${skipped}.`]:[]),...nodes],level:serverText?'warn':'safe',minRole:'admin',okLabel:'Accendi tutti'},()=>c.valid()?this.sendAll(nodes,ack,c):undefined);
   },
