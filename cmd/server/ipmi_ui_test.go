@@ -145,3 +145,24 @@ global.fetch=async(path,options)=>{requests.push({path,options});return {status:
 })().catch(e=>{console.error(e);process.exitCode=1;});
 `)
 }
+
+func TestIPMIOnAllUI(t *testing.T) {
+	runAuthUI(t, ipmiSetup+authUISource(t, "// pmgr:ipmi-ui:begin", "// pmgr:ipmi-ui:end")+`
+(async()=>{
+ const list={installed:true,nodes:[{node:'n1',confirmed:true},{node:'n2',confirmed:true},{node:'n3',confirmed:false}]};
+ for(const role of ['operator','admin']){Auth.role=role;IPMI.lists.set(0,list);get('ipmi-power')._html='';IPMI.render();assert.equal(get('ipmi-power').innerHTML.includes('Accendi tutti'),role==='admin');}
+ Auth.role='operator';confirmation=null;IPMI.onAll();assert.equal(confirmation,null);Auth.role='admin';
+ IPMI.onAll();assert.equal(confirmation.level,'safe');assert(confirmation.lines.includes('n2'));assert(!confirmation.lines.includes('n3'));assert(confirmation.lines.some(x=>x.includes('Esclusi')));
+ // Cluster changed after the dialog opened: nothing is sent.
+ ClusterMgr.current=1;calls=[];await confirmAction();assert.equal(calls.length,0);ClusterMgr.current=0;
+ api=async(path,options)=>{calls.push({path,options});const e=new Error('Cluster muto');e.status=409;e.body={reason:'ack_required'};throw e;};
+ IPMI.onAll();await confirmAction();assert.equal(calls.length,1);assert.equal(calls[0].path,'/ipmi/on?cluster=0');assert.deepEqual(JSON.parse(calls[0].options.body),{nodes:['n1','n2'],ack:[]});
+ assert.equal(confirmation.level,'warn');assert(confirmation.lines.includes('Cluster muto'));
+ IPMI.states.set('0/n1',{data:{power:{on:false},identity:'ok'}});
+ api=async(path,options)=>{calls.push({path,options});return {results:[{node:'n1',status:'on',message:''},{node:'n2',status:'identity_changed',message:''}]};};
+ await confirmAction();assert.deepEqual(JSON.parse(calls[1].options.body).ack,['cluster_unreadable']);
+ assert(toasts.at(-1).includes('1 avviati')&&toasts.at(-1).includes('n2'));assert(!IPMI.states.has('0/n1'));assert(IPMI.states.get('0/n2').error.includes('altro server'));assert(!IPMI.pending.size);
+ api=async()=>{const e=new Error('x');e.network=true;throw e;};IPMI.onAll();await confirmAction();assert(toasts.at(-1).includes('Esito sconosciuto'));
+})().catch(e=>{console.error(e);process.exitCode=1;});
+`)
+}

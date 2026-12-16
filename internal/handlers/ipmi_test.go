@@ -182,6 +182,7 @@ func newIPMIBench(t *testing.T) *ipmiBench {
 	r.Get("/nodes/{node}/ipmi/impact", b.h.GetIPMIImpact)
 	r.Post("/nodes/{node}/ipmi/on", b.h.PostIPMIOn)
 	r.Post("/nodes/{node}/ipmi/off", b.h.PostIPMIOff)
+	r.Post("/ipmi/on", b.h.PostIPMIOnAll)
 	b.router = r
 	return b
 }
@@ -676,5 +677,76 @@ func TestIPMIImpact(t *testing.T) {
 	single["ceph"] = "ERR proxmox 500: binary not installed"
 	if i := buildIPMIImpact(single, "", "n2"); i.Quorum != nil || codes(i) != "" {
 		t.Errorf("single node: %+v", i)
+	}
+}
+
+// ── several nodes ───────────────────────────────────────────────────────────
+
+func onAllStatuses(t *testing.T, w *httptest.ResponseRecorder) string {
+	t.Helper()
+	var v struct {
+		Results []struct{ Node, Status string }
+	}
+	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &v) != nil {
+		t.Fatalf("%d %s", w.Code, w.Body)
+	}
+	out := []string{}
+	for _, r := range v.Results {
+		out = append(out, r.Node+":"+r.Status)
+	}
+	return strings.Join(out, " ")
+}
+
+func TestIPMIOnAll(t *testing.T) {
+	b := newIPMIBench(t)
+	b.configure(t)
+	srv := b.bmc.servers
+	srv["203.0.113.1"].on, srv["203.0.113.3"].on = false, false
+	// n1 off, n2 already on, n3 without a confirmed serial number.
+	if got := onAllStatuses(t, b.do("POST", "/ipmi/on", `{"nodes":["n1","n2","n3"]}`)); got != "n1:on n2:already_on n3:not_confirmed" {
+		t.Error(got)
+	}
+	if got := strings.Join(b.bmc.commands, ","); got != "on 203.0.113.1" {
+		t.Errorf("commands: %s", got)
+	}
+	// Whole cluster off: one acknowledgement; a wrong server and a silent BMC do not stop the others.
+	b.bmc.commands = nil
+	b.h.impactAPI = fakeCluster{}
+	srv["203.0.113.1"].on, srv["203.0.113.2"].on, srv["203.0.113.2"].serial = false, false, "ZZZ999"
+	if w := b.do("POST", "/ipmi/on", `{"nodes":["n1","n2"]}`); w.Code != 409 || reasonOf(w) != "ack_required" || len(b.bmc.commands) != 0 {
+		t.Errorf("%d %s %v", w.Code, w.Body, b.bmc.commands)
+	}
+	if got := onAllStatuses(t, b.do("POST", "/ipmi/on", `{"nodes":["n1","n2"],"ack":["cluster_unreadable"]}`)); got != "n1:on n2:identity_changed" {
+		t.Error(got)
+	}
+	if got := strings.Join(b.bmc.commands, ","); got != "on 203.0.113.1" {
+		t.Errorf("commands: %s", got)
+	}
+	// A node removed from the cluster stays off.
+	b.bmc.commands = nil
+	srv["203.0.113.1"].on, srv["203.0.113.2"].serial = false, "BBB222"
+	b.h.impactAPI = fakeCluster{"status": `[{"type":"node","name":"n1","ip":"192.0.2.1","online":1}]`}
+	if got := onAllStatuses(t, b.do("POST", "/ipmi/on", `{"nodes":["n1","n2"]}`)); got != "n1:on n2:not_member" || len(b.bmc.commands) != 1 {
+		t.Error(got, b.bmc.commands)
+	}
+}
+
+func TestIPMIOnAllRefusesBadRequests(t *testing.T) {
+	b := newIPMIBench(t)
+	b.configure(t)
+	for body, code := range map[string]int{`{}`: 400, `{"nodes":[]}`: 400, `{"nodes":["n1","n1"]}`: 400, `{"nodes":["../n1"]}`: 400,
+		`{"nodes":["n1"],"off":true}`: 400, `{"nodes":["n1","n9"]}`: 404} {
+		if w := b.do("POST", "/ipmi/on", body); w.Code != code {
+			t.Errorf("%s: %d %s", body, w.Code, w.Body)
+		}
+	}
+	lock := b.h.ipmi.powerLock(0)
+	lock.Lock()
+	defer lock.Unlock()
+	if w := b.do("POST", "/ipmi/on", `{"nodes":["n1"]}`); reasonOf(w) != "busy" {
+		t.Errorf("%d %s", w.Code, w.Body)
+	}
+	if len(b.bmc.commands) != 0 {
+		t.Error(b.bmc.commands)
 	}
 }
