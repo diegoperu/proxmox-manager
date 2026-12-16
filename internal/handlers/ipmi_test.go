@@ -29,11 +29,12 @@ const (
 
 // fakeBMC: servers by address, with the commands received.
 type fakeBMC struct {
-	mu       sync.Mutex
-	servers  map[string]*fakeServer
-	commands []string
-	block    chan struct{} // when set, Identity waits here
-	entered  chan struct{}
+	mu        sync.Mutex
+	servers   map[string]*fakeServer
+	commands  []string
+	block     chan struct{} // when set, Identity waits here
+	entered   chan struct{}
+	onCommand func(context.Context)
 }
 
 type fakeServer struct {
@@ -45,31 +46,34 @@ type fakeServer struct {
 	reads    int
 }
 
-func (f *fakeBMC) get(t ipmi.Target) (*fakeServer, error) {
+func (f *fakeBMC) get(ctx context.Context, t ipmi.Target) (*fakeServer, error) {
+	if ctx.Err() != nil {
+		return nil, ipmi.ErrTimeout
+	}
 	s := f.servers[t.Address.String()]
 	if s == nil || s.dead || (s.password != "" && s.password != t.Password) {
 		return nil, ipmi.ErrConnect
 	}
 	return s, nil
 }
-func (f *fakeBMC) Power(_ context.Context, t ipmi.Target) (ipmi.PowerState, error) {
+func (f *fakeBMC) Power(ctx context.Context, t ipmi.Target) (ipmi.PowerState, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	s, err := f.get(t)
+	s, err := f.get(ctx, t)
 	if err != nil {
 		return ipmi.PowerState{}, err
 	}
 	s.reads++
 	return ipmi.PowerState{On: s.on}, nil
 }
-func (f *fakeBMC) Identity(_ context.Context, t ipmi.Target) (ipmi.Identity, error) {
+func (f *fakeBMC) Identity(ctx context.Context, t ipmi.Target) (ipmi.Identity, error) {
 	if f.block != nil {
 		f.entered <- struct{}{}
 		<-f.block
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	s, err := f.get(t)
+	s, err := f.get(ctx, t)
 	if err != nil {
 		return ipmi.Identity{}, err
 	}
@@ -81,7 +85,10 @@ func (f *fakeBMC) Sensors(context.Context, ipmi.Target) ([]ipmi.Sensor, error) {
 func (f *fakeBMC) Events(context.Context, ipmi.Target) ([]ipmi.Event, error) {
 	return []ipmi.Event{}, nil
 }
-func (f *fakeBMC) command(t ipmi.Target, on bool) error {
+func (f *fakeBMC) command(ctx context.Context, t ipmi.Target, on bool) error {
+	if f.onCommand != nil {
+		f.onCommand(ctx)
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	word := "off "
@@ -89,7 +96,7 @@ func (f *fakeBMC) command(t ipmi.Target, on bool) error {
 		word = "on "
 	}
 	f.commands = append(f.commands, word+t.Address.String())
-	s, err := f.get(t)
+	s, err := f.get(ctx, t)
 	if err != nil {
 		return err
 	}
@@ -101,8 +108,8 @@ func (f *fakeBMC) command(t ipmi.Target, on bool) error {
 	}
 	return nil
 }
-func (f *fakeBMC) PowerOn(_ context.Context, t ipmi.Target) error  { return f.command(t, true) }
-func (f *fakeBMC) PowerOff(_ context.Context, t ipmi.Target) error { return f.command(t, false) }
+func (f *fakeBMC) PowerOn(c context.Context, t ipmi.Target) error  { return f.command(c, t, true) }
+func (f *fakeBMC) PowerOff(c context.Context, t ipmi.Target) error { return f.command(c, t, false) }
 
 // fakeCluster answers with fixed JSON; a missing key is an error.
 type fakeCluster map[string]string
@@ -510,15 +517,61 @@ func TestIPMIOnePowerCommandPerCluster(t *testing.T) {
 	}
 }
 
-func TestIPMIClosedBrowserDoesNotCutTheSequence(t *testing.T) {
+func TestIPMIAbandonedRequestSendsNothing(t *testing.T) {
+	b := newIPMIBench(t)
+	b.configure(t)
+	gone := func(method, path, body string) *httptest.ResponseRecorder {
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		w := httptest.NewRecorder()
+		b.router.ServeHTTP(w, httptest.NewRequestWithContext(ctx, method, path, strings.NewReader(body)))
+		return w
+	}
+	if w := gone("POST", "/nodes/n2/ipmi/off", `{"confirm":"n2"}`); w.Code == 200 || len(b.bmc.commands) != 0 {
+		t.Errorf("%d %s %v", w.Code, w.Body, b.bmc.commands)
+	}
+	before := config.Get().Clusters[0].IPMI.Nodes["n1"].Address
+	w := gone("PUT", "/clusters/0/ipmi", `{"user":"pmgr","nodes":[{"node":"n1","address":"203.0.113.9"}],"accept_unreachable":["n1"]}`)
+	if w.Code == 200 || config.Get().Clusters[0].IPMI.Nodes["n1"].Address != before {
+		t.Errorf("interrupted check saved: %d", w.Code)
+	}
+	gone("GET", "/nodes/n1/ipmi", "")
+	if w := b.do("GET", "/nodes/n1/ipmi", ""); w.Code != 200 {
+		t.Errorf("the abandoned reading is remembered: %d", w.Code)
+	}
+}
+
+func TestIPMICommandIsNotCutOnceSent(t *testing.T) {
 	b := newIPMIBench(t)
 	b.configure(t)
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
+	defer cancel()
+	var during error
+	b.bmc.onCommand = func(c context.Context) { cancel(); during = c.Err() }
 	w := httptest.NewRecorder()
 	b.router.ServeHTTP(w, httptest.NewRequestWithContext(ctx, "POST", "/nodes/n2/ipmi/off", strings.NewReader(`{"confirm":"n2"}`)))
-	if w.Code != 200 || len(b.bmc.commands) != 1 {
-		t.Errorf("%d %s", w.Code, w.Body)
+	if w.Code != 200 || during != nil || len(b.bmc.commands) != 1 {
+		t.Errorf("%d %s %v", w.Code, w.Body, during)
+	}
+}
+
+func TestIPMIFailedReadingIsShared(t *testing.T) {
+	b := newIPMIBench(t)
+	b.configure(t)
+	now := time.Now()
+	b.h.ipmi.now = func() time.Time { return now }
+	srv := b.bmc.servers["203.0.113.1"]
+	srv.dead = true
+	if w := b.do("GET", "/nodes/n1/ipmi", ""); w.Code != 502 {
+		t.Fatal(w.Code)
+	}
+	srv.dead = false
+	if w := b.do("GET", "/nodes/n1/ipmi", ""); w.Code != 502 {
+		t.Errorf("a queued request reads again: %d", w.Code)
+	}
+	now = now.Add(ipmiErrorTTL)
+	if w := b.do("GET", "/nodes/n1/ipmi", ""); w.Code != 200 {
+		t.Errorf("error kept too long: %d", w.Code)
 	}
 }
 

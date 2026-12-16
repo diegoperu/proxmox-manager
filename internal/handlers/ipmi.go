@@ -19,6 +19,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"proxmox-manager/internal/api"
 	"proxmox-manager/internal/config"
 	"proxmox-manager/internal/ipmi"
 	"proxmox-manager/internal/secretbox"
@@ -28,8 +29,10 @@ import (
 const IPMISerialCommand = "cat /sys/class/dmi/id/product_serial"
 
 const (
-	ipmiStatusTTL    = 15 * time.Second
-	ipmiStrongLength = 16 // below this an offline attack on the IPMI 2.0 password hash is realistic (CVE-2013-4786)
+	ipmiStatusTTL     = 15 * time.Second
+	ipmiErrorTTL      = 5 * time.Second  // requests queued behind a failed reading share its result
+	ipmiCommandWindow = 90 * time.Second // from the click to the command; the page waits 130 s
+	ipmiStrongLength  = 16               // below this an offline attack on the IPMI 2.0 password hash is realistic (CVE-2013-4786)
 )
 
 var (
@@ -38,6 +41,7 @@ var (
 	errIPMISecret    = errors.New("la password del BMC non è leggibile con la chiave attuale: reinseriscila nelle Impostazioni")
 	errIPMIBody      = errors.New("richiesta non valida")
 	errIPMIIdentity  = errors.New("il server che risponde a questo indirizzo non è quello confermato: numero di serie diverso. Nessun comando inviato; controlla l'indirizzo del BMC")
+	errIPMIExpired   = errors.New("i controlli hanno richiesto troppo tempo: nessun comando inviato, riprova")
 	errIPMIUnconfirm = errors.New("numero di serie non ancora confermato: questo BMC si può solo leggere")
 )
 
@@ -61,6 +65,7 @@ type ipmiRead struct {
 	at   time.Time
 	key  string // what was read: a changed address or account invalidates the entry
 	data *ipmiStatus
+	err  error
 }
 
 // SetIPMI enables the BMC endpoints. box must use a key of its own (secretbox.Derive).
@@ -375,6 +380,10 @@ func (h *Handler) PutIPMISettings(w http.ResponseWriter, r *http.Request) {
 		wg.Go(func() { probes[i] = s.probe(r.Context(), set, node) })
 	}
 	wg.Wait()
+	if r.Context().Err() != nil { // interrupted checks look like silent BMCs: save nothing
+		writeReason(w, http.StatusConflict, "expired", errors.New("verifica interrotta: nulla è stato salvato"), nil)
+		return
+	}
 	refused, seen := false, map[netip.Addr]string{}
 	for i, p := range probes {
 		if other, dup := seen[p.addr]; dup && p.addr.IsValid() {
@@ -508,16 +517,25 @@ func (h *Handler) GetIPMIStatus(w http.ResponseWriter, r *http.Request) {
 	e, key := s.entry(idx, node), ipmiReadKey(cl.IPMI, node)
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if e.data != nil && e.key == key && s.now().Sub(e.at) < ipmiStatusTTL {
+	if r.Context().Err() != nil {
+		return // left while waiting for its turn
+	}
+	if age := s.now().Sub(e.at); e.key == key && e.data != nil && age < ipmiStatusTTL {
 		writeJSON(w, e.data)
+		return
+	} else if e.key == key && e.err != nil && age < ipmiErrorTTL {
+		ipmiFailure(w, e.err)
 		return
 	}
 	st, err := s.read(r.Context(), cl.IPMI, node)
 	if err != nil {
+		if r.Context().Err() == nil { // an abandoned request says nothing about the BMC
+			e.data, e.err, e.key, e.at = nil, err, key, s.now()
+		}
 		ipmiFailure(w, err)
 		return
 	}
-	e.data, e.key, e.at = st, key, s.now()
+	e.data, e.err, e.key, e.at = st, nil, key, s.now()
 	writeJSON(w, st)
 }
 
@@ -559,11 +577,11 @@ func (s *ipmiService) read(ctx context.Context, set *config.IPMISettings, node s
 
 // GetIPMIImpact tells what stops if the node loses power now (administrators).
 func (h *Handler) GetIPMIImpact(w http.ResponseWriter, r *http.Request) {
-	_, idx, cl, node, ok := h.ipmiNode(w, r)
+	_, _, cl, node, ok := h.ipmiNode(w, r)
 	if !ok {
 		return
 	}
-	c, err := h.impactClient(idx)
+	c, err := h.impactClient(cl)
 	if err != nil {
 		writeError(w, err, http.StatusBadRequest)
 		return
@@ -571,12 +589,16 @@ func (h *Handler) GetIPMIImpact(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, buildIPMIImpact(c, cl.URL, node))
 }
 
-// impactClient is the Proxmox client, replaced in the tests.
-func (h *Handler) impactClient(idx int) (impactAPI, error) {
+// impactClient is the Proxmox client, replaced in the tests. It is built from the same copy of the settings as the
+// BMC: looking the index up again could reach another cluster if the list changed meanwhile.
+func (h *Handler) impactClient(cl config.ClusterConfig) (impactAPI, error) {
 	if h.impactAPI != nil {
 		return h.impactAPI, nil
 	}
-	return h.getClientFor(idx)
+	if cl.URL == "" {
+		return nil, errors.New("cluster non configurato")
+	}
+	return api.NewClientCA(cl.URL, cl.APIToken, cl.TLSCA), nil
 }
 
 // ── power ───────────────────────────────────────────────────────────────────
@@ -660,7 +682,7 @@ func (h *Handler) PostIPMIOn(w http.ResponseWriter, r *http.Request) {
 // switchNode is the common path of a power command: allowed runs the checks on the cluster, then the BMC is
 // identified and commanded through the very same address. Nothing is ever retried.
 func (h *Handler) switchNode(w http.ResponseWriter, r *http.Request, s *ipmiService, idx int, cl config.ClusterConfig, node string, on bool, allowed func(impactAPI) bool) {
-	serial := cl.IPMI.Nodes[node].Serial
+	start, serial := time.Now(), cl.IPMI.Nodes[node].Serial
 	if serial == "" {
 		writeReason(w, http.StatusConflict, "not_confirmed", errIPMIUnconfirm, nil)
 		return
@@ -671,7 +693,7 @@ func (h *Handler) switchNode(w http.ResponseWriter, r *http.Request, s *ipmiServ
 		return
 	}
 	defer lock.Unlock()
-	client, err := h.impactClient(idx)
+	client, err := h.impactClient(cl)
 	if err != nil {
 		writeError(w, err, http.StatusBadRequest)
 		return
@@ -679,8 +701,9 @@ func (h *Handler) switchNode(w http.ResponseWriter, r *http.Request, s *ipmiServ
 	if !allowed(client) {
 		return
 	}
-	// From here a closed browser must not interrupt the sequence halfway.
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 2*time.Minute)
+	// Until the command, the request must still have someone waiting for it: a slow cluster or BMC must never turn a
+	// click abandoned minutes ago into a power cut.
+	ctx, cancel := context.WithDeadline(r.Context(), start.Add(ipmiCommandWindow))
 	defer cancel()
 	t, err := s.target(ctx, cl.IPMI, node)
 	if err != nil {
@@ -714,7 +737,14 @@ func (h *Handler) switchNode(w http.ResponseWriter, r *http.Request, s *ipmiServ
 	if on {
 		command, word = s.ctl.PowerOn, "on"
 	}
+	if ctx.Err() != nil {
+		writeReason(w, http.StatusConflict, "expired", errIPMIExpired, nil)
+		return
+	}
 	log.Printf("ipmi: power %s: node %s, cluster %d (%s)", word, node, idx, cl.Label)
+	// From here a closed browser must not interrupt the command halfway.
+	ctx, cancelCommand := context.WithTimeout(context.WithoutCancel(r.Context()), time.Minute)
+	defer cancelCommand()
 	err = command(ctx, t)
 	s.forget(idx, node)
 	if err != nil {
