@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"log"
+	"proxmox-manager/internal/secretbox"
 	"regexp"
 	"strings"
 	"sync"
@@ -106,7 +107,7 @@ type Session struct {
 // Store keeps accounts and sessions in the SQLite file of the manager (its own connection, WAL).
 type Store struct {
 	db   *sql.DB
-	seal *sealer
+	seal *secretbox.Box
 	now  func() time.Time
 
 	mu       sync.Mutex
@@ -149,11 +150,11 @@ CREATE INDEX IF NOT EXISTS auth_sessions_user ON auth_sessions(user_id);
 // when missing). When there is no user yet, a one-time setup code is generated and passed to logSetup
 // (the caller writes it to the journal only, D145).
 func Open(dbPath, keyPath string, logSetup func(code string)) (*Store, error) {
-	key, err := loadOrCreateKey(keyPath)
+	key, err := secretbox.LoadOrCreateKey(keyPath)
 	if err != nil {
 		return nil, err
 	}
-	seal, err := newSealer(key)
+	seal, err := secretbox.New(key)
 	if err != nil {
 		return nil, err
 	}
@@ -300,7 +301,7 @@ func (s *Store) insertUser(username string, role Role, password string, totpSecr
 	if err != nil {
 		return err
 	}
-	box, err := s.seal.seal(totpSecret, username)
+	box, err := s.seal.Seal(totpSecret, username)
 	if err != nil {
 		return err
 	}
@@ -338,7 +339,7 @@ func (s *Store) ResetCredentials(username, password string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	box, err := s.seal.seal(secret, username)
+	box, err := s.seal.Seal(secret, username)
 	if err != nil {
 		return "", err
 	}
@@ -508,7 +509,7 @@ func (s *Store) loadUser(where string, arg any) (userRow, error) {
 // checkTOTP verifies a code for a user and consumes its time step atomically (replay-safe even with two
 // concurrent requests carrying the same code).
 func (s *Store) checkTOTP(r userRow, code string) (bool, error) {
-	secret, err := s.seal.open(r.totpEnc, r.Username)
+	secret, err := s.seal.Open(r.totpEnc, r.Username)
 	if err != nil {
 		return false, err
 	}
