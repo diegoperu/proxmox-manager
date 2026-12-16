@@ -29,7 +29,7 @@ func TestNodesMergedMarkup(t *testing.T) {
 		`data-min-role="admin" class="btn bg2 sm" onclick="Nodes.selNone()"`,
 		`id="node-detail-title" aria-live="polite" aria-atomic="true"`,
 		`aria-labelledby="node-detail-title"`,
-		`.nodes-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)`,
+		`.nodes-cols{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr)`,
 		`@media(max-width:850px){.nodes-cols{grid-template-columns:minmax(0,1fr)}}`,
 		`.nodes-cols .ngrid{grid-template-columns:minmax(0,1fr)}`,
 		`@media(pointer:coarse){.nc-pick,.nodes-cols .nc-n{min-width:44px;min-height:44px}}`,
@@ -57,6 +57,7 @@ global.pct=(a,b)=>b?a/b*100:0;global.fmtB=v=>String(v||0);
 global.nodeState=()=>({cls:'ok',word:'Sereno'});global.meter=label=>label;
 global.errBox=(message,retry)=>'<button onclick="'+esc(retry)+'">Riprova</button>'+esc(message);
 global.errRow=(count,message,retry)=>errBox(message,retry);
+global.IPMI={render(){}};
 let vmRows=[],vmSilent=false;global.NodeVMs={setData(rows,silent){vmRows=rows;vmSilent=silent;}};
 global._ch={};let charts=[];global.mkChart=(id,config)=>charts.push({id,config});
 global.lib=async()=>{};global.ser=()=>({});global.CD={scales:{x:{},y:{}}};
