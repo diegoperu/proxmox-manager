@@ -821,12 +821,28 @@ td.spk{width:130px}
 .nc .rb{min-width:0}
 .rb .track .range{left:0}
 .ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:var(--gap);margin-bottom:20px}
-.nodes-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:var(--gap);align-items:start}
+.nodes-cols{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:var(--gap);align-items:start}
+.nodes-cols .ngrid{gap:8px}
+.nodes-cols .nc{padding:10px 12px}
+.nodes-cols .nc-h{margin-bottom:8px;gap:8px}
+.nodes-cols .nc-s{margin-top:-4px}
+.nodes-cols .nc-m{gap:12px}
+.node-ops{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.node-ops[hidden]{display:none}
+.nd-use{align-items:center}.nd-use .sp{flex:1}
+/* Network columns stay in the VM page: here they forced the table to scroll sideways. */
+.nodes-side table th:nth-child(n+8),.nodes-side table td:nth-child(n+8){display:none}
+#ipmi-power{padding:12px var(--card-pad) var(--card-pad);border-bottom:1px solid var(--border)}
+#ipmi-power[hidden]{display:none}
+#ipmi-power .panel-h,#ipmi-power .panel-b{padding:0}
+#ipmi-power .panel-h{align-items:center;margin-bottom:10px}
+#ipmi-power .ipmi-node.solo{border:0;padding:0}
+.ipmi-node details{align-self:stretch}.ipmi-node summary{cursor:pointer;min-height:24px}
 .nodes-cols .ngrid{grid-template-columns:minmax(0,1fr)}
 .nodes-side,.nodes-cols .nc{min-width:0;overflow-wrap:anywhere}
 .nodes-cols .nc-n{min-width:24px;min-height:24px}
 .nodes-side h3{font-size:15px;font-weight:600;margin:0}
-.nodes-side .g2{grid-template-columns:minmax(0,1fr)}
+.nodes-side .g2{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
 .nodes-side .dl{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 .nodes-side .dl dd{min-width:0;overflow-wrap:anywhere}
 @media(max-width:850px){.nodes-cols{grid-template-columns:minmax(0,1fr)}}
@@ -1402,38 +1418,26 @@ html.role-admin .role-readonly{display:none!important}
     <div class="page" id="page-nodes">
       <div class="toolbar">
         <select class="inp" id="nfsel" aria-label="Filtra per nodo" onchange="Nodes.filter()"><option value="">Tutti i nodi</option></select>
-        <select class="inp" id="ntfsel" aria-label="Periodo del grafico" onchange="Nodes.loadRRD()">
-          <option value="hour">Ultima ora</option><option value="day">Ultimo giorno</option>
-          <option value="week">Ultima settimana</option><option value="month">Ultimo mese</option>
-        </select>
         <button data-min-role="admin" class="btn bg2 sm" onclick="Nodes.selAll()">Seleziona tutti</button>
-        <button data-min-role="admin" class="btn bg2 sm" onclick="Nodes.selNone()">Deseleziona</button>
+        <div class="node-ops" data-min-role="admin" id="node-operation" hidden>
+          <span id="csinfo" class="sel-sum" role="status">Nessun nodo selezionato</span>
+          <select class="inp" data-min-role="admin" id="ccmd" aria-label="Comando per i nodi selezionati">
+            <option value="reboot">Riavvia nodo</option>
+            <option value="shutdown">Spegni nodo</option>
+          </select>
+          <button data-min-role="admin" class="btn bd sm" id="crun" onclick="Nodes.run()">Esegui…</button>
+          <button data-min-role="admin" class="btn bg2 sm" onclick="Nodes.selNone()">Deseleziona</button>
+        </div>
         <span class="sp"></span>
-        <button class="btn bg2 sm" onclick="Nodes.load()" aria-label="Aggiorna i nodi"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
+        <span id="ipmi-all"></span>
       </div>
       <div class="nodes-cols">
         <div class="ngrid" id="ngrid"><div class="ldc"><div class="spin" role="status"><span class="sr">Caricamento in corso</span></div></div></div>
         <div class="nodes-side">
-          <div class="panel" data-min-role="admin" id="node-operation">
-            <div class="panel-h"><h2>Operazione sui nodi selezionati</h2></div>
-            <div class="panel-b">
-              <div class="fr">
-                <label class="fl" for="ccmd">Comando</label>
-                <select class="inp w" data-min-role="admin" id="ccmd">
-                  <option value="reboot">Riavvia nodo</option>
-                  <option value="shutdown">Spegni nodo</option>
-                </select>
-              </div>
-              <div id="csinfo" class="sel-sum">Nessun nodo selezionato</div>
-              <div class="sh-danger" style="margin-top:8px">
-                <p>Riavvio e spegnimento fermano le VM dei nodi scelti. Prima di eseguire ti viene chiesto di confermare scrivendo il nome del nodo.</p>
-                <button data-min-role="admin" class="btn bd" id="crun" onclick="Nodes.run()">Esegui sui nodi selezionati</button>
-              </div>
-            </div>
-          </div>
           <section class="panel" aria-labelledby="node-detail-title">
             <div class="panel-h"><h2 id="node-detail-title" aria-live="polite" aria-atomic="true">Dettaglio nodo</h2></div>
-            <div id="nsel-empty"><div class="empty">Scegli un nodo per vedere le sue VM e il suo andamento.</div></div>
+            <div id="ipmi-power" hidden aria-live="polite"></div>
+            <div id="nsel-empty"><div class="empty">Scegli un nodo per vedere stato, alimentazione, VM e andamento.</div></div>
             <div id="nsel-area" hidden>
               <div class="panel-b" id="cdetail"></div>
               <div class="panel-h"><h3 id="nsel-title">VM sul nodo</h3></div>
@@ -1451,7 +1455,12 @@ html.role-admin .role-readonly{display:none!important}
                 <tbody id="nvtbody"><tr><td colspan="9" class="empty">Seleziona un nodo</td></tr></tbody>
               </table></div>
 
-              <div class="panel-h"><h3>Utilizzo nodo</h3></div>
+              <div class="panel-h nd-use"><h3>Utilizzo nodo</h3><span class="sp"></span>
+                <select class="inp" id="ntfsel" aria-label="Periodo del grafico" onchange="Nodes.loadRRD()">
+                  <option value="hour">Ultima ora</option><option value="day">Ultimo giorno</option>
+                  <option value="week">Ultima settimana</option><option value="month">Ultimo mese</option>
+                </select>
+              </div>
               <div class="panel-b">
                 <div id="nrrd-state" role="status"></div>
                 <div class="g g2">
@@ -1463,7 +1472,6 @@ html.role-admin .role-readonly{display:none!important}
           </section>
         </div>
       </div>
-      <div class="panel" id="ipmi-power" hidden aria-live="polite"></div>
     </div>
 
     <!-- ██ VMs ██ -->
@@ -6333,27 +6341,35 @@ const IPMI={
   },
   statusHTML(s){
     const p=s.power||{},identity={ok:'ok',unconfirmed:'seriale non confermato',mismatch:'MISMATCH — server diverso',unknown:'sconosciuta'};
-    let html=`<p>Alimentazione: <strong>${p.on?'acceso':'spento'}</strong> · Modello: ${esc(s.model||'non noto')}</p><p class="${s.identity==='mismatch'?'tr':''}">Identità: ${esc(identity[s.identity]||'sconosciuta')}</p><p class="${p.restore_policy==='always-off'?'twn':''}">Ripristino dopo blackout: ${esc({'always-off':'sempre spento: dopo un blackout resta spento','always-on':'sempre acceso',previous:'stato precedente'}[p.restore_policy]||'non noto')}</p>`;
+    let html=`<p>Alimentazione: <strong>${p.on?'acceso':'spento'}</strong> · Modello: ${esc(s.model||'non noto')}</p>${s.identity==='ok'?'':`<p class="${s.identity==='mismatch'?'tr':''}">Identità: ${esc(identity[s.identity]||'sconosciuta')}</p>`}<p class="${p.restore_policy==='always-off'?'twn':''}">Ripristino dopo blackout: ${esc({'always-off':'sempre spento: dopo un blackout resta spento','always-on':'sempre acceso',previous:'stato precedente'}[p.restore_policy]||'non noto')}</p>`;
     const faults=[['main_power_fault','alimentazione'],['cooling_fault','raffreddamento / ventole'],['drive_fault','dischi'],['chassis_intrusion','intrusione chassis']];
-    html+='<p>Segnalazioni: '+faults.map(([k,label])=>`${label}: ${p[k]?'guasto / allarme':'nessun allarme'}`).join(' · ')+'</p>';
+    const active=faults.filter(([k])=>p[k]).map(([,label])=>label);
+    html+=active.length?`<p class="tr">Guasti segnalati: ${active.join(', ')}</p>`:'<p>Nessun guasto segnalato.</p>';
+    html+='<details><summary>Sensori ed eventi</summary>';
     for(const [kind,label] of [['temperature','Temperature'],['fan','Ventole'],['power','Consumi'],['supply','Alimentatori'],['other','Altri sensori']]){
       const rows=(s.sensors||[]).filter(x=>x.kind===kind);if(!rows.length)continue;
       html+=`<h4>${label}</h4><ul>`+rows.map(x=>`<li>${esc(x.name)}: ${this.reading(x)}</li>`).join('')+'</ul>';
     }
     html+='<h4>Ultimi eventi</h4><ul>'+(s.events||[]).map(x=>`<li>${esc(x.time?new Date(x.time).toLocaleString('it-IT'):'orario non impostato')} · ${esc(x.sensor)} · ${esc(x.event)} · ${x.asserted?'attivo':'rientrato'}</li>`).join('')+'</ul>';
     if(!(s.events||[]).length)html+='<p>Nessun evento restituito.</p>';
+    html+='</details>';
     if(s.partial?.length)html+='<p>Parti non leggibili: '+s.partial.map(esc).join(', ')+'</p>';
     return html;
   },
   render(){
-    const box=document.getElementById('ipmi-power'),idx=ClusterMgr.current,d=this.lists.get(idx);box.hidden=!this.allowed()||!d?.nodes?.length;if(box.hidden)return;
+    const box=document.getElementById('ipmi-power'),all_=document.getElementById('ipmi-all'),idx=ClusterMgr.current,d=this.lists.get(idx);
+    const down=Nodes.down,shown=(d?.nodes||[]).filter(n=>down||n.node===Nodes.sel);
+    box.hidden=!this.allowed()||!shown.length;
+    if(Nodes.down)document.getElementById('nsel-empty').hidden=true;
     const all=this.confirmed(idx),busyAll=this.pending.has(this.key(idx,'*'));
-    const action=this.allowed(true)&&all.length>1?`<button type="button" class="btn bg2 sm" data-min-role="admin" onclick="IPMI.onAll()" ${busyAll?'disabled':''}>${busyAll?'Attendi…':'Accendi tutti'}</button>`:'';
-    const html=this.panel((!d.installed?'<p>ipmitool non installato sul manager. Installa con <code>apt install ipmitool</code>.</p>':'')+'<div class="ipmi-grid">'+d.nodes.map(n=>{
-      const key=this.key(idx,n.node),r=this.states.get(key)||{},s=r.data,busy=this.pending.has(key),reason=!n.confirmed?'Seriale non confermato':!s?'Leggi prima lo stato':s.identity!=='ok'?'Identità non verificata: '+s.identity:'';
+    const action=this.allowed(true)&&d?.installed!==false&&all.length>1?`<button type="button" class="btn bg2 sm" data-min-role="admin" onclick="IPMI.onAll()" ${busyAll?'disabled':''}>${busyAll?'Attendi…':'Accendi tutti'}</button>`:'';
+    if(all_._html!==action){all_.innerHTML=action;all_._html=action;}
+    if(box.hidden)return;
+    const html=this.panel((!d.installed?'<p>ipmitool non installato sul manager. Installa con <code>apt install ipmitool</code>.</p>':'')+'<div class="ipmi-grid">'+shown.map(n=>{
+      const key=this.key(idx,n.node),r=this.states.get(key)||{},s=r.data,busy=this.pending.has(key),reason=!n.confirmed?'Seriale non confermato':!s?'':s.identity!=='ok'?'Identità non verificata: '+s.identity:'';
       const btn=(text,action,disabled=false,extra='')=>`<button type="button" class="btn bg2 sm ${extra}" onclick="IPMI.${action}(${js(n.node)})" ${busy||disabled?'disabled':''}>${text}</button>`;
-      return `<section class="ipmi-node"><h3>${esc(n.node)}</h3>${btn(busy?'Operazione in corso…':'Leggi stato','read')}${r.error?'<p role="alert">'+esc(r.error)+'</p>':''}${s?this.statusHTML(s):'<p>Stato non ancora letto.</p>'}${this.allowed(true)?`<p>${esc(reason)}</p>${s&&!s.power.on?btn('Accendi','on',!!reason):''}${s?.power.on?'<div class="ipmi-force">'+btn('Spegnimento forzato…','off',!!reason,'ipmi-danger')+'</div>':''}`:''}</section>`;
-    }).join('')+'</div>',action);
+      return `<section class="ipmi-node${down?'':' solo'}">${down?`<h3>${esc(n.node)}</h3>`:''}${btn(busy?'Operazione in corso…':'Leggi stato','read')}${r.error?'<p role="alert">'+esc(r.error)+'</p>':''}${s?this.statusHTML(s):'<p>Stato non ancora letto.</p>'}${this.allowed(true)?`${reason?`<p>${esc(reason)}</p>`:''}${s&&!s.power.on?btn('Accendi','on',!!reason):''}${s?.power.on?'<div class="ipmi-force">'+btn('Spegnimento forzato…','off',!!reason,'ipmi-danger')+'</div>':''}`:''}</section>`;
+    }).join('')+'</div>');
     // Automatic refresh must not rebuild an unchanged panel: keyboard focus would be lost.
     if(box._html!==html||!box.firstElementChild){box.innerHTML=html;box._html=html;}
   },
@@ -6507,7 +6523,7 @@ ipmitool user enable ID</pre></details></div>`;
 
 // pmgr:nodes-ui:begin
 const Nodes={
-  data:[],sel:null,pending:null,checked:new Set(),seq:0,detailSeq:0,rrdSeq:0,
+  data:[],sel:null,down:false,pending:null,checked:new Set(),seq:0,detailSeq:0,rrdSeq:0,
   validNode(node){return typeof node==='string'&&node!=='.'&&node!=='..'&&/^[A-Za-z0-9._-]{1,64}$/.test(node);},
   vmList(all,node){
     const nd=Array.isArray(all)?all.find(x=>x.node===node):null;
@@ -6518,7 +6534,7 @@ const Nodes={
     this.sel=null;this.detailSeq++;this.rrdSeq++;
     document.getElementById('nsel-empty').hidden=false;document.getElementById('nsel-area').hidden=true;
     document.getElementById('node-detail-title').textContent='Dettaglio nodo';
-    this.clearCharts();
+    this.clearCharts();IPMI.render();
   },
   clearCharts(){
     for(const id of ['cNcpu','cNmem']){
@@ -6527,7 +6543,7 @@ const Nodes={
     }
   },
   clearCache(){
-    this.seq++;this.data=[];this.pending=null;this.checked.clear();this.resetDetail();this.summary();
+    this.seq++;this.data=[];this.down=false;this.pending=null;this.checked.clear();this.resetDetail();this.summary();
     document.getElementById('nfsel').innerHTML='<option value="">Tutti i nodi</option>';
     document.getElementById('ngrid').replaceChildren();
   },
@@ -6536,8 +6552,9 @@ const Nodes={
     const applicable=()=>seq===this.seq&&current()&&(!silent||AutoRefreshUI.canApply('nodes',generation,cluster));
     let nodes;
     try{nodes=await api('/nodes',{quiet:true});if(!Array.isArray(nodes))throw new Error('Elenco nodi non valido');}
-    catch(e){if(applicable()&&!silent)document.getElementById('ngrid').innerHTML=errBox(e.message,'Nodes.load()');return;}
+    catch(e){if(applicable()&&!silent){this.down=true;document.getElementById('ngrid').innerHTML=errBox(e.message,'Nodes.load()');IPMI.render();}return;}
     if(!applicable())return;
+    this.down=false;
     this.data=nodes.filter(n=>n&&this.validNode(n.node)).sort((a,b)=>a.node.localeCompare(b.node,undefined,{numeric:true,sensitivity:'base'}));
     const names=new Set(this.data.map(n=>n.node));
     this.checked=new Set([...this.checked].filter(n=>names.has(n)));
@@ -6546,7 +6563,7 @@ const Nodes={
     const filter=document.getElementById('nfsel'),previous=filter.value;
     filter.innerHTML='<option value="">Tutti i nodi</option>'+this.data.map(n=>`<option value="${esc(n.node)}">${esc(n.node)}</option>`).join('');
     filter.value=names.has(previous)?previous:'';
-    this.render();
+    this.render();IPMI.render();
     const node=this.pending||this.sel;this.pending=null;
     if(node&&names.has(node))await this.selNode(node,silent,applicable);
   },
@@ -6560,7 +6577,7 @@ const Nodes={
       const off=n.status!=='online',c=Math.round((n.cpu||0)*100),m=pct(n.mem,n.maxmem),d=pct(n.disk,n.maxdisk);
       const ns=nodeState({online:!off,cpu:c,mem:m,disk:d});
       const up=n.uptime?`${Math.floor(n.uptime/86400)} g ${Math.floor((n.uptime%86400)/3600)} h`:'—';
-      return `<div class="nc${off?' off':''}${this.sel===n.node?' sel':''}" data-node="${esc(n.node)}" onclick="Nodes.selNode(${js(n.node)})">
+      return `<div class="nc${off?' off':''}${this.sel===n.node?' sel':''}" data-node="${esc(n.node)}" onclick="Nodes.selNode(${js(n.node)});Nodes.reveal()">
         <div class="nc-h">
           ${canDo(Auth.role,'admin')?`<label class="nc-pick" data-min-role="admin" onclick="event.stopPropagation()"><input data-min-role="admin" type="checkbox" class="nc-chk" aria-label="Seleziona nodo ${esc(n.node)}" ${this.checked.has(n.node)?'checked':''} onchange="Nodes.onCheck(event,${js(n.node)})"></label>`:''}
           <button type="button" class="nc-n" aria-pressed="${this.sel===n.node}" aria-label="Dettagli nodo ${esc(n.node)}">${esc(n.node)}</button>
@@ -6572,14 +6589,16 @@ const Nodes={
     }).join('')||'<div class="td">Nessun nodo</div>';
     if(focusNode)for(const el of g.querySelectorAll('.nc'))if(el.dataset.node===focusNode)el.querySelector(focusControl)?.focus({preventScroll:true});
   },
-  summary(){document.getElementById('csinfo').textContent=this.checked.size?`${this.checked.size===1?'1 nodo selezionato':this.checked.size+' nodi selezionati'}: ${[...this.checked].join(', ')}`:'Nessun nodo selezionato';},
+  summary(){document.getElementById('node-operation').hidden=!this.checked.size;document.getElementById('csinfo').textContent=this.checked.size?`${this.checked.size===1?'1 nodo selezionato':this.checked.size+' nodi selezionati'}: ${[...this.checked].join(', ')}`:'Nessun nodo selezionato';},
   onCheck(e,node){if(Auth.locked||!canDo(Auth.role,'admin')||!this.data.some(n=>n.node===node))return;e.target.checked?this.checked.add(node):this.checked.delete(node);this.summary();},
   selAll(){if(Auth.locked||!canDo(Auth.role,'admin'))return;this.data.forEach(n=>this.checked.add(n.node));this.render();},
   selNone(){if(Auth.locked||!canDo(Auth.role,'admin'))return;this.checked.clear();this.render();},
+  // On a narrow screen the detail is below the whole list: bring it into view after a choice.
+  reveal(){if(window.matchMedia?.('(max-width:850px)').matches)document.getElementById('node-detail-title').scrollIntoView({block:'start'});},
   async selNode(node,silent=false,parent=()=>true){
     if(!this.validNode(node)||!this.data.some(n=>n.node===node))return;
     const changed=this.sel!==node;
-    this.sel=node;
+    this.sel=node;IPMI.render();
     const seq=++this.detailSeq,current=this.context();
     const applicable=()=>seq===this.detailSeq&&this.sel===node&&current()&&parent();
     document.getElementById('nsel-empty').hidden=true;document.getElementById('nsel-area').hidden=false;

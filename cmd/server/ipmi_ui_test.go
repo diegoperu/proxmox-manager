@@ -5,7 +5,8 @@ import (
 	"testing"
 )
 
-const ipmiSetup = `
+const ipmiSetup = `const Nodes={down:true,sel:null};
+
 const assert=require('node:assert/strict');
 global.Auth={role:'admin',locked:false,epoch:1};global.ClusterMgr={current:0};global.App={cur:'nodes'};
 global.canDo=(role,min)=>role==='admin'||min==='operator'&&role==='operator';
@@ -150,7 +151,7 @@ func TestIPMIOnAllUI(t *testing.T) {
 	runAuthUI(t, ipmiSetup+authUISource(t, "// pmgr:ipmi-ui:begin", "// pmgr:ipmi-ui:end")+`
 (async()=>{
  const list={installed:true,nodes:[{node:'n1',confirmed:true},{node:'n2',confirmed:true},{node:'n3',confirmed:false}]};
- for(const role of ['operator','admin']){Auth.role=role;IPMI.lists.set(0,list);get('ipmi-power')._html='';IPMI.render();assert.equal(get('ipmi-power').innerHTML.includes('Accendi tutti'),role==='admin');}
+ for(const role of ['operator','admin']){Auth.role=role;IPMI.lists.set(0,list);get('ipmi-power')._html='';get('ipmi-all')._html=undefined;IPMI.render();assert.equal(get('ipmi-all').innerHTML.includes('Accendi tutti'),role==='admin');}
  Auth.role='operator';confirmation=null;await IPMI.onAll();assert.equal(confirmation,null);Auth.role='admin';
  await IPMI.onAll();assert.equal(confirmation.level,'safe');assert(confirmation.lines.includes('n2'));assert(!confirmation.lines.includes('n3'));assert(confirmation.lines.some(x=>x.includes('Esclusi')));
  // Cluster changed after the dialog opened: nothing is sent.
@@ -169,6 +170,21 @@ func TestIPMIOnAllUI(t *testing.T) {
  await confirmAction();const posts=calls.filter(x=>x.options.method==='POST');assert.equal(posts.length,1);assert.deepEqual(JSON.parse(posts[0].options.body).ack,['cluster_unreadable']);
  IPMI.states.set('0/n1',{data:{confirmed:true,identity:'ok',power:{on:false}}});calls=[];await IPMI.on('n1');assert.equal(confirmation.level,'warn');await confirmAction();await new Promise(r=>setImmediate(r));
  assert.deepEqual(JSON.parse(calls.filter(x=>x.options.method==='POST')[0].options.body),{ack:['cluster_unreadable']});
+})().catch(e=>{console.error(e);process.exitCode=1;});
+`)
+}
+
+func TestIPMIFollowsTheSelectedNode(t *testing.T) {
+	runAuthUI(t, ipmiSetup+authUISource(t, "// pmgr:ipmi-ui:begin", "// pmgr:ipmi-ui:end")+`
+(async()=>{
+ Auth.role='admin';IPMI.lists.set(0,{installed:true,nodes:[{node:'n1',confirmed:true},{node:'n2',confirmed:true}]});
+ const box=get('ipmi-power'),show=()=>{box._html='';box.innerHTML='';IPMI.render();return box.innerHTML;};
+ // Proxmox answers: only the selected node, no box without a selection; "Accendi tutti" stays in the toolbar.
+ Nodes.down=false;Nodes.sel=null;show();assert(box.hidden);assert(get('ipmi-all').innerHTML.includes('Accendi tutti'));
+ Nodes.sel='n2';const one=show();assert(!box.hidden);assert(one.includes('IPMI.read(&quot;n2&quot;)')||one.includes('n2'));assert(!one.includes('n1'));
+ Nodes.sel='n9';show();assert(box.hidden);
+ // Proxmox silent: every node with a BMC.
+ Nodes.down=true;Nodes.sel=null;const every=show();assert(every.includes('n1')&&every.includes('n2'));
 })().catch(e=>{console.error(e);process.exitCode=1;});
 `)
 }
