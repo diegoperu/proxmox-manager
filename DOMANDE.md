@@ -1973,3 +1973,48 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Opzioni**: A) scheda "Prestazioni" nella pagina Ceph; B) pagina separata.
 **Suggerimento**: A.
 **Risposta utente**: 2026-12-15 — come suggerito (A).
+
+### D201 — IPMI: come si evita di spegnere il server sbagliato
+**Stato**: RISPOSTA
+**Bloccante**: sì
+**Domanda**: Leghiamo ogni BMC al numero di serie del server?
+**Perché conta**: I BMC di Magi sono in DHCP: un indirizzo puo' passare a un altro server, o si possono scambiare due righe nel modulo.
+**Opzioni**: A) seriale confermato una volta con `cat /sys/class/dmi/id/product_serial` sul nodo e ricontrollato prima di ogni accensione/spegnimento; senza conferma solo lettura; B) seriale letto e fissato al primo salvataggio senza confronto col nodo (non vede righe scambiate); C) nessun controllo, solo riserve DHCP.
+**Suggerimento**: A.
+**Risposta utente**: 2026-12-16 — A (design approvato).
+
+### D202 — IPMI: estrarre il cifratore da `internal/auth`
+**Stato**: RISPOSTA
+**Bloccante**: sì
+**Domanda**: Posso spostare il cifratore AES-256-GCM esistente in un pacchetto condiviso `internal/secretbox`?
+**Perché conta**: Tocca codice di autenticazione in servizio (spostamento senza cambio di comportamento, formato dei segreti TOTP invariato, coperto dai test); l'alternativa e' duplicare codice crittografico.
+**Opzioni**: A) estrazione; B) copia separata per IPMI.
+**Suggerimento**: A.
+**Risposta utente**: 2026-12-16 — A (design approvato).
+
+### D203 — IPMI: spegnimento che fa perdere quorum o dati Ceph disponibili
+**Stato**: RISPOSTA
+**Bloccante**: sì
+**Domanda**: Se lo spegnimento toglie il quorum o blocca Ceph, il manager lo vieta o chiede una conferma in piu'?
+**Perché conta**: D192 F dice "sempre disponibile all'amministratore"; in un'emergenza (fumo, acqua) un divieto sarebbe d'ostacolo.
+**Opzioni**: A) mai vietato: ogni avviso grave va spuntato uno per uno, e se l'impatto cambia nel frattempo si ripete la conferma; B) vietato.
+**Suggerimento**: A.
+**Risposta utente**: 2026-12-16 — A (design approvato).
+
+### D204 — IPMI: salvataggio con un BMC che non risponde
+**Stato**: RISPOSTA
+**Bloccante**: sì
+**Domanda**: La prova prima del salvataggio (D194 B) blocca tutto se un BMC e' giu'?
+**Perché conta**: Un solo BMC guasto impedirebbe di configurare gli altri.
+**Opzioni**: A) si provano solo le voci nuove o cambiate; quelle che non rispondono si salvano solo con una spunta esplicita e restano "non verificate" (sola lettura finche' il seriale non e' confermato); B) si salva solo se rispondono tutti.
+**Suggerimento**: A.
+**Risposta utente**: 2026-12-16 — A (design approvato).
+
+### D205 — IPMI: accensione quando Proxmox non risponde
+**Stato**: RISPOSTA
+**Bloccante**: sì
+**Domanda**: Si puo' accendere un nodo se il cluster non e' leggibile?
+**Perché conta**: E' il caso del cluster tutto spento; ma un nodo tolto con `pvecm delnode` non va riacceso sulla stessa rete.
+**Opzioni**: A) vietato se Proxmox risponde e il nodo non e' membro; se Proxmox non risponde, permesso con avviso; B) sempre permesso; C) vietato se Proxmox non risponde.
+**Suggerimento**: A.
+**Risposta utente**: 2026-12-16 — A (design approvato).
