@@ -236,6 +236,7 @@ global.esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const get=id=>{if(!controls.has(id))controls.set(id,{style:{},value:'',innerHTML:'',hidden:true});return controls.get(id);};
 global.document={getElementById:get};
 global.ArchUI={of:()=>'',shouldShow:()=>false,optionText:v=>v,paint(){calls.push('arch');}};
+global.IPMI={seq:0,invalidate(){},load(){}};
 global.SettingsGuard={guardLeave:()=>false};global.Provision={resetNetwork(){calls.push('network');}};
 global.VMs={clearCache(){calls.push('vms');}};global.Nodes={clearCache(){calls.push('nodes');}};global.Batch={clearCache(){calls.push('batch');}};
 global.AutoRefreshUI={reset(){calls.push('reset');}};

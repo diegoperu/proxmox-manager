@@ -34,3 +34,5 @@ test-reports/
 
 # login logo uploaded from Settings: local data, and an untracked folder makes the build "dirty"
 /branding/
+# state of the fake BMC used by the preview
+ipmi-mock-state.json

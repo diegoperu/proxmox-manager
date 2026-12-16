@@ -532,7 +532,7 @@ func removalCeph(c nodeRemovalAPI, node string, nodes []syncNode) (nodeStep, nod
 	return osd, svc
 }
 func removalCleanup(node string) nodeStep {
-	s := newNodeStep("cleanup", "Pulizia finale", "Solo dopo delnode: rimuovi la cartella residua su un ALTRO nodo; aggiorna i certificati su ogni nodo rimasto. Nel manager dimentica l'impronta SSH, se presente.")
+	s := newNodeStep("cleanup", "Pulizia finale", "Solo dopo delnode: rimuovi la cartella residua su un ALTRO nodo; aggiorna i certificati su ogni nodo rimasto. Nel manager dimentica l'impronta SSH e togli il nodo dalle impostazioni IPMI, se presenti.")
 	s.Status = "todo"
 	if nodeNamePattern.MatchString(node) {
 		s.Commands = []string{"rm -rf /etc/pve/nodes/" + node, "pvecm updatecerts --force"}

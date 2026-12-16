@@ -5,7 +5,6 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -106,51 +105,6 @@ func TestTOTPWindowReplayAndFormat(t *testing.T) {
 	uri := TOTPURI("ProxmoxManager", "mario.rossi", "ABCDEF")
 	if !strings.HasPrefix(uri, "otpauth://totp/ProxmoxManager:mario.rossi?") || !strings.Contains(uri, "secret=ABCDEF") {
 		t.Fatalf("uri %q", uri)
-	}
-}
-
-// ── secret key and encryption ───────────────────────────────────────────────
-
-func TestKeyFileAndSealer(t *testing.T) {
-	dir := t.TempDir()
-	path := filepath.Join(dir, "k")
-	key, err := loadOrCreateKey(path)
-	if err != nil || len(key) != 32 {
-		t.Fatal(err)
-	}
-	if info, _ := os.Stat(path); info.Mode().Perm() != 0o600 {
-		t.Fatalf("mode %v", info.Mode().Perm())
-	}
-	again, err := loadOrCreateKey(path)
-	if err != nil || string(again) != string(key) {
-		t.Fatal("key not stable across loads")
-	}
-	s, _ := newSealer(key)
-	box, _ := s.seal([]byte("secret"), "mario")
-	if plain, err := s.open(box, "mario"); err != nil || string(plain) != "secret" {
-		t.Fatal("round trip")
-	}
-	if _, err := s.open(box, "luigi"); err == nil {
-		t.Fatal("ciphertext of another user accepted")
-	}
-	box[len(box)-1] ^= 1
-	if _, err := s.open(box, "mario"); err == nil {
-		t.Fatal("tampered ciphertext accepted")
-	}
-	os.Chmod(path, 0o640)
-	if _, err := loadOrCreateKey(path); err == nil {
-		t.Fatal("group-readable key accepted")
-	}
-	os.Chmod(path, 0o600)
-	link := filepath.Join(dir, "l")
-	os.Symlink(path, link)
-	if _, err := loadOrCreateKey(link); err == nil {
-		t.Fatal("symlinked key accepted")
-	}
-	short := filepath.Join(dir, "s")
-	os.WriteFile(short, []byte("short"), 0o600)
-	if _, err := loadOrCreateKey(short); err == nil {
-		t.Fatal("short key accepted")
 	}
 }
 

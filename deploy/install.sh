@@ -367,6 +367,8 @@ main() {
     for tool in python3 curl openssl sha256sum systemctl flock realpath stat install getent passwd useradd; do
         command -v "$tool" >/dev/null || die "required tool missing: $tool"
     done
+    # Optional: only the BMC functions (power state, sensors, power on/off of the nodes) need it.
+    command -v ipmitool >/dev/null || printf 'install: note: ipmitool is not installed; IPMI functions stay off until "apt install ipmitool"\n' >&2
     check_platform
     if [[ "$action" == install || "$action" == upgrade ]]; then
         [[ "$release" =~ ^v[0-9]{4}\.[0-9]{2}\.[0-9]{2}(\.[0-9]+)?$ && ${#release} -le 64 ]] || die 'invalid release tag'

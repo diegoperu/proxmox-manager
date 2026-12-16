@@ -1855,73 +1855,185 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Risposta utente**: tutto come suggerito: 1A, 2A, 3A (2026-12-03)
 
 ### D188 — IPMI: come si parla con il BMC
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: sì
 **Domanda**: il manager deve usare `ipmitool` (programma esterno) o una libreria Go?
 **Perché conta**: `ipmitool` va installato sulla macchina del manager (dipendenza di deploy, da aggiungere a `deploy/install.sh`) e lanciato con `os/exec`; una libreria Go e' una dipendenza nuova da approvare (§1.1) e il binario resta statico.
 **Opzioni**: A) `ipmitool` via `os/exec`, solo argomenti a lista, `-I lanplus`, password mai in argv (variabile `IPMI_PASSWORD` con `-E`, ambiente minimo), timeout 15 s, output ripulito e limitato; B) libreria Go (es. `bougou/go-ipmi`), nessun programma esterno; C) Redfish (HTTPS) dove il BMC lo supporta, IPMI solo di ripiego.
 **Suggerimento**: A: e' quello che hai indicato, e' lo standard dei BMC, lo strumento e' gia' sulla postazione per provarlo; una libreria nuova da approvare e Redfish sono rinviabili.
-**Risposta utente**:
+**Risposta utente**: A poi C quando verificata la stabilitá
+**Registrato (2026-12-15)**: v1 = `ipmitool`; Redfish rinviato a dopo la verifica di stabilita' (nuova decisione allora).
 
 ### D189 — IPMI: dove si salvano le credenziali
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: sì
 **Domanda**: dove vive la password dell'utente IPMI?
 **Perché conta**: `config.json` oggi ha i token Proxmox in chiaro (0600). Una password BMC e' piu' pericolosa di un token: con privilegio sufficiente comanda l'hardware anche con Proxmox spento. Non deve mai arrivare al browser ne' ai log.
 **Opzioni**: A) cifrata in `config.json` con la chiave `auth.key` gia' usata per i segreti TOTP (AES-256-GCM), mai restituita dalle API (solo "impostata si'/no"), sostituibile ma non leggibile; B) in chiaro in `config.json` come i token; C) file separato 0600 in `ipmi/` accanto a `config.json`, cifrato come A.
 **Suggerimento**: A: stessa chiave e stesso meccanismo gia' revisionati; chi copia `config.json` senza `auth.key` non ottiene le password.
-**Risposta utente**:
+**Risposta utente**: Chiave ssh con fallback su A se il sistema non supporta il login con chiave. Va deciso dove salvare la chiave privata per l'accesso.
+**Registrato (2026-12-15)**: decisione finale = opzione A: password cifrata con `auth.key` (AES-256-GCM), mai restituita dalle API (solo "impostata si'/no"), nessuna chiave SSH. Verificato nella documentazione Dell che la chiave SSH dell'iDRAC vale solo per il login SSH al CLI `racadm` e non per IPMI (IPMI v2 usa solo la password); il backend `racadm` via SSH con chiave e' **scartato** per ora (tornare sul tema solo con una nuova decisione).
 
 ### D190 — IPMI: granularita' delle credenziali
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: sì
 **Domanda**: un utente IPMI per nodo o uno per cluster con solo l'indirizzo del BMC per nodo?
 **Perché conta**: sui server dello stesso lotto il BMC ha di solito lo stesso utente; un utente per cluster riduce il lavoro ma una password compromessa vale per tutti i nodi. Nodi senza BMC (la scheda ARM) devono poter restare senza.
 **Opzioni**: A) per cluster: utente e password uniche, piu' indirizzo BMC per nodo (vuoto = nodo senza IPMI), con la possibilita' di un'eccezione per nodo; B) tutto per nodo (indirizzo, utente, password).
 **Suggerimento**: A con eccezione per nodo.
-**Risposta utente**:
+**Risposta utente**: A con eccezione per nodo
 
 ### D191 — IPMI: privilegio dell'utente sul BMC
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: sì
 **Domanda**: con quale privilegio si crea l'utente sul BMC?
 **Perché conta**: "credenziali limitate": il livello `OPERATOR` di IPMI permette stato, sensori, log eventi e controllo dell'alimentazione (`chassis power on|off|cycle|soft`), ma non cambia utenti ne' configurazione del BMC. `USER` legge soltanto. `ADMINISTRATOR` non serve e non va usato. Il manager non crea l'utente: lo crea l'amministratore sul BMC (la pagina mostrera' i comandi `ipmitool user ...` compilati, come per `pveum`).
 **Opzioni**: A) `OPERATOR`; B) due utenti: `USER` per lo stato (tutti i ruoli) e `OPERATOR` per l'alimentazione (solo azioni).
 **Suggerimento**: A (un solo utente); la separazione per ruolo si fa nel manager (D193), non sul BMC. Solo `lanplus` con cipher suite 17 o 3, mai IPMI 1.5 ne' cipher 0.
-**Risposta utente**:
+**Risposta utente**: A
 
 ### D192 — IPMI: quali operazioni
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: sì
 **Domanda**: oltre a stato e riaccensione, cosa fa il manager, e cosa sono i "casi critici" per lo spegnimento forzato?
 **Perché conta**: `chassis power off` e' uno spegnimento brusco: le VM del nodo muoiono, un OSD Ceph cade, l'HA fa partire il recupero. Lo spegnimento ordinato resta quello di Proxmox (gia' presente).
 **Opzioni**: lettura: A) solo `chassis power status`; B) piu' sensori (temperature, ventole, alimentatori) e ultimi eventi del log (SEL). Azioni: C) accensione; D) spegnimento forzato (`power off`); E) riavvio hardware (`power cycle`) e `soft` ACPI (non in v1). Casi critici dello spegnimento forzato: F) sempre disponibile all'amministratore, con conferma; G) disponibile solo se Proxmox vede il nodo non raggiungibile o se un sensore e' oltre soglia critica, altrimenti nascosto.
 **Suggerimento**: B, C, D con F: conferma di pericolo con il nome del nodo da digitare + TOTP, elenco di cio' che si ferma (VM accese, OSD Ceph, HA) mostrato prima, riga nel registro. `power cycle` e `soft` rinviati.
-**Risposta utente**:
+**Risposta utente**: B, C, D con F: conferma di pericolo con il nome del nodo da digitare + TOTP, elenco di cio' che si ferma (VM accese, OSD Ceph, HA) mostrato prima, riga nel registro. `power cycle` e `soft` rinviati.
 
 ### D193 — IPMI: chi puo' fare cosa
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: no
 **Domanda**: ruoli per le operazioni IPMI.
 **Perché conta**: oggi riavvio e spegnimento di un nodo da Proxmox sono per amministratori con TOTP.
 **Opzioni**: A) configurazione e spegnimento forzato = Amministratore (spegnimento con TOTP); accensione = Amministratore con TOTP; stato e sensori = Operatore; B) accensione = Operatore senza TOTP; C) stato visibile anche al Lettore.
 **Suggerimento**: A: accendere un server e' reversibile ma consuma e puo' avviare un nodo spento di proposito; lo stato resta agli Operatori (mostra il BMC e i sensori, non vale per i Lettori).
-**Risposta utente**:
+**Risposta utente**: A
 
 ### D194 — IPMI: rete, indirizzi e SSRF
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: no
 **Domanda**: il manager raggiunge la rete dei BMC (UDP 623)? Dalla postazione e dalla Debian di management?
 **Perché conta**: i BMC sono di solito su una rete di gestione separata: se non e' raggiungibile la funzione non serve. Lato sicurezza l'indirizzo viene solo dalla configurazione dell'amministratore (mai dalle richieste di azione, che indicano solo il nodo), validato come IPv4/IPv6 letterale o nome DNS, rifiutando loopback, link-local (169.254.x.x, metadati) e multicast.
 **Opzioni**: A) indirizzi solo da configurazione e azioni per nome del nodo, con la validazione sopra; B) in piu' un controllo "il BMC risponde" al salvataggio.
 **Suggerimento**: A + B (prova di collegamento in sola lettura, `chassis power status`, prima di salvare).
-**Risposta utente**:
+**Risposta utente**: A + B
 
 ### D195 — IPMI: prove reali
-**Stato**: APERTA
+**Stato**: RISPOSTA
 **Bloccante**: sì
 **Domanda**: su quali nodi c'e' un BMC raggiungibile (CALCOLO, HOSTING, Magi?), di che marca (iDRAC, iLO, Supermicro...), e quale nodo si puo' usare per provare accensione e spegnimento forzato davvero?
 **Perché conta**: il comportamento di cipher suite, privilegi e `power off` cambia da un BMC all'altro e non si indovina; un nodo di prova libero (Magi) e' l'unico su cui spegnere con la forza senza danni.
 **Opzioni**: A) prova di sola lettura sui BMC di produzione + prova di accensione/spegnimento solo su un nodo di Magi; B) solo sola lettura ovunque, scritture mai provate (da dichiarare).
 **Suggerimento**: A, con il tuo via esplicito per ogni scrittura.
+**Risposta utente**: A, con il tuo via esplicito per ogni scrittura
+**Registrato (2026-12-15)**: marca e raggiungibilita' dei BMC (UDP 623 da postazione e da Debian) non ancora noti: si scoprono nel passo 1 del piano, in sola lettura; ogni scrittura (accensione/spegnimento su Magi) solo con il via esplicito dell'utente.
+
+### D196 — Ceph prestazioni: obiettivo della prima versione
+**Stato**: RISPOSTA
+**Bloccante**: no
+**Domanda**: Che cosa deve migliorare l'analizzatore: latenza delle VM, throughput, tempo di recovery, oppure un audit di buone pratiche?
+**Perché conta**: Decide quali dati servono e quanto e' invasiva la misura; un audit statico non carica lo storage.
+**Opzioni**: A) audit statico di configurazione e topologia + latenza per OSD; B) anche benchmark; C) solo recovery.
+**Suggerimento**: A: sola lettura, rischio basso, valore alto; il resto dopo aver visto i risultati.
+**Risposta utente**: 2026-12-15 — come suggerito (A).
+
+### D197 — Ceph prestazioni: su quali cluster si prova
+**Stato**: RISPOSTA
+**Bloccante**: no
+**Domanda**: Dove si provano analisi e suggerimenti?
+**Perché conta**: CALCOLO e' produzione (31 OSD, HDD e SSD); Magi e' di prova (HDD, rete Ceph 1 GbE) ma e' spento e non raggiungibile da questa postazione al 2026-12-15.
+**Opzioni**: A) tutto su Magi, CALCOLO e HOSTING solo in sola lettura; B) anche scritture su CALCOLO.
+**Suggerimento**: A.
+**Risposta utente**: 2026-12-15 — come suggerito (A). Si riprende quando l'utente riaccende Magi.
+
+### D198 — Ceph prestazioni: come si applicano i suggerimenti
+**Stato**: RISPOSTA
+**Bloccante**: no
+**Domanda**: Il manager scrive la configurazione o fornisce i comandi?
+**Perché conta**: L'API di Proxmox non espone un `ceph config set` generico (solo parametri dei pool, flag, operazioni sugli OSD: da verificare su Magi) e il token del manager non e' root; estendere il gate SSH allargherebbe la superficie root.
+**Opzioni**: A) solo pool e flag via API; B) comandi compilati da incollare come root con valore attuale, comando per tornare indietro e verifica, un cambio alla volta; C) estendere il gate SSH.
+**Suggerimento**: B (stesso modello di D149). Cambi classificati: a caldo e sicuri (`osd_memory_target`, scrub, mclock); pesanti con conferma forte e finestra (`pg_num`, regole CRUSH); mai suggeriti (`size`/`min_size`, ratio di sicurezza).
+**Risposta utente**: 2026-12-15 — come suggerito (B).
+
+### D199 — Ceph prestazioni: benchmark attivi
+**Stato**: RISPOSTA
+**Bloccante**: no
+**Domanda**: Il manager lancia benchmark (`rados bench`, `fio`)?
+**Perché conta**: Caricano lo storage e disturbano le VM.
+**Opzioni**: A) mai dal manager, solo script manuale su Magi; B) su richiesta con conferma anche in produzione.
+**Suggerimento**: A.
+**Risposta utente**: 2026-12-15 — come suggerito (A).
+
+### D200 — Ceph prestazioni: dove sta nell'interfaccia
+**Stato**: RISPOSTA
+**Bloccante**: no
+**Domanda**: Pagina nuova o scheda nella pagina Ceph?
+**Perché conta**: Coerenza con la pagina Ceph esistente (osservatorio meteo) e con i ruoli: la lettura a tutti, i comandi compilati agli amministratori.
+**Opzioni**: A) scheda "Prestazioni" nella pagina Ceph; B) pagina separata.
+**Suggerimento**: A.
+**Risposta utente**: 2026-12-15 — come suggerito (A).
+
+### D201 — IPMI: come si evita di spegnere il server sbagliato
+**Stato**: RISPOSTA
+**Bloccante**: sì
+**Domanda**: Leghiamo ogni BMC al numero di serie del server?
+**Perché conta**: I BMC di Magi sono in DHCP: un indirizzo puo' passare a un altro server, o si possono scambiare due righe nel modulo.
+**Opzioni**: A) seriale confermato una volta con `cat /sys/class/dmi/id/product_serial` sul nodo e ricontrollato prima di ogni accensione/spegnimento; senza conferma solo lettura; B) seriale letto e fissato al primo salvataggio senza confronto col nodo (non vede righe scambiate); C) nessun controllo, solo riserve DHCP.
+**Suggerimento**: A.
+**Risposta utente**: 2026-12-16 — A (design approvato).
+
+### D202 — IPMI: estrarre il cifratore da `internal/auth`
+**Stato**: RISPOSTA
+**Bloccante**: sì
+**Domanda**: Posso spostare il cifratore AES-256-GCM esistente in un pacchetto condiviso `internal/secretbox`?
+**Perché conta**: Tocca codice di autenticazione in servizio (spostamento senza cambio di comportamento, formato dei segreti TOTP invariato, coperto dai test); l'alternativa e' duplicare codice crittografico.
+**Opzioni**: A) estrazione; B) copia separata per IPMI.
+**Suggerimento**: A.
+**Risposta utente**: 2026-12-16 — A (design approvato).
+
+### D203 — IPMI: spegnimento che fa perdere quorum o dati Ceph disponibili
+**Stato**: RISPOSTA
+**Bloccante**: sì
+**Domanda**: Se lo spegnimento toglie il quorum o blocca Ceph, il manager lo vieta o chiede una conferma in piu'?
+**Perché conta**: D192 F dice "sempre disponibile all'amministratore"; in un'emergenza (fumo, acqua) un divieto sarebbe d'ostacolo.
+**Opzioni**: A) mai vietato: ogni avviso grave va spuntato uno per uno, e se l'impatto cambia nel frattempo si ripete la conferma; B) vietato.
+**Suggerimento**: A.
+**Risposta utente**: 2026-12-16 — A (design approvato).
+
+### D204 — IPMI: salvataggio con un BMC che non risponde
+**Stato**: RISPOSTA
+**Bloccante**: sì
+**Domanda**: La prova prima del salvataggio (D194 B) blocca tutto se un BMC e' giu'?
+**Perché conta**: Un solo BMC guasto impedirebbe di configurare gli altri.
+**Opzioni**: A) si provano solo le voci nuove o cambiate; quelle che non rispondono si salvano solo con una spunta esplicita e restano "non verificate" (sola lettura finche' il seriale non e' confermato); B) si salva solo se rispondono tutti.
+**Suggerimento**: A.
+**Risposta utente**: 2026-12-16 — A (design approvato).
+
+### D205 — IPMI: accensione quando Proxmox non risponde
+**Stato**: RISPOSTA
+**Bloccante**: sì
+**Domanda**: Si puo' accendere un nodo se il cluster non e' leggibile?
+**Perché conta**: E' il caso del cluster tutto spento; ma un nodo tolto con `pvecm delnode` non va riacceso sulla stessa rete.
+**Opzioni**: A) vietato se Proxmox risponde e il nodo non e' membro; se Proxmox non risponde, permesso con avviso; B) sempre permesso; C) vietato se Proxmox non risponde.
+**Suggerimento**: A.
+**Risposta utente**: 2026-12-16 — A (design approvato).
+
+### D206 — La richiesta del codice TOTP conta come tentativo fallito
+**Stato**: APERTA
+**Bloccante**: no (ma il difetto è in servizio)
+**Domanda**: Correggo la verifica TOTP di conferma perché un codice mancante non conti come tentativo fallito?
+**Perché conta**: la pagina invia ogni azione protetta prima senza codice; `cmd/server/authz.go` chiama `StepUp` anche con l'intestazione vuota, che registra un fallimento. Dopo 5 azioni protette senza un nuovo accesso l'account è bloccato al login per 15 minuti (riprodotto il 2026-12-16 sull'anteprima), e i fallimenti contano anche nel limite per indirizzo.
+**Opzioni**: A) senza codice si risponde `step_up` senza chiamare `StepUp` (un codice sbagliato continua a contare), con test; B) lasciare com'è.
+**Suggerimento**: A, con Opus (codice di autenticazione), in un ramo a parte da `main`.
+**Risposta utente**:
+
+### D207 — Spegnimento o riavvio di più nodi: un codice TOTP per nodo e ordine sbagliato
+**Stato**: APERTA
+**Bloccante**: no (ma il difetto è in servizio)
+**Domanda**: Sostituisco il ciclo di richieste della pagina con una sola richiesta per tutti i nodi scelti?
+**Perché conta**: segnalato dall'utente su Magi (2026-12-09). La pagina manda una richiesta per nodo (`Nodes.exec`) e il server chiede un codice TOTP nuovo per ciascuna: N nodi = N codici, con l'attesa tra l'uno e l'altro (e ogni richiesta senza codice conta come fallimento, D206). Intanto il primo nodo si spegne: dal registro `magi-node-1` ha accettato il comando alle 10:03:14, `magi-node-3` ha risposto 502 alle 10:04:10, per `magi-node-2` non c'è nessuna riga. L'indirizzo del cluster nel manager è quello di `magi-node-1`: spento quello, i comandi per gli altri non passano più.
+**Opzioni**: A) una sola richiesta `{cmd, nodi}` con un solo codice TOTP: il server invia i comandi tutti insieme, il nodo usato dal manager per ultimo, esito per nodo e una riga di registro per nodo; B) finestra di validità del codice per alcuni secondi (più debole, lascia il problema dell'ordine).
+**Suggerimento**: A, con Opus, insieme a D206 (stesso codice di autorizzazione). Vale anche per un futuro "accendi tutti" via IPMI, oggi fuori scope.
+**Ripiego intanto**: spuntare i nodi uno per uno lasciando per ultimo quello dell'indirizzo del cluster.
 **Risposta utente**:

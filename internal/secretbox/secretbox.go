@@ -1,9 +1,13 @@
-package auth
+// Package secretbox encrypts small secrets at rest (TOTP secrets, BMC passwords) with AES-256-GCM and one key
+// file, so a copy of the database or of config.json alone does not reveal them.
+package secretbox
 
 import (
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/hkdf"
 	"crypto/rand"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
@@ -12,13 +16,12 @@ import (
 
 const keyFileLen = 32
 
-// sealer encrypts TOTP secrets at rest with AES-256-GCM. The key lives in a separate 0600 file, so a copy
-// of the database alone (a backup, a stolen file) does not reveal the second factor of every user.
-type sealer struct{ aead cipher.AEAD }
+// Box seals and opens secrets with one key.
+type Box struct{ aead cipher.AEAD }
 
-// loadOrCreateKey reads the key file or creates it (O_EXCL, 0600) when it does not exist.
+// LoadOrCreateKey reads the key file or creates it (O_EXCL, 0600) when it does not exist.
 // An existing file that is a link, has a wrong size or is readable by group or others is refused.
-func loadOrCreateKey(path string) ([]byte, error) {
+func LoadOrCreateKey(path string) ([]byte, error) {
 	info, err := os.Lstat(path)
 	if errors.Is(err, os.ErrNotExist) {
 		key := make([]byte, keyFileLen)
@@ -63,7 +66,19 @@ func loadOrCreateKey(path string) ([]byte, error) {
 	return key, nil
 }
 
-func newSealer(key []byte) (*sealer, error) {
+// Derive returns an independent key for one purpose (HKDF-SHA256), so different features never share a key.
+func Derive(key []byte, purpose string) ([]byte, error) {
+	if len(key) != keyFileLen || purpose == "" {
+		return nil, errors.New("derivazione della chiave non valida")
+	}
+	return hkdf.Key(sha256.New, key, nil, purpose, keyFileLen)
+}
+
+// New returns a box for a 32-byte key.
+func New(key []byte) (*Box, error) {
+	if len(key) != keyFileLen {
+		return nil, errors.New("la chiave dei segreti ha una lunghezza sbagliata")
+	}
 	block, err := aes.NewCipher(key)
 	if err != nil {
 		return nil, err
@@ -72,11 +87,11 @@ func newSealer(key []byte) (*sealer, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &sealer{aead}, nil
+	return &Box{aead}, nil
 }
 
-// seal encrypts plain; aad binds the ciphertext to its owner (the username) so rows cannot be swapped.
-func (s *sealer) seal(plain []byte, aad string) ([]byte, error) {
+// Seal encrypts plain; aad binds the ciphertext to its owner, so two stored secrets cannot be swapped.
+func (s *Box) Seal(plain []byte, aad string) ([]byte, error) {
 	nonce := make([]byte, s.aead.NonceSize())
 	if _, err := rand.Read(nonce); err != nil {
 		return nil, err
@@ -84,7 +99,8 @@ func (s *sealer) seal(plain []byte, aad string) ([]byte, error) {
 	return s.aead.Seal(nonce, nonce, plain, []byte(aad)), nil
 }
 
-func (s *sealer) open(box []byte, aad string) ([]byte, error) {
+// Open decrypts a box made by Seal with the same key and aad.
+func (s *Box) Open(box []byte, aad string) ([]byte, error) {
 	n := s.aead.NonceSize()
 	if len(box) < n+s.aead.Overhead() {
 		return nil, errors.New("segreto cifrato non valido")

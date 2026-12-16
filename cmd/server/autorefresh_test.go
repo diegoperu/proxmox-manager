@@ -56,6 +56,7 @@ func TestAutoRefreshUnsavedSettingsForms(t *testing.T) {
 const assert=require('node:assert/strict');
 let networkDirty=false,reportDirty=false;
 global.NetworkSettingsUI={isDirty:()=>networkDirty};global.ReportSettingsUI={isDirty:()=>reportDirty};
+global.IPMISettingsUI={isDirty:()=>false,clear(){},heading(){},load(){}};global.IPMI={seq:0,invalidate(){},load(){}};
 global.ClusterMgr={current:0};global._modalStack=[];global.Groups={busy:false};
 global.document={hidden:false,activeElement:null,getElementById:()=>null,querySelector:()=>null};
 for(const network of [false,true])for(const report of [false,true]){
