@@ -3206,6 +3206,7 @@ const AUDIT_LABELS={
   "PUT /api/clusters/{idx}/report-settings":"Modifica impostazioni report",
   "PUT /api/clusters/{idx}/ipmi":"Modifica IPMI dei nodi",
   "POST /api/nodes/{node}/ipmi/on":"Accensione di un nodo (IPMI)",
+  "POST /api/ipmi/on":"Accensione di più nodi (IPMI)",
   "POST /api/nodes/{node}/ipmi/off":"Spegnimento forzato di un nodo (IPMI)",
   "POST /api/clusters/{idx}/report-settings/price-check":"Controllo listini",
   login:'Accesso',logout:'Uscita',setup:'Configurazione iniziale',password:'Cambio password'
@@ -6283,7 +6284,7 @@ const IPMI={
     try{const d=await api(`/ipmi?cluster=${c.idx}`,{isCurrent:c.valid,quiet:true,timeoutMs:15000});if(!c.valid()||seq!==this.listSeq)return;this.lists.set(c.idx,d);this.render();}
     catch(e){if(c.valid()&&seq===this.listSeq){box.hidden=false;box.innerHTML=this.panel(errBox(this.message(e),'IPMI.load()'));}}
   },
-  panel(body){return `<div class="panel-h"><h2 class="rs-heading">Alimentazione (IPMI)</h2></div><div class="panel-b">${body}</div>`;},
+  panel(body,action=''){return `<div class="panel-h"><h2 class="rs-heading">Alimentazione (IPMI)</h2><span class="sp" style="flex:1"></span>${action}</div><div class="panel-b">${body}</div>`;},
   // A discrete sensor has a text and no number; a sensor that cannot be read is never shown as zero.
   reading(x){
     const state={ok:'regolare',warning:'avviso',critical:'critico'}[x.status];
@@ -6307,11 +6308,13 @@ const IPMI={
   },
   render(){
     const box=document.getElementById('ipmi-power'),idx=ClusterMgr.current,d=this.lists.get(idx);box.hidden=!this.allowed()||!d?.nodes?.length;if(box.hidden)return;
+    const all=this.confirmed(idx),busyAll=this.pending.has(this.key(idx,'*'));
+    const action=this.allowed(true)&&all.length>1?`<button type="button" class="btn bg2 sm" data-min-role="admin" onclick="IPMI.onAll()" ${busyAll?'disabled':''}>${busyAll?'Attendi…':'Accendi tutti'}</button>`:'';
     const html=this.panel((!d.installed?'<p>ipmitool non installato sul manager. Installa con <code>apt install ipmitool</code>.</p>':'')+'<div class="ipmi-grid">'+d.nodes.map(n=>{
       const key=this.key(idx,n.node),r=this.states.get(key)||{},s=r.data,busy=this.pending.has(key),reason=!n.confirmed?'Seriale non confermato':!s?'Leggi prima lo stato':s.identity!=='ok'?'Identità non verificata: '+s.identity:'';
       const btn=(text,action,disabled=false,extra='')=>`<button type="button" class="btn bg2 sm ${extra}" onclick="IPMI.${action}(${js(n.node)})" ${busy||disabled?'disabled':''}>${text}</button>`;
       return `<section class="ipmi-node"><h3>${esc(n.node)}</h3>${btn(busy?'Operazione in corso…':'Leggi stato','read')}${r.error?'<p role="alert">'+esc(r.error)+'</p>':''}${s?this.statusHTML(s):'<p>Stato non ancora letto.</p>'}${this.allowed(true)?`<p>${esc(reason)}</p>${s&&!s.power.on?btn('Accendi','on',!!reason):''}${s?.power.on?'<div class="ipmi-force">'+btn('Spegnimento forzato…','off',!!reason,'ipmi-danger')+'</div>':''}`:''}</section>`;
-    }).join('')+'</div>');
+    }).join('')+'</div>',action);
     // Automatic refresh must not rebuild an unchanged panel: keyboard focus would be lost.
     if(box._html!==html||!box.firstElementChild){box.innerHTML=html;box._html=html;}
   },
@@ -6323,10 +6326,53 @@ const IPMI={
     finally{this.pending.delete(key);if(c.valid())this.render();}
   },
   eligible(node){const d=this.states.get(this.key(ClusterMgr.current,node))?.data;return this.allowed(true)&&d?.confirmed&&d.identity==='ok'&&!this.pending.has(this.key(ClusterMgr.current,node));},
+  // With the cluster off the server asks to accept it (D205): find out before the TOTP code, not after it.
+  async silentCluster(c){
+    try{await api(`/nodes?cluster=${c.idx}`,{isCurrent:c.valid,quiet:true,timeoutMs:8000});return false;}
+    catch{return true;}
+  },
+  silentText:'Il cluster non risponde: non si può sapere se ne fa ancora parte ogni nodo. Un nodo rimosso dal cluster non va riacceso sulla stessa rete.',
   async on(node,ack=[],serverText=''){
     if(!this.eligible(node))return;const c=this.context('nodes');
+    if(!ack.length){
+      const key=this.key(c.idx,node);this.pending.add(key);this.render();
+      const silent=await this.silentCluster(c);this.pending.delete(key);
+      if(!c.valid())return;this.render();if(!this.eligible(node))return;
+      if(silent){ack=['cluster_unreadable'];serverText=this.silentText;}
+    }
     askConfirm({title:`Accendere ${node}?`,lines:serverText?[serverText]:[],level:serverText?'warn':'safe',minRole:'admin',okLabel:'Accendi'},()=>{if(c.valid()&&this.eligible(node))this.send(node,'on',{ack},c);});
   },
+  confirmed(idx){return (this.lists.get(idx)?.nodes||[]).filter(n=>n.confirmed).map(n=>n.node);},
+  // One request and one TOTP code for every node with a confirmed serial number; the server skips those already on.
+  async onAll(ack=[],serverText=''){
+    const c=this.context('nodes'),nodes=this.confirmed(c.idx),all=this.key(c.idx,'*');
+    if(!this.allowed(true)||nodes.length<2||this.pending.has(all))return;
+    if(!ack.length){
+      this.pending.add(all);this.render();
+      const silent=await this.silentCluster(c);this.pending.delete(all);
+      if(!c.valid())return;this.render();
+      if(silent){ack=['cluster_unreadable'];serverText=this.silentText;}
+    }
+    const skipped=(this.lists.get(c.idx)?.nodes||[]).length-nodes.length;
+    askConfirm({title:`Accendere ${nodes.length} nodi?`,lines:[...(serverText?[serverText]:[]),'I nodi già accesi vengono saltati.',...(skipped?[`Esclusi perché senza numero di serie confermato: ${skipped}.`]:[]),...nodes],level:serverText?'warn':'safe',minRole:'admin',okLabel:'Accendi tutti'},()=>c.valid()?this.sendAll(nodes,ack,c):undefined);
+  },
+  async sendAll(nodes,ack,c){
+    const key=this.key(c.idx,'*');if(!this.allowed(true)||this.pending.has(key))return;
+    this.pending.add(key);this.render();let retry=null;
+    try{
+      const d=await api(`/ipmi/on?cluster=${c.idx}`,{method:'POST',body:JSON.stringify({nodes,ack}),isCurrent:c.valid,quiet:true,timeoutMs:130000});if(!c.valid())return;
+      const rows=Array.isArray(d.results)?d.results:[],started=rows.filter(r=>r.status==='on'||r.status==='accepted'),already=rows.filter(r=>r.status==='already_on'),bad=rows.filter(r=>!started.includes(r)&&!already.includes(r));
+      for(const r of rows){const k=this.key(c.idx,r.node);if(bad.includes(r))this.states.set(k,{...this.states.get(k),error:this.message({body:{reason:r.status},message:r.message})});else this.states.delete(k);}
+      toast(`Accensione: ${started.length} avviati, ${already.length} già accesi${bad.length?`, ${bad.length} non riusciti: ${bad.map(r=>r.node).join(', ')}`:''}.`,bad.length?'err':'ok');
+    }catch(e){if(c.valid()){
+      if(e.status===409&&e.body?.reason==='ack_required')retry=()=>this.onAll(['cluster_unreadable'],e.message);
+      else toast(this.message(this.lost(e)?{body:{reason:'unknown_outcome'}}:e),'err');
+    }}finally{this.pending.delete(key);if(c.valid())this.render();}
+    if(retry&&c.valid())retry();
+  },
+  // Unknown only if the request was lost on the way, or a proxy answered in place of the manager.
+  // A cancelled TOTP dialog sends nothing: its own text is shown.
+  lost(e){return !!(e.network||(e.status>=500&&!e.body?.reason));},
   async off(node){
     if(!this.eligible(node))return;const c=this.context('nodes'),key=this.key(c.idx,node);this.pending.add(key);this.render();
     try{const impact=await api(this.path(node,c.idx,'impact'),{isCurrent:c.valid,quiet:true,timeoutMs:130000});if(c.valid())this.confirmOff(node,impact,c);}
@@ -6360,10 +6406,7 @@ const IPMI={
       if(e.status===409&&e.body?.reason==='impact_changed')retry=()=>this.confirmOff(node,e.body.impact,c);
       else if(e.status===409&&e.body?.reason==='ack_required'&&action==='on')retry=()=>this.on(node,['cluster_unreadable'],e.message);
       else {
-        // Unknown only if the request was lost on the way, or a proxy answered in place of the manager.
-        // A cancelled TOTP dialog sends nothing: its own text is shown.
-        const lost=e.network||(e.status>=500&&!e.body?.reason);
-        const message=this.message(lost?{body:{reason:'unknown_outcome'}}:e);this.states.set(key,{...this.states.get(key),error:message});toast(message,'err');}
+        const message=this.message(this.lost(e)?{body:{reason:'unknown_outcome'}}:e);this.states.set(key,{...this.states.get(key),error:message});toast(message,'err');}
     }}finally{this.pending.delete(key);if(c.valid())this.render();}
     if(retry&&c.valid())retry();
   }

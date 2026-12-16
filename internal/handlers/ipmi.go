@@ -20,6 +20,7 @@ import (
 	"unicode/utf8"
 
 	"proxmox-manager/internal/api"
+	"proxmox-manager/internal/auth"
 	"proxmox-manager/internal/config"
 	"proxmox-manager/internal/ipmi"
 	"proxmox-manager/internal/secretbox"
@@ -465,7 +466,13 @@ func (h *Handler) ipmiNode(w http.ResponseWriter, r *http.Request) (s *ipmiServi
 
 // ipmiFailure maps a driver error to a status and a code. Driver errors are fixed texts: safe to show.
 func ipmiFailure(w http.ResponseWriter, err error) {
-	code, reason := http.StatusBadGateway, "bmc_error"
+	code, reason := ipmiReason(err)
+	writeReason(w, code, reason, err, nil)
+}
+
+// ipmiReason gives the status and the code of a driver error.
+func ipmiReason(err error) (code int, reason string) {
+	code, reason = http.StatusBadGateway, "bmc_error"
 	switch {
 	case errors.Is(err, ipmi.ErrNotInstalled):
 		code, reason = http.StatusServiceUnavailable, "not_installed"
@@ -476,7 +483,7 @@ func ipmiFailure(w http.ResponseWriter, err error) {
 	case errors.Is(err, ipmi.ErrUnknownOutcome):
 		code, reason = http.StatusGatewayTimeout, "unknown_outcome"
 	}
-	writeReason(w, code, reason, err, nil)
+	return code, reason
 }
 
 func ipmiReadKey(set *config.IPMISettings, node string) string {
@@ -650,6 +657,29 @@ func (h *Handler) PostIPMIOff(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+var (
+	errIPMINotMember = errors.New("il nodo non fa più parte del cluster: riaccenderlo sulla stessa rete può danneggiare il cluster")
+	errIPMINoCluster = errors.New("il cluster non risponde: non si può sapere se i nodi ne fanno ancora parte. Un nodo rimosso dal cluster non va riacceso sulla stessa rete")
+)
+
+// powerOnMembers returns the members of the cluster, nil when it does not answer and the administrator has accepted
+// that (D205). ok is false when the answer has already been written.
+func powerOnMembers(w http.ResponseWriter, c impactAPI, ack []string) (members map[string]bool, ok bool) {
+	nodes, err := stepClusterNodes(c)
+	if err != nil || len(nodes) == 0 {
+		if missing := missingAcks([]string{warnUnreadable}, ack); len(missing) > 0 {
+			writeReason(w, http.StatusConflict, "ack_required", errIPMINoCluster, map[string]any{"missing": missing})
+			return nil, false
+		}
+		return nil, true
+	}
+	members = map[string]bool{}
+	for _, n := range nodes {
+		members[n.Name] = true
+	}
+	return members, true
+}
+
 // PostIPMIOn switches a node on. A node removed from the cluster must stay off (D205).
 func (h *Handler) PostIPMIOn(w http.ResponseWriter, r *http.Request) {
 	s, idx, cl, node, ok := h.ipmiNode(w, r)
@@ -663,98 +693,191 @@ func (h *Handler) PostIPMIOn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.switchNode(w, r, s, idx, cl, node, true, func(c impactAPI) bool {
-		nodes, err := stepClusterNodes(c)
-		if err != nil || len(nodes) == 0 {
-			if missing := missingAcks([]string{warnUnreadable}, in.Ack); len(missing) > 0 {
-				writeReason(w, http.StatusConflict, "ack_required", errors.New("il cluster non risponde: non si può sapere se il nodo ne fa ancora parte. Un nodo rimosso dal cluster non va riacceso sulla stessa rete"), map[string]any{"missing": missing})
-				return false
-			}
-			return true
-		}
-		if !slices.ContainsFunc(nodes, func(n syncNode) bool { return n.Name == node }) {
-			writeReason(w, http.StatusConflict, "not_member", errors.New("il nodo non fa più parte del cluster: riaccenderlo sulla stessa rete può danneggiare il cluster"), nil)
+		members, ok := powerOnMembers(w, c, in.Ack)
+		if ok && members != nil && !members[node] {
+			writeReason(w, http.StatusConflict, "not_member", errIPMINotMember, nil)
 			return false
 		}
-		return true
+		return ok
 	})
 }
 
-// switchNode is the common path of a power command: allowed runs the checks on the cluster, then the BMC is
-// identified and commanded through the very same address. Nothing is ever retried.
-func (h *Handler) switchNode(w http.ResponseWriter, r *http.Request, s *ipmiService, idx int, cl config.ClusterConfig, node string, on bool, allowed func(impactAPI) bool) {
-	start, serial := time.Now(), cl.IPMI.Nodes[node].Serial
-	if serial == "" {
-		writeReason(w, http.StatusConflict, "not_confirmed", errIPMIUnconfirm, nil)
+// PostIPMIOnAll switches several nodes on with one confirmation. Every node passes the same checks as alone.
+func (h *Handler) PostIPMIOnAll(w http.ResponseWriter, r *http.Request) {
+	start, idx := time.Now(), clusterIdx(r)
+	s, cl, ok := h.ipmiCluster(w, idx)
+	if !ok {
 		return
+	}
+	var in struct {
+		Nodes []string `json:"nodes"`
+		Ack   []string `json:"ack"`
+	}
+	if !strictBody(w, r, 8<<10, &in) {
+		return
+	}
+	if len(in.Nodes) == 0 || len(in.Nodes) > config.MaxIPMINodes {
+		writeError(w, errIPMIBody, http.StatusBadRequest)
+		return
+	}
+	seen := map[string]bool{}
+	for _, n := range in.Nodes {
+		if !nodeNamePattern.MatchString(n) || seen[n] {
+			writeError(w, errBadTarget, http.StatusBadRequest)
+			return
+		}
+		seen[n] = true
+		if cl.IPMI == nil || cl.IPMI.Nodes[n].Address == "" {
+			writeReason(w, http.StatusNotFound, "not_configured", errIPMINoNode, nil)
+			return
+		}
+	}
+	client, done, ok := h.beginPower(w, s, idx, cl)
+	if !ok {
+		return
+	}
+	defer done()
+	members, ok := powerOnMembers(w, client, in.Ack)
+	if !ok {
+		return
+	}
+	type row struct {
+		Node    string `json:"node"`
+		Status  string `json:"status"` // on | accepted | a reason code
+		Message string `json:"message"`
+	}
+	rows, codes := make([]row, len(in.Nodes)), make([]int, len(in.Nodes))
+	var wg sync.WaitGroup
+	for i, n := range in.Nodes { // the controller limits the parallel sessions
+		wg.Go(func() {
+			if members != nil && !members[n] {
+				rows[i], codes[i] = row{n, "not_member", errIPMINotMember.Error()}, http.StatusConflict
+				return
+			}
+			res := s.powerNode(r.Context(), start, idx, cl, n, true)
+			switch {
+			case res.err != nil:
+				rows[i], codes[i] = row{n, res.reason, res.err.Error()}, res.code
+			case res.reached:
+				rows[i], codes[i] = row{n, "on", "acceso"}, http.StatusOK
+			default:
+				rows[i], codes[i] = row{n, "accepted", "comando accettato, stato non ancora cambiato"}, http.StatusOK
+			}
+		})
+	}
+	wg.Wait()
+	for i, n := range in.Nodes {
+		auth.NoteAudit(r.Context(), "node="+n, codes[i])
+	}
+	writeJSON(w, map[string]any{"results": rows})
+}
+
+// beginPower takes the power lock of the cluster and returns its Proxmox client.
+func (h *Handler) beginPower(w http.ResponseWriter, s *ipmiService, idx int, cl config.ClusterConfig) (impactAPI, func(), bool) {
+	client, err := h.impactClient(cl)
+	if err != nil {
+		writeError(w, err, http.StatusBadRequest)
+		return nil, nil, false
 	}
 	lock := s.powerLock(idx)
 	if !lock.TryLock() {
 		writeReason(w, http.StatusConflict, "busy", errors.New("un altro comando di alimentazione è in corso in questo cluster"), nil)
+		return nil, nil, false
+	}
+	return client, lock.Unlock, true
+}
+
+// switchNode answers a request about one node: allowed runs the checks on the cluster, then the node is switched.
+func (h *Handler) switchNode(w http.ResponseWriter, r *http.Request, s *ipmiService, idx int, cl config.ClusterConfig, node string, on bool, allowed func(impactAPI) bool) {
+	start := time.Now()
+	if cl.IPMI.Nodes[node].Serial == "" {
+		writeReason(w, http.StatusConflict, "not_confirmed", errIPMIUnconfirm, nil)
 		return
 	}
-	defer lock.Unlock()
-	client, err := h.impactClient(cl)
-	if err != nil {
-		writeError(w, err, http.StatusBadRequest)
+	client, done, ok := h.beginPower(w, s, idx, cl)
+	if !ok {
 		return
 	}
+	defer done()
 	if !allowed(client) {
 		return
 	}
+	res := s.powerNode(r.Context(), start, idx, cl, node, on)
+	if res.err != nil {
+		writeReason(w, res.code, res.reason, res.err, nil)
+		return
+	}
+	writeJSON(w, map[string]any{"node": node, "on": on, "reached": res.reached})
+}
+
+// powerResult: err is nil when the BMC accepted the command, and reached tells whether the new state was seen.
+type powerResult struct {
+	reached bool
+	code    int
+	reason  string
+	err     error
+}
+
+func powerFailure(err error) powerResult {
+	code, reason := ipmiReason(err)
+	return powerResult{code: code, reason: reason, err: err}
+}
+
+// powerNode is the only place that sends a power command. The BMC is identified and commanded through the very same
+// address, and nothing is ever retried. The caller holds the power lock of the cluster.
+func (s *ipmiService) powerNode(parent context.Context, start time.Time, idx int, cl config.ClusterConfig, node string, on bool) powerResult {
+	refuse := func(reason string, err error) powerResult {
+		return powerResult{code: http.StatusConflict, reason: reason, err: err}
+	}
+	serial := cl.IPMI.Nodes[node].Serial
+	if serial == "" {
+		return refuse("not_confirmed", errIPMIUnconfirm)
+	}
 	// Until the command, the request must still have someone waiting for it: a slow cluster or BMC must never turn a
 	// click abandoned minutes ago into a power cut.
-	ctx, cancel := context.WithDeadline(r.Context(), start.Add(ipmiCommandWindow))
+	ctx, cancel := context.WithDeadline(parent, start.Add(ipmiCommandWindow))
 	defer cancel()
 	t, err := s.target(ctx, cl.IPMI, node)
 	if err != nil {
-		ipmiFailure(w, err)
-		return
+		return powerFailure(err)
 	}
 	id, err := s.ctl.Identity(ctx, t)
 	if err != nil {
-		ipmiFailure(w, err)
-		return
+		return powerFailure(err)
 	}
 	if id.Serial != serial {
 		log.Printf("ipmi: REFUSED power command for %s (cluster %d): the BMC answers with another serial number", node, idx)
-		writeReason(w, http.StatusConflict, "identity_changed", errIPMIIdentity, nil)
-		return
+		return refuse("identity_changed", errIPMIIdentity)
 	}
 	now, err := s.ctl.Power(ctx, t)
 	if err != nil {
-		ipmiFailure(w, err)
-		return
+		return powerFailure(err)
 	}
-	if now.On == on {
-		reason, text := "already_off", "il nodo è già spento"
-		if on {
-			reason, text = "already_on", "il nodo è già acceso"
-		}
-		writeReason(w, http.StatusConflict, reason, errors.New(text), nil)
-		return
+	switch {
+	case now.On && on:
+		return refuse("already_on", errors.New("il nodo è già acceso"))
+	case !now.On && !on:
+		return refuse("already_off", errors.New("il nodo è già spento"))
 	}
 	command, word := s.ctl.PowerOff, "off (forced)"
 	if on {
 		command, word = s.ctl.PowerOn, "on"
 	}
 	if ctx.Err() != nil {
-		writeReason(w, http.StatusConflict, "expired", errIPMIExpired, nil)
-		return
+		return refuse("expired", errIPMIExpired)
 	}
 	log.Printf("ipmi: power %s: node %s, cluster %d (%s)", word, node, idx, cl.Label)
 	// From here a closed browser must not interrupt the command halfway.
-	ctx, cancelCommand := context.WithTimeout(context.WithoutCancel(r.Context()), time.Minute)
+	ctx, cancelCommand := context.WithTimeout(context.WithoutCancel(parent), time.Minute)
 	defer cancelCommand()
+	defer s.forget(idx, node)
 	err = command(ctx, t)
 	s.forget(idx, node)
 	if err != nil {
 		log.Printf("ipmi: power %s: node %s: %v", word, node, err)
-		ipmiFailure(w, err)
-		return
+		return powerFailure(err)
 	}
-	done := s.waitPower(ctx, t, on)
-	s.forget(idx, node)
-	writeJSON(w, map[string]any{"node": node, "on": on, "reached": done})
+	return powerResult{reached: s.waitPower(ctx, t, on)}
 }
 
 // waitPower re-reads the state until it is the wanted one. false = accepted, but not seen yet.

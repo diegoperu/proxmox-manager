@@ -283,6 +283,7 @@ func buildRouter(h *handlers.Handler, authH *auth.Handlers, accounts *auth.Store
 		r.Get("/nodes/{node}/ipmi", h.GetIPMIStatus)
 		r.Get("/nodes/{node}/ipmi/impact", h.GetIPMIImpact)
 		r.Post("/nodes/{node}/ipmi/on", h.PostIPMIOn)
+		r.Post("/ipmi/on", h.PostIPMIOnAll)
 		r.Post("/nodes/{node}/ipmi/off", h.PostIPMIOff)
 		r.Get("/nodes/{node}/storage", h.GetNodeStorage)
 
