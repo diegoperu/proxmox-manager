@@ -2018,3 +2018,12 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Opzioni**: A) vietato se Proxmox risponde e il nodo non e' membro; se Proxmox non risponde, permesso con avviso; B) sempre permesso; C) vietato se Proxmox non risponde.
 **Suggerimento**: A.
 **Risposta utente**: 2026-12-16 — A (design approvato).
+
+### D206 — La richiesta del codice TOTP conta come tentativo fallito
+**Stato**: APERTA
+**Bloccante**: no (ma il difetto è in servizio)
+**Domanda**: Correggo la verifica TOTP di conferma perché un codice mancante non conti come tentativo fallito?
+**Perché conta**: la pagina invia ogni azione protetta prima senza codice; `cmd/server/authz.go` chiama `StepUp` anche con l'intestazione vuota, che registra un fallimento. Dopo 5 azioni protette senza un nuovo accesso l'account è bloccato al login per 15 minuti (riprodotto il 2026-12-16 sull'anteprima), e i fallimenti contano anche nel limite per indirizzo.
+**Opzioni**: A) senza codice si risponde `step_up` senza chiamare `StepUp` (un codice sbagliato continua a contare), con test; B) lasciare com'è.
+**Suggerimento**: A, con Opus (codice di autenticazione), in un ramo a parte da `main`.
+**Risposta utente**:

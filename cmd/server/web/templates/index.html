@@ -1158,6 +1158,17 @@ html.role-admin .role-readonly{display:none!important}
 #users-table{min-width:680px}
 #users-credentials-body code{display:block;font-family:var(--mono);overflow-wrap:anywhere;user-select:all;margin:8px 0}
 #users-credentials-body .fg{min-width:0}
+
+.ipmi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px;align-items:start}
+.ipmi-node{border:1px solid var(--border);border-radius:var(--r-card);padding:12px;min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.ipmi-node h3,.ipmi-node h4{margin:0;font-size:13px}.ipmi-node ul{margin:0;padding-left:18px}.ipmi-node p{margin:0}
+#ipmi-power button.ipmi-danger{background:transparent}#ipmi-power button.ipmi-danger:hover{color:var(--red);border-color:var(--red)}
+.ipmi-force{align-self:stretch;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+#ipmi-settings fieldset{min-width:0;border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}#ipmi-settings legend{font-weight:600;padding:0}
+#ipmi-settings .rs-field{align-self:stretch}#ipmi-settings p{margin:0}
+.ipmi-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;border-top:1px solid var(--border);padding-top:10px}
+.ipmi-row h4,.ipmi-row details{grid-column:1/-1;margin:0}.ipmi-guests{max-height:30vh;overflow:auto}#ipmi-acks input,#ipmi-probes input{margin:0 8px 0 0;vertical-align:middle}
+@media(max-width:650px){.ipmi-row{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body class="auth-pending">
@@ -1452,6 +1463,7 @@ html.role-admin .role-readonly{display:none!important}
           </section>
         </div>
       </div>
+      <div class="panel" id="ipmi-power" hidden aria-live="polite"></div>
     </div>
 
     <!-- ██ VMs ██ -->
@@ -1899,6 +1911,7 @@ html.role-admin .role-readonly{display:none!important}
           <div class="panel-h"><h2 class="rs-heading" id="ns-heading">Infrastruttura</h2></div>
           <div class="panel-b"><div id="ns-editor"></div></div>
         </div>
+        <div class="panel" id="ipmi-settings" hidden data-min-role="admin"></div>
         <div class="panel" id="tls-panel">
           <div class="panel-h"><h2 class="rs-heading">Verifica TLS del cluster</h2></div>
           <div class="panel-b"><div id="tls-editor"></div></div>
@@ -2417,13 +2430,14 @@ async function api(path, opts={}) {
     fullPath+=(path.includes('?')?'&':'?')+'cluster='+(ClusterMgr.current??0);
   }
   // Preserve existing operation budgets; auth requests always have a bounded wait.
-  const {quiet=false,timeoutMs=path.startsWith('/auth/')?30000:0,...fetchOpts}=opts;
+  const {quiet=false,timeoutMs=path.startsWith('/auth/')?30000:0,isCurrent=null,...fetchOpts}=opts;
   const epoch=Auth.epoch;
   const headers=new Headers(fetchOpts.headers);headers.set('Content-Type','application/json');
   if((fetchOpts.method||'GET').toUpperCase()!=='GET'&&Auth.csrf)headers.set('X-CSRF-Token',Auth.csrf);
   const stale=()=>!publicAuth&&(Auth.locked||epoch!==Auth.epoch);
   const send=async()=>{
     if(stale())throw new Error('Sessione cambiata. Ripeti l’azione.');
+    if(isCurrent&&!isCurrent())throw new Error('Cluster o pagina cambiati: operazione annullata.');
     const ac=new AbortController(), external=fetchOpts.signal, abort=()=>ac.abort();
     let timer;
     if(external?.aborted)ac.abort();else external?.addEventListener('abort',abort,{once:true});
@@ -2436,8 +2450,9 @@ async function api(path, opts={}) {
       return {response,body};
     }catch(e){
       if(stale())throw new Error('Sessione scaduta. Accedi e ripeti l’azione.');
-      if(e.name==='AbortError')throw new Error('Richiesta interrotta o tempo scaduto: ripeti l’azione.');
-      throw new Error('Proxy non raggiungibile');
+      // network: the request may have reached the server, so a write has an unknown outcome.
+      const err=new Error(e.name==='AbortError'?'Richiesta interrotta o tempo scaduto: ripeti l’azione.':'Proxy non raggiungibile');
+      err.network=true;throw err;
     }finally{clearTimeout(timer);Auth.requests.delete(ac);external?.removeEventListener('abort',abort);}
   };
   try{
@@ -2923,6 +2938,7 @@ const ClusterMgr={
     if(!Number.isInteger(selected)||!this.clusters.some(c=>c.idx===selected))return;
     if(selected===this.current){if(openDashboard)App.nav('dashboard');return;}
     if(SettingsGuard.guardLeave(()=>this.switchTo(selected,openDashboard)))return;
+    IPMI.seq++;
     this.current=selected;
     select.value=selected;
     ArchUI.paint();
@@ -2935,8 +2951,10 @@ const ClusterMgr={
   },
   async renderList(){
     // Deletion can reindex clusters: discard cached and pending architecture results first.
-    ArchUI.clear();
+    ArchUI.clear();IPMI.seq++;
+    const ipmiClusters=JSON.stringify(this.clusters.map(c=>[c.idx,c.url]));
     await this.load(true);
+    if(ipmiClusters!==JSON.stringify(this.clusters.map(c=>[c.idx,c.url])))IPMI.invalidate();
     ArchUI.load();
     const list=document.getElementById('cluster-list');
     if(!list)return;
@@ -3527,7 +3545,7 @@ const App={
     const p=App.cur;
     if(p==='home'){Home.load();return;}
     if(p==='dashboard') Dashboard.load();
-    if(p==='nodes')     Nodes.load();
+    if(p==='nodes'){IPMI.load();Nodes.load();}
     if(p==='vms')       VMs.load();
     if(p==='provision') Provision.load();
     if(p==='batch')     Batch.load();
@@ -6248,6 +6266,161 @@ const NodeVMs=(()=>{
     }
   };
 })();
+
+// pmgr:ipmi-ui:begin
+const IPMI={
+  lists:new Map(),states:new Map(),pending:new Set(),seq:0,listSeq:0,
+  allowed(admin=false){return !Auth.locked&&canDo(Auth.role,admin?'admin':'operator');},
+  context(page){const idx=ClusterMgr.current,epoch=Auth.epoch,seq=this.seq;return {idx,valid:()=>idx===ClusterMgr.current&&epoch===Auth.epoch&&!Auth.locked&&seq===this.seq&&App.cur===page};},
+  path(node,idx,action=''){return `/nodes/${encodeURIComponent(node)}/ipmi${action?'/'+action:''}?cluster=${idx}`;},
+  key(idx,node){return `${idx}/${node}`;},
+  invalidate(){this.seq++;this.lists.clear();this.states.clear();this.render();},
+  message(e){const messages={busy:'Un’altra operazione IPMI è in corso. Attendi prima di riprovare.',already_off:'Il nodo è già spento.',already_on:'Il nodo è già acceso.',identity_changed:'Identità cambiata: il BMC appartiene a un altro server. Comando bloccato.',not_confirmed:'Numero di serie non confermato: disponibile solo la lettura.',not_member:'Il nodo non fa più parte del cluster. Non riaccenderlo sulla stessa rete.',not_configured:'IPMI non configurato per questo nodo.',not_installed:'ipmitool non è installato sul manager: apt install ipmitool.',password_unreadable:'Password non leggibile: reinseriscila nelle impostazioni IPMI.',unreachable:'BMC non raggiungibile oppure utente o password errati.',unknown_outcome:'Esito sconosciuto. Leggi nuovamente lo stato prima di qualsiasi altra azione. Non ripetere automaticamente il comando.',bmc_error:'Il BMC ha rifiutato il comando o restituito una risposta non valida.'};return messages[e.body?.reason]||e.message||'Errore IPMI';},
+  async load(){
+    const box=document.getElementById('ipmi-power');if(!this.allowed()){box.hidden=true;return;}
+    const c=this.context('nodes'),seq=++this.listSeq;this.render();
+    try{const d=await api(`/ipmi?cluster=${c.idx}`,{isCurrent:c.valid,quiet:true,timeoutMs:15000});if(!c.valid()||seq!==this.listSeq)return;this.lists.set(c.idx,d);this.render();}
+    catch(e){if(c.valid()&&seq===this.listSeq){box.hidden=false;box.innerHTML=this.panel(errBox(this.message(e),'IPMI.load()'));}}
+  },
+  panel(body){return `<div class="panel-h"><h2 class="rs-heading">Alimentazione (IPMI)</h2></div><div class="panel-b">${body}</div>`;},
+  // A discrete sensor has a text and no number; a sensor that cannot be read is never shown as zero.
+  reading(x){
+    const state={ok:'regolare',warning:'avviso',critical:'critico'}[x.status];
+    if(!state||x.status==='none')return 'non leggibile';
+    const value=x.value==null?'':esc(x.value)+' '+esc(x.unit||'');
+    return [value,x.text?esc(x.text):'',state].filter(Boolean).join(' · ');
+  },
+  statusHTML(s){
+    const p=s.power||{},identity={ok:'ok',unconfirmed:'seriale non confermato',mismatch:'MISMATCH — server diverso',unknown:'sconosciuta'};
+    let html=`<p>Alimentazione: <strong>${p.on?'acceso':'spento'}</strong> · Modello: ${esc(s.model||'non noto')}</p><p class="${s.identity==='mismatch'?'tr':''}">Identità: ${esc(identity[s.identity]||'sconosciuta')}</p><p class="${p.restore_policy==='always-off'?'twn':''}">Ripristino dopo blackout: ${esc({'always-off':'sempre spento: dopo un blackout resta spento','always-on':'sempre acceso',previous:'stato precedente'}[p.restore_policy]||'non noto')}</p>`;
+    const faults=[['main_power_fault','alimentazione'],['cooling_fault','raffreddamento / ventole'],['drive_fault','dischi'],['chassis_intrusion','intrusione chassis']];
+    html+='<p>Segnalazioni: '+faults.map(([k,label])=>`${label}: ${p[k]?'guasto / allarme':'nessun allarme'}`).join(' · ')+'</p>';
+    for(const [kind,label] of [['temperature','Temperature'],['fan','Ventole'],['power','Consumi'],['supply','Alimentatori'],['other','Altri sensori']]){
+      const rows=(s.sensors||[]).filter(x=>x.kind===kind);if(!rows.length)continue;
+      html+=`<h4>${label}</h4><ul>`+rows.map(x=>`<li>${esc(x.name)}: ${this.reading(x)}</li>`).join('')+'</ul>';
+    }
+    html+='<h4>Ultimi eventi</h4><ul>'+(s.events||[]).map(x=>`<li>${esc(x.time?new Date(x.time).toLocaleString('it-IT'):'orario non impostato')} · ${esc(x.sensor)} · ${esc(x.event)} · ${x.asserted?'attivo':'rientrato'}</li>`).join('')+'</ul>';
+    if(!(s.events||[]).length)html+='<p>Nessun evento restituito.</p>';
+    if(s.partial?.length)html+='<p>Parti non leggibili: '+s.partial.map(esc).join(', ')+'</p>';
+    return html;
+  },
+  render(){
+    const box=document.getElementById('ipmi-power'),idx=ClusterMgr.current,d=this.lists.get(idx);box.hidden=!this.allowed()||!d?.nodes?.length;if(box.hidden)return;
+    const html=this.panel((!d.installed?'<p>ipmitool non installato sul manager. Installa con <code>apt install ipmitool</code>.</p>':'')+'<div class="ipmi-grid">'+d.nodes.map(n=>{
+      const key=this.key(idx,n.node),r=this.states.get(key)||{},s=r.data,busy=this.pending.has(key),reason=!n.confirmed?'Seriale non confermato':!s?'Leggi prima lo stato':s.identity!=='ok'?'Identità non verificata: '+s.identity:'';
+      const btn=(text,action,disabled=false,extra='')=>`<button type="button" class="btn bg2 sm ${extra}" onclick="IPMI.${action}(${js(n.node)})" ${busy||disabled?'disabled':''}>${text}</button>`;
+      return `<section class="ipmi-node"><h3>${esc(n.node)}</h3>${btn(busy?'Operazione in corso…':'Leggi stato','read')}${r.error?'<p role="alert">'+esc(r.error)+'</p>':''}${s?this.statusHTML(s):'<p>Stato non ancora letto.</p>'}${this.allowed(true)?`<p>${esc(reason)}</p>${s&&!s.power.on?btn('Accendi','on',!!reason):''}${s?.power.on?'<div class="ipmi-force">'+btn('Spegnimento forzato…','off',!!reason,'ipmi-danger')+'</div>':''}`:''}</section>`;
+    }).join('')+'</div>');
+    // Automatic refresh must not rebuild an unchanged panel: keyboard focus would be lost.
+    if(box._html!==html||!box.firstElementChild){box.innerHTML=html;box._html=html;}
+  },
+  async read(node){
+    if(!this.allowed())return;const c=this.context('nodes'),key=this.key(c.idx,node);if(this.pending.has(key))return;
+    this.pending.add(key);this.render();
+    try{const d=await api(this.path(node,c.idx),{isCurrent:c.valid,quiet:true,timeoutMs:130000});if(c.valid())this.states.set(key,{data:d});}
+    catch(e){if(c.valid())this.states.set(key,{...this.states.get(key),error:this.message(e)});}
+    finally{this.pending.delete(key);if(c.valid())this.render();}
+  },
+  eligible(node){const d=this.states.get(this.key(ClusterMgr.current,node))?.data;return this.allowed(true)&&d?.confirmed&&d.identity==='ok'&&!this.pending.has(this.key(ClusterMgr.current,node));},
+  async on(node,ack=[],serverText=''){
+    if(!this.eligible(node))return;const c=this.context('nodes');
+    askConfirm({title:`Accendere ${node}?`,lines:serverText?[serverText]:[],level:serverText?'warn':'safe',minRole:'admin',okLabel:'Accendi'},()=>{if(c.valid()&&this.eligible(node))this.send(node,'on',{ack},c);});
+  },
+  async off(node){
+    if(!this.eligible(node))return;const c=this.context('nodes'),key=this.key(c.idx,node);this.pending.add(key);this.render();
+    try{const impact=await api(this.path(node,c.idx,'impact'),{isCurrent:c.valid,quiet:true,timeoutMs:130000});if(c.valid())this.confirmOff(node,impact,c);}
+    catch(e){if(c.valid())toast(this.message(e),'err');}
+    finally{this.pending.delete(key);if(c.valid())this.render();}
+  },
+  canConfirm(node,typed,warnings,checked){return typed.trim()===node&&warnings.every(w=>checked.includes(w.code));},
+  confirmOff(node,impact,c){
+    if(!c.valid()||!this.allowed(true))return;
+    const lines=['Spegnimento immediato: possibile perdita di dati. Lo spegnimento ordinato è quello di Proxmox, non questo.',`Guest accesi: ${(impact.guests||[]).length}`];
+    if(impact.quorum)lines.push(`Quorum: ${impact.quorum.online}/${impact.quorum.total} online; dopo: ${impact.quorum.after}; necessari: ${impact.quorum.needed}.`);
+    else lines.push('Quorum: non disponibile o non applicabile.');
+    if(impact.ceph)lines.push(impact.ceph.configured?`Ceph: OSD ${(impact.ceph.osds||[]).join(', ')}; monitor: ${impact.ceph.monitor?'sì':'no'}.`:'Ceph non configurato.');
+    if(impact.unknown?.length)lines.push('Parti non leggibili: '+impact.unknown.join(', '));
+    if(impact.contact)lines.push('Il manager raggiunge il cluster attraverso questo nodo: il cluster non sarà leggibile finché il nodo non torna acceso.');
+    lines.push('Prima della manutenzione Ceph: ceph osd set noout. Al termine: ceph osd unset noout. Nessun comando Ceph viene eseguito automaticamente.');
+    const warnings=impact.warnings||[],checked=()=>[...document.querySelectorAll('#ipmi-acks input:checked')].map(x=>x.value);
+    askConfirm({title:`Spegnimento forzato di ${node}`,lines,level:'danger',typed:node,minRole:'admin',okLabel:'Spegni immediatamente'},()=>{if(c.valid()&&this.eligible(node)&&this.canConfirm(node,document.getElementById('mconfType').value,warnings,checked()))this.send(node,'off',{confirm:node,ack:checked()},c);});
+    const wrap=document.createElement('div');wrap.id='ipmi-acks';
+    // Every guest is listed (askConfirm caps its own list at ten), before what has to be ticked and typed.
+    const guests=(impact.guests||[]).map(g=>`<li>${esc(g.type)} ${esc(g.vmid)} ${esc(g.name)}${g.ha?' — HA':''}</li>`).join('');
+    wrap.innerHTML=(guests?'<ul class="cf-list ipmi-guests">'+guests+'</ul>':'')+warnings.map((w,i)=>`<p><input type="checkbox" id="ipmi-ack-${i}" value="${esc(w.code)}"><label for="ipmi-ack-${i}">${esc(w.text)}</label></p>`).join('');
+    document.getElementById('mconfB').insertBefore(wrap,document.getElementById('mconfType').parentNode);
+    const update=()=>{document.getElementById('mconfOk').disabled=!c.valid()||!this.canConfirm(node,document.getElementById('mconfType').value,warnings,checked());};
+    document.getElementById('mconfType').addEventListener('input',update);wrap.addEventListener('change',update);update();
+  },
+  async send(node,action,body,c){
+    if(!c.valid()||!this.eligible(node))return;const key=this.key(c.idx,node);this.pending.add(key);this.render();let retry=null;
+    try{const d=await api(this.path(node,c.idx,action),{method:'POST',body:JSON.stringify(body),isCurrent:c.valid,quiet:true,timeoutMs:130000});if(c.valid()){this.states.delete(key);toast(d.reached?'Comando eseguito. Leggi nuovamente lo stato.':'Comando accettato, stato non ancora cambiato. Leggi nuovamente lo stato.');}}
+    catch(e){if(c.valid()){
+      if(e.status===409&&e.body?.reason==='impact_changed')retry=()=>this.confirmOff(node,e.body.impact,c);
+      else if(e.status===409&&e.body?.reason==='ack_required'&&action==='on')retry=()=>this.on(node,['cluster_unreadable'],e.message);
+      else {
+        // Unknown only if the request was lost on the way, or a proxy answered in place of the manager.
+        // A cancelled TOTP dialog sends nothing: its own text is shown.
+        const lost=e.network||(e.status>=500&&!e.body?.reason);
+        const message=this.message(lost?{body:{reason:'unknown_outcome'}}:e);this.states.set(key,{...this.states.get(key),error:message});toast(message,'err');}
+    }}finally{this.pending.delete(key);if(c.valid())this.render();}
+    if(retry&&c.valid())retry();
+  }
+};
+const IPMISettingsUI={
+  idx:null,baseline:null,generation:0,saving:false,nodes:[],probes:[],
+  clear(){this.generation++;this.idx=null;this.baseline=null;this.nodes=[];this.probes=[];document.getElementById('ipmi-settings').replaceChildren();},
+  isDirty(){return this.baseline!==null&&this.baseline!==JSON.stringify(this.draft());},
+  guardLeave(proceed){if(!this.isDirty())return false;askConfirm({title:'Modifiche IPMI non salvate. Uscire senza salvare?',level:'warn',okLabel:'Esci senza salvare'},()=>{this.clear();proceed();});return true;},
+  async load(){
+    if(this.isDirty())return;this.clear();const box=document.getElementById('ipmi-settings');box.hidden=!IPMI.allowed(true);if(box.hidden)return;
+    const c=IPMI.context('settings'),generation=this.generation;box.textContent='Caricamento IPMI…';
+    try{const s=await api(`/clusters/${c.idx}/ipmi`,{isCurrent:c.valid,quiet:true,timeoutMs:15000});if(!c.valid()||generation!==this.generation)return;
+      this.idx=c.idx;this.render(s,[]);
+      // Proxmox inventory may be down: configuration is already usable, independently.
+      try{const nodes=await api(`/nodes?cluster=${c.idx}`,{isCurrent:c.valid,quiet:true,timeoutMs:15000});if(c.valid()&&generation===this.generation&&!this.isDirty())this.render(s,nodes);}catch(e){if(c.valid()&&generation===this.generation)document.getElementById('ipmi-inventory').textContent='Elenco Proxmox non leggibile: sono mostrati i nodi configurati. '+e.message;}
+    }catch(e){if(c.valid()&&generation===this.generation)box.innerHTML=errBox(IPMI.message(e),'IPMISettingsUI.load()');}
+  },
+  field(id,label,value='',password=false,set=false){return `<div class="rs-field"><label for="${id}">${esc(label)}</label><input class="inp" id="${id}" ${password?'type="password" autocomplete="new-password" maxlength="20"':'autocomplete="off" maxlength="253"'} ${password?'placeholder="'+(set?'invariata':'da inserire')+'"':'value="'+esc(value)+'"'}></div>`;},
+  warning(s){return s.password_weak?'<p>Password salvata debole: usa 16–20 caratteri casuali.</p>':s.user&&!s.password_set?'<p>Password non disponibile: devi digitarla nuovamente.</p>':'';},
+  render(s,inventory){
+    this.nodes=[...new Set([...(s.nodes||[]).map(n=>n.node),...(inventory||[]).map(n=>n.node)])].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));this.probes=[];
+    document.getElementById('ipmi-settings').innerHTML=`<div class="panel-h"><h2 class="rs-heading">IPMI dei nodi</h2></div><div class="panel-b">${!s.installed?'<p>ipmitool non installato sul manager: <code>apt install ipmitool</code>.</p>':''}<p id="ipmi-inventory" role="status"></p><form id="ipmi-form" onsubmit="event.preventDefault();IPMISettingsUI.save()"><fieldset id="ipmi-fields"><legend>Credenziali del cluster</legend>${this.field('ipmi-user','Utente',s.user)}${this.field('ipmi-password','Password','',true,s.password_set)}${this.warning(s)}<p>La password vuota conserva quella salvata solo se l’utente non cambia.</p><p>Esegui sul nodo e incolla l’output nel numero di serie: <code id="ipmi-serial-command">${esc(s.serial_command)}</code> <button type="button" class="btn bg2 sm" onclick="IPMISettingsUI.copySerial()">Copia comando</button></p>${this.nodes.map((name,i)=>{const n=(s.nodes||[]).find(x=>x.node===name)||{};return `<section class="ipmi-row" data-ipmi-row="${i}"><h4>${esc(name)}</h4>${this.field('ipmi-address-'+i,'Indirizzo BMC (vuoto = senza IPMI)',n.address)}${this.field('ipmi-serial-'+i,'Numero di serie letto sul nodo',n.serial)}<details><summary>Eccezione utente e password del nodo</summary>${this.field('ipmi-user-'+i,'Utente del nodo (vuoto = cluster)',n.user)}${this.field('ipmi-password-'+i,'Password del nodo','',true,n.password_set)}${this.warning(n)}</details></section>`;}).join('')}<div id="ipmi-probes" aria-live="polite"></div><p id="ipmi-save-error" role="alert"></p><div class="toolbar"><button type="submit" class="btn ba" id="ipmi-save">Verifica e salva</button><button type="button" class="btn bg2" onclick="IPMISettingsUI.cancel()">Annulla modifiche</button><span id="ipmi-dirty" role="status"></span></div></fieldset></form><details><summary>Preparare il BMC in sicurezza</summary><p>Riserva DHCP per ogni BMC, rete BMC isolata, account dedicato OPERATOR con password casuale di 16–20 caratteri. Sostituisci ID e UTENTE nei comandi eseguiti sul nodo. Il comando password la richiede interattivamente: non inserirla nella riga di comando.</p><pre style="overflow:auto">ipmitool user list 1
+ipmitool user set name ID UTENTE
+ipmitool user set password ID
+ipmitool channel setaccess 1 ID link=on ipmi=on callin=on privilege=3
+ipmitool user enable ID</pre></details></div>`;
+    this.baseline=JSON.stringify(this.draft());document.getElementById('ipmi-form').addEventListener('input',event=>{if(event.target.closest('#ipmi-probes'))return;document.getElementById('ipmi-dirty').textContent=this.isDirty()?'Modifiche non salvate':'';this.probes=[];document.getElementById('ipmi-probes').replaceChildren();});
+    document.getElementById('ipmi-fields').disabled=this.saving;
+  },
+  async copySerial(){try{await navigator.clipboard.writeText(document.getElementById('ipmi-serial-command').textContent);toast('Comando copiato');}catch(e){toast('Copia non disponibile: seleziona il comando e copialo.','err');}},
+  body(user,password,rows,accept=[]){return {user:user.trim(),password,nodes:rows.filter(n=>n.address.trim()).map(n=>({...n,address:n.address.trim(),serial:n.serial.trim(),user:n.user.trim()})),accept_unreachable:accept};},
+  draft(){const val=id=>document.getElementById(id).value;return {user:val('ipmi-user'),password:val('ipmi-password'),nodes:this.nodes.map((node,i)=>({node,address:val('ipmi-address-'+i),serial:val('ipmi-serial-'+i),user:val('ipmi-user-'+i),password:val('ipmi-password-'+i)}))};},
+  read(){const d=this.draft();return this.body(d.user,d.password,d.nodes);},
+  validate(body){
+    if(body.nodes.length>64)throw new Error('Massimo 64 nodi IPMI.');
+    const credential=(user,password)=>{if(user&&!/^[A-Za-z0-9][A-Za-z0-9._-]{0,15}$/.test(user))throw new Error('Utente BMC non valido (massimo 16 caratteri).');if(password&&(!user||!/^[\x20-\x7e]{1,20}$/.test(password)))throw new Error('Password: 1–20 caratteri ASCII stampabili e utente obbligatorio.');};
+    credential(body.user,body.password);for(const n of body.nodes){credential(n.user,n.password);if(!/^[A-Za-z0-9._-]{1,64}$/.test(n.node)||n.address.length>253||!/^[:A-Za-z0-9._-]+$/.test(n.address))throw new Error('Nodo o indirizzo BMC non valido.');if(n.serial&&!/^[A-Za-z0-9][A-Za-z0-9./_-]{2,63}$/.test(n.serial))throw new Error('Incolla un numero di serie valido dal nodo.');}
+  },
+  cancel(){if(this.saving)return;this.baseline=null;this.load();},
+  save(){
+    if(this.saving||this.idx===null||this.idx!==ClusterMgr.current||!IPMI.allowed(true))return;
+    let body;try{body=this.read();this.validate(body);}catch(e){document.getElementById('ipmi-save-error').textContent=e.message;return;}
+    body.accept_unreachable=[...document.querySelectorAll('#ipmi-probes input:checked')].map(x=>x.value).filter(n=>this.probes.some(p=>p.node===n&&p.status==='unreachable'));
+    const c=IPMI.context('settings'),generation=this.generation;
+    const send=()=>{if(c.valid()&&generation===this.generation)this.submit(body,c,generation);};
+    if(!body.nodes.length&&!body.user)askConfirm({title:'Rimuovere le impostazioni IPMI del cluster?',level:'danger',minRole:'admin',okLabel:'Rimuovi impostazioni'},send);else send();
+  },
+  async submit(body,c,generation){
+    if(this.saving||!IPMI.allowed(true)||!c.valid()||generation!==this.generation)return;generation=++this.generation;this.saving=true;document.getElementById('ipmi-fields').disabled=true;
+    try{const d=await api(`/clusters/${c.idx}/ipmi`,{method:'PUT',body:JSON.stringify(body),isCurrent:()=>c.valid()&&generation===this.generation,quiet:true,timeoutMs:130000});if(!c.valid()||generation!==this.generation)return;this.render(d.settings, this.nodes.map(node=>({node})));IPMI.lists.delete(c.idx);for(const key of IPMI.states.keys())if(key.startsWith(c.idx+'/'))IPMI.states.delete(key);toast('Impostazioni IPMI salvate');}
+    catch(e){if(c.valid()&&generation===this.generation){document.getElementById('ipmi-save-error').textContent=IPMI.message(e);if(e.body?.reason==='probe_failed'){
+      this.probes=e.body.probes||[];document.getElementById('ipmi-probes').innerHTML=this.probes.map((p,i)=>`<p>${esc(p.node)}: ${esc({ok:'verificato',unreachable:'non raggiungibile',serial_mismatch:'seriale diverso — non forzabile',error:'errore'}[p.status]||p.status)} · ${esc(p.message)}${p.status==='unreachable'?` <input type="checkbox" id="ipmi-accept-${i}" value="${esc(p.node)}"><label for="ipmi-accept-${i}">salva comunque</label>`:''}</p>`).join('');
+    }}}
+    finally{this.saving=false;const fields=document.getElementById('ipmi-fields');if(fields)fields.disabled=false;}
+  }
+};
+// pmgr:ipmi-ui:end
 
 // pmgr:nodes-ui:begin
 const Nodes={
@@ -9557,7 +9730,7 @@ const ReportSettingsUI={
 // pmgr:report-settings:end
 // pmgr:settings-guard:begin
 const SettingsGuard={
-  dirtyForm(){return [{tab:'infra',ui:NetworkSettingsUI},{tab:'report',ui:ReportSettingsUI}].find(form=>form.ui.isDirty())??null;},
+  dirtyForm(){return [{tab:'infra',ui:IPMISettingsUI},{tab:'infra',ui:NetworkSettingsUI},{tab:'report',ui:ReportSettingsUI}].find(form=>form.ui.isDirty())??null;},
   isDirty(){return this.dirtyForm()!==null;},
   guardLeave(proceed){return this.dirtyForm()?.ui.guardLeave(proceed)??false;}
 };
@@ -9811,18 +9984,18 @@ const Settings={
     if(SettingsGuard.guardLeave(()=>this.selectTab(tab)))return;
     this.showTab(tab);Route.push(this.hash(tab));
     if(tab==='general')UpdateUI.load();
-    if(tab==='infra')NetworkSettingsUI.load();
+    if(tab==='infra'){NetworkSettingsUI.load();IPMISettingsUI.load();}
     if(tab==='report')ReportSettingsUI.load();
   },
   async load(){
     if(SettingsGuard.isDirty())return;
     if(this.tab==='general')UpdateUI.load();
     const generation=++this.generation,logoRevision=LoginLogoUI.revision,epoch=Auth.epoch;
-    ReportSettingsUI.clear();NetworkSettingsUI.clear();
+    ReportSettingsUI.clear();NetworkSettingsUI.clear();IPMISettingsUI.clear();
     await ClusterMgr.renderList();
     if(generation!==this.generation||SettingsGuard.isDirty())return;
     ReportSettingsUI.heading();NetworkSettingsUI.heading();
-    if(this.tab==='infra')NetworkSettingsUI.load();
+    if(this.tab==='infra'){NetworkSettingsUI.load();IPMISettingsUI.load();}
     if(this.tab==='report')ReportSettingsUI.load();
     const cfg=await api('/config',{quiet:true}).catch(()=>null); if(!cfg||generation!==this.generation||Auth.locked||epoch!==Auth.epoch)return;
     const t=cfg.theme||'', d=cfg.density||'';

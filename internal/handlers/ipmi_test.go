@@ -127,7 +127,7 @@ func (f fakeCluster) GetCephPools(string) (json.RawMessage, error)        { retu
 func healthyCluster() fakeCluster {
 	return fakeCluster{
 		"status": `[{"type":"cluster","name":"c"},{"type":"node","name":"n1","ip":"192.0.2.1","online":1},{"type":"node","name":"n2","ip":"192.0.2.2","online":1},{"type":"node","name":"n3","ip":"192.0.2.3","online":1}]`,
-		"vms":    `[{"vmid":101,"name":"web","type":"qemu","status":"running","node":"n2"},{"vmid":102,"name":"ct","type":"lxc","status":"running","node":"n2"},{"vmid":103,"name":"off","type":"qemu","status":"stopped","node":"n2"},{"vmid":104,"name":"altrove","type":"qemu","status":"running","node":"n1"}]`,
+		"vms":    `[{"vmid":101,"name":"web","type":"qemu","status":"running","node":"n2"},{"vmid":102,"name":"ct","type":"lxc","status":"running","node":"n2"},{"vmid":103,"name":"off","type":"qemu","status":"stopped","node":"n2"},{"type":"storage","node":"n2","status":"available"},{"vmid":104,"name":"altrove","type":"qemu","status":"running","node":"n1"}]`,
 		"ha":     `[{"sid":"vm:101"}]`,
 		"ceph":   `{"quorum_names":["n1","n2","n3"],"monmap":{"mons":[{"name":"n1"},{"name":"n2"},{"name":"n3"}]},"pgmap":{"num_pgs":33,"pgs_by_state":[{"state_name":"active+clean","count":30},{"state_name":"active+clean+scrubbing+deep","count":3}]}}`,
 		"osd":    `{"root":{"children":[{"type":"root","name":"default","children":[{"type":"host","name":"n1","children":[{"type":"osd","id":"0","status":"up","in":1}]},{"type":"host","name":"n2","children":[{"type":"osd","id":"1","status":"up","in":1}]},{"type":"host","name":"n3","children":[{"type":"osd","id":"2","status":"up","in":1}]}]}]}}`,

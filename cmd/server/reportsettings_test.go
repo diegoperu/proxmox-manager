@@ -205,6 +205,7 @@ global.AutoRefreshUI={reset(){},configure(){}};
 global.VMs={clearCache(){},detail(){}};global.Nodes={};global.Batch={};
 let loads=[],networkLoads=[];
 global.NetworkSettingsUI={isDirty:()=>false,guardLeave:()=>false,clear(){},heading(){},load(){networkLoads.push(ClusterMgr.current);}};
+global.IPMISettingsUI={isDirty:()=>false,clear(){},heading(){},load(){}};global.IPMI={seq:0,invalidate(){},load(){}};
 global.Provision={resetNetwork(){}};
 global.ReportSettingsUI={isDirty:()=>false,guardLeave:()=>false,clear(){},heading(){},load(){loads.push(ClusterMgr.current);}};
 global.closeModal=()=>{};

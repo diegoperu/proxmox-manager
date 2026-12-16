@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Offline ipmitool substitute; synthetic data only, no network APIs."""
+import fcntl
+import hashlib
+import ipaddress
+import json
+import os
+import stat
+import sys
+
+
+def main():
+    args = sys.argv[1:]
+    options = {}
+    while args and args[0].startswith('-'):
+        flag = args.pop(0)
+        if flag == '-E':
+            continue
+        if flag not in {'-I', '-C', '-L', '-N', '-R', '-H', '-U'} or not args:
+            raise ValueError('unsupported option')
+        options[flag] = args.pop(0)
+    address = str(ipaddress.ip_address(options['-H']))
+    if address == '192.0.2.99':
+        print('Unable to establish IPMI v2 / RMCP+ session', file=sys.stderr)
+        return 1
+    command = tuple(args)
+    if command not in {('chassis', 'status'), ('fru', 'print', '0'),
+                       ('sdr', 'elist'), ('sel', 'elist', 'last', '20'),
+                       ('chassis', 'power', 'on'), ('chassis', 'power', 'off')}:
+        raise ValueError('unsupported command')
+    # The manager starts ipmitool in "/", so the state lives next to this script: copy the script into the
+    # private preview directory. Fixed name, no symlinks, owner-only; the lock covers read/modify/write.
+    state_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ipmi-mock-state.json')
+    fd = os.open(state_path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, 'r+', encoding='ascii') as state_file:
+        fcntl.flock(state_file, fcntl.LOCK_EX)
+        info = os.fstat(state_file.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_size > 65536:
+            raise ValueError('invalid state file')
+        os.fchmod(state_file.fileno(), 0o600)
+        raw = state_file.read()
+        states = json.loads(raw) if raw else {}
+        if not isinstance(states, dict) or len(states) > 256 or any(type(v) is not bool for v in states.values()):
+            raise ValueError('invalid state')
+        on = states.get(address, address != '192.0.2.12')
+        if command[:2] == ('chassis', 'power'):
+            on = command[2] == 'on'
+            states[address] = on
+            state_file.seek(0)
+            json.dump(states, state_file, sort_keys=True)
+            state_file.truncate()
+            state_file.flush()
+            os.fsync(state_file.fileno())
+            print('Chassis Power Control: ' + ('Up/On' if on else 'Down/Off'))
+        elif command == ('chassis', 'status'):
+            print('System Power : ' + ('on' if on else 'off'))
+            print('Power Restore Policy : always-off')
+            print('Main Power Fault : false\nCooling/Fan Fault : false\nDrive Fault : false\nChassis Intrusion : inactive')
+        elif command[0] == 'fru':
+            serial = 'MOCK-' + hashlib.sha256(address.encode('ascii')).hexdigest()[:12].upper()
+            print('Product Manufacturer : Preview\nProduct Name : Mock BMC\nProduct Serial : ' + serial)
+        elif command[0] == 'sdr':
+            print('CPU Temp <test> | 01h | ok | 3.1 | 42 degrees C')
+            print('Fan 1 | 02h | ' + ('ok | 7.1 | 2400 RPM' if on else 'ns | 7.1 | No Reading'))
+            print('Power | 03h | ok | 7.2 | 180 Watts')
+            print('Status | 04h | ok | 10.1 | Presence detected')
+        else:
+            print('1 | 12/16/26 | 10:00:00 UTC | Fan <test> | Lower Critical | Asserted')
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, KeyError):
+        print('Mock BMC: invalid command or unavailable state file', file=sys.stderr)
+        sys.exit(1)

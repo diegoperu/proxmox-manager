@@ -178,6 +178,7 @@ func TestLoginLogoSettingsReload(t *testing.T) {
 	runSettingsJS(t, loginLogoHarness+source+`
 global.SettingsGuard={isDirty:()=>false};global.UpdateUI={load(){}};
 global.ReportSettingsUI={clear(){},heading(){}};global.NetworkSettingsUI={clear(){},heading(){}};
+global.IPMISettingsUI={isDirty:()=>false,clear(){},heading(){},load(){}};global.IPMI={seq:0,invalidate(){},load(){}};
 global.ClusterMgr={renderList:async()=>{}};global.AutoRefreshUI={configure(){}};
 global.applyTheme=()=>{};global.applyDensity=()=>{};
 (async()=>{

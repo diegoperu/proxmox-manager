@@ -48,3 +48,22 @@ La pagina `#/nodeprep` legge anche i permessi effettivi (`GET /access/permission
 Avvia `READINESS_SCENARIO=problems python3 devtools/mockpve/mockpve.py 18006` per simulare: contenuto `snippets` assente da `local` sul nodo 1, file `vendor.yaml` mancante sul nodo 2, bridge `vmbr0` assente e orologio avanti di 45 secondi sul nodo 3, privilegio `Datastore.AllocateSpace` mancante. Riavvia il mock e premi **Ricontrolla** per cambiare scenario senza attendere la cache. Il mock non esegue i comandi mostrati dalla pagina.
 
 La sezione **Accesso per la sincronizzazione** mostra **impronta da confermare** in anteprima. Gli indirizzi dei nodi in `/cluster/status` sono `192.0.2.11` e successivi (TEST-NET-1, indirizzi riservati alla documentazione), così l'anteprima non tenta connessioni SSH a macchine reali. **Leggi impronta** termina con **non raggiungibile**: il mock non implementa un server SSH. Non confermare impronte né usare indirizzi di produzione nell'anteprima.
+
+## BMC IPMI finto (senza rete)
+
+`ipmi-mock/ipmitool` è un eseguibile Python 3, sola libreria standard. Non apre connessioni e ignora le credenziali sintetiche. **Copialo nella directory privata dell'anteprima** e metti quella directory davanti al `PATH` del solo server di anteprima (mai del servizio):
+
+```bash
+install -m 700 /path/al/repo/devtools/mockpve/ipmi-mock/ipmitool /tmp/pmgr-preview/ipmitool
+cd /tmp/pmgr-preview && PATH="$PWD:$PATH" ./proxmox-manager
+```
+
+In Impostazioni → Infrastruttura usa come indirizzi `192.0.2.11` (acceso), `192.0.2.12` (inizialmente spento), `192.0.2.99` (sempre irraggiungibile); gli altri partono accesi. Il seriale è `MOCK-` seguito dai primi 12 caratteri esadecimali maiuscoli di SHA-256 dell'indirizzo:
+
+```bash
+python3 -c 'import hashlib; print("MOCK-" + hashlib.sha256(b"192.0.2.12").hexdigest()[:12].upper())'
+```
+
+Questa regola vale solo nel mock: sui nodi veri il seriale va letto sul nodo, mai copiato dal BMC.
+
+Lo stato acceso/spento è in `ipmi-mock-state.json` accanto allo script (il manager avvia `ipmitool` nella cartella `/`), con permessi 0600; per ripartire da capo cancella quel file. Nessuna password viene scritta.

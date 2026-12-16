@@ -33,6 +33,7 @@ global.Ceph={stop(){},probe(){}};global.Gpu={probe(){}};
 global.VMs={clearCache(){},detail(){}};global.Nodes={};global.Batch={};
 global.Groups={busy:false};global._modalStack=[];
 global.ReportSettingsUI={isDirty:()=>false,clear(){},heading(){},load(){}};
+global.IPMISettingsUI={isDirty:()=>false,clear(){},heading(){},load(){}};global.IPMI={seq:0,invalidate(){},load(){}};
 global.Provision={resetNetwork(){}};
 global.UpdateUI={load(){}};
 `+source+`

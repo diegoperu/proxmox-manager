@@ -252,7 +252,9 @@ def route(path, query=None):
         if READINESS_SCENARIO == "problems":
             privileges.pop("Datastore.AllocateSpace")
         return {target: privileges}
-    if p == "/cluster/resources": return resources()
+    if p == "/cluster/resources":  # ?type=vm returns guests only, like Proxmox
+        wanted = (query or {}).get("type", [""])[0]
+        return [r for r in resources() if wanted != "vm" or r["type"] in ("qemu", "lxc")]
     if p == "/storage":  # cluster storage configuration (Settings: storage classes)
         return [dict(storage=n, type=t, content=c, shared=sh) for n, t, c, sh in (("ceph-vm", "rbd", "images,rootdir", 1), ("datacloud-ssd", "rbd", "images,rootdir", 1), ("datacloud-hdd", "rbd", "images,rootdir", 1), ("local", "dir", "snippets,iso,backup", 0), ("local-lvm", "lvmthin", "images,rootdir", 0))]
     if p == "/cluster/status":

@@ -138,7 +138,7 @@ func impactGuests(c impactAPI, node string, out *ipmiImpact) {
 		managed[r.SID] = true
 	}
 	for _, g := range rows {
-		if g.Node != node || g.Status == "stopped" {
+		if g.Node != node || g.Status == "stopped" || (g.Type != "qemu" && g.Type != "lxc") {
 			continue
 		}
 		sid := "vm:"
