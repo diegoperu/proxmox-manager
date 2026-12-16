@@ -71,7 +71,7 @@ func TestWriteControlsDeclareRole(t *testing.T) {
 		{"POST /api/nodes/{node}/qemu/{vmid}/gpu", []string{"Gpu.assign", "Gpu.next"}},
 		{"DELETE /api/nodes/{node}/qemu/{vmid}/gpu/{slot}", []string{"Gpu.unassign"}},
 		{"PUT /api/gpu-models", []string{"Gpu.modelEdit", "Gpu.modelSave"}},
-		{"POST /api/nodes/{node}/cmd/{cmd}", []string{"Nodes.run"}},
+		{"POST /api/node-commands", []string{"Nodes.run"}},
 		{"POST /api/config", []string{"Settings.pickTheme", "Settings.pickDensity", "AutoRefreshUI.save"}},
 		{"PUT /api/branding/login-logo", []string{"LoginLogoUI.choose", "LoginLogoUI.pickMode", "LoginLogoUI.save", "LoginLogoUI.remove"}},
 		{"POST /api/clusters", []string{"ClusterMgr.showAdd"}},

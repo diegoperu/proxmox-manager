@@ -87,7 +87,7 @@ var routeAccess = map[string]access{
 
 	// Administrator: deletions, node power, migrations and balance, GPU assignment, settings, tokens.
 	"DELETE /api/nodes/{node}/qemu/{vmid}": adminTOTP, "DELETE /api/nodes/{node}/lxc/{vmid}": adminTOTP,
-	"POST /api/nodes/{node}/cmd/{cmd}": adminTOTP,
+	"POST /api/node-commands": adminTOTP,
 	// BMCs (D193): operators read, administrators configure and switch the power with the TOTP code.
 	"GET /api/clusters/{idx}/ipmi": admin, "PUT /api/clusters/{idx}/ipmi": adminTOTP,
 	"GET /api/ipmi": operator, "GET /api/nodes/{node}/ipmi": operator, "GET /api/nodes/{node}/ipmi/impact": admin,
@@ -240,7 +240,14 @@ func authorize(root *chi.Mux, store *auth.Store, proxies []netip.Prefix) func(ht
 			}
 			ip := auth.ClientIP(r, proxies)
 			if rule.stepUp {
-				switch err := store.StepUp(sess, r.Header.Get(StepUpHeader), ip); {
+				// The page asks for the code only after this answer, so the first request never has one: that is not a
+				// wrong code and must not count towards the account lock (D206).
+				code := r.Header.Get(StepUpHeader)
+				if code == "" {
+					jsonError(w, http.StatusForbidden, map[string]any{"error": "questa azione richiede il codice TOTP", "reason": "step_up"})
+					return
+				}
+				switch err := store.StepUp(sess, code, ip); {
 				case errors.Is(err, auth.ErrTooManyAttempts):
 					jsonError(w, http.StatusTooManyRequests, map[string]any{"error": err.Error()})
 					return
@@ -255,14 +262,27 @@ func authorize(root *chi.Mux, store *auth.Store, proxies []netip.Prefix) func(ht
 				return
 			}
 			rec := &recorder{ResponseWriter: w}
-			next.ServeHTTP(rec, r)
+			ctx, notes := auth.WithAuditNotes(r.Context())
+			next.ServeHTTP(rec, r.WithContext(ctx))
 			status := rec.status
 			if status == 0 {
 				status = http.StatusOK
 			}
-			if err := store.AddAudit(auth.AuditEntry{User: sess.User.Username, IP: ip, Action: key, Target: targetOf(rctx, r),
-				Status: status, UPID: upidPattern.FindString(string(rec.body))}); err != nil {
-				log.Printf("authz: action log: %v", err)
+			entry := auth.AuditEntry{User: sess.User.Username, IP: ip, Action: key, Target: targetOf(rctx, r),
+				Status: status, UPID: upidPattern.FindString(string(rec.body))}
+			rows := []auth.AuditEntry{entry}
+			if list := notes.List(); len(list) > 0 { // one row per target
+				rows = rows[:0]
+				for _, n := range list {
+					e := entry
+					e.Target, e.Status = strings.TrimSpace(entry.Target+" "+n.Target), n.Status
+					rows = append(rows, e)
+				}
+			}
+			for _, e := range rows {
+				if err := store.AddAudit(e); err != nil {
+					log.Printf("authz: action log: %v", err)
+				}
 			}
 		})
 	}

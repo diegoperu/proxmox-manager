@@ -53,6 +53,7 @@ type clusterStatusAPI interface {
 type syncNode struct {
 	Name, Address string
 	Online        bool
+	Local         bool // the node that answered (only from stepClusterNodes)
 }
 
 // clusterNodes reads name, address and state of the nodes from /cluster/status (the corosync addresses).

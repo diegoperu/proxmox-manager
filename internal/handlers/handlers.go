@@ -27,10 +27,11 @@ import (
 type Handler struct {
 	hist            *history.Store // daily inventory snapshots (nil in tests)
 	taskAttribution func([]string) (map[string]string, error)
-	ssh             nodeSSH       // manager SSH access to the nodes (onboarding step 3); nil = not configured
-	snippets        bundleBuilder // expected content of the nodes (onboarding step 4); nil = not configured
-	ipmi            *ipmiService  // BMCs of the nodes (ROADMAP 33); nil = not available
-	impactAPI       impactAPI     // tests only
+	ssh             nodeSSH        // manager SSH access to the nodes (onboarding step 3); nil = not configured
+	snippets        bundleBuilder  // expected content of the nodes (onboarding step 4); nil = not configured
+	ipmi            *ipmiService   // BMCs of the nodes (ROADMAP 33); nil = not available
+	impactAPI       impactAPI      // tests only
+	nodeCommandAPI  nodeCommandAPI // tests only
 }
 
 // SetHistory gives the reports access to the daily inventory snapshots.
@@ -311,34 +312,6 @@ func (h *Handler) GetNodeRRD(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, []interface{}{})
 			return
 		}
-		writeError(w, err, 502)
-		return
-	}
-	writeJSON(w, data)
-}
-
-func (h *Handler) NodeCommand(w http.ResponseWriter, r *http.Request) {
-	node := chi.URLParam(r, "node")
-	cmd := chi.URLParam(r, "cmd")
-	if !nodeNamePattern.MatchString(node) {
-		writeError(w, errBadTarget, 400)
-		return
-	}
-	if !nodeCommands[cmd] {
-		writeError(w, errBadAction, 400)
-		return
-	}
-	if err := noParams(w, r); err != nil {
-		writeError(w, err, 400)
-		return
-	}
-	client, err := h.getClientFor(clusterIdx(r))
-	if err != nil {
-		writeError(w, err, 400)
-		return
-	}
-	data, err := client.NodeCommand(node, cmd)
-	if err != nil {
 		writeError(w, err, 502)
 		return
 	}

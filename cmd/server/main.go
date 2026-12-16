@@ -278,7 +278,7 @@ func buildRouter(h *handlers.Handler, authH *auth.Handlers, accounts *auth.Store
 		r.Get("/nodes", h.GetNodes)
 		r.Get("/nodes/{node}/status", h.GetNodeStatus)
 		r.Get("/nodes/{node}/rrd", h.GetNodeRRD)
-		r.Post("/nodes/{node}/cmd/{cmd}", h.NodeCommand)
+		r.Post("/node-commands", h.PostNodeCommands)
 		r.Get("/ipmi", h.GetIPMINodes)
 		r.Get("/nodes/{node}/ipmi", h.GetIPMIStatus)
 		r.Get("/nodes/{node}/ipmi/impact", h.GetIPMIImpact)

@@ -3177,7 +3177,8 @@ const AUDIT_LABELS={
   "POST /api/update-check":"Controllo aggiornamenti",
   "DELETE /api/nodes/{node}/qemu/{vmid}":"Eliminazione VM",
   "DELETE /api/nodes/{node}/lxc/{vmid}":"Eliminazione container",
-  "POST /api/nodes/{node}/cmd/{cmd}":"Comando al nodo",
+  "POST /api/node-commands":"Comando al nodo",
+  "POST /api/nodes/{node}/cmd/{cmd}":"Comando al nodo", // righe del registro fino al 2026-12-16
   "POST /api/nodes/{node}/qemu/{vmid}/migrate":"Migrazione VM",
   "POST /api/balance/step":"Passo di bilanciamento",
   "POST /api/balance/job/decide":"Conferma arresto forzato",
@@ -6560,7 +6561,7 @@ const Nodes={
     if(!Nodes.checked.size){toast('Seleziona almeno un nodo','err');return;}
     const cmd=document.getElementById('ccmd').value;
     const CMDS={
-      reboot:{label:'Riavvia',cons:'I nodi vengono riavviati in sequenza. Le VM in esecuzione su questi nodi vengono spente o migrate secondo la configurazione del cluster (HA, avvio automatico).'},
+      reboot:{label:'Riavvia',cons:'I nodi vengono riavviati tutti insieme. Le VM in esecuzione su questi nodi vengono spente o migrate secondo la configurazione del cluster (HA, avvio automatico).'},
       shutdown:{label:'Spegni',cons:'I nodi vengono spenti e restano spenti finché non vengono riaccesi fisicamente o via IPMI. Le VM in esecuzione su questi nodi si fermano.'}
     };
     const c=Object.prototype.hasOwnProperty.call(CMDS,cmd)?CMDS[cmd]:null;
@@ -6594,14 +6595,15 @@ const Nodes={
     const current=()=>!Auth.locked&&canDo(Auth.role,'admin')&&cluster===ClusterMgr.current&&epoch===Auth.epoch;
     if(!current()||!['reboot','shutdown'].includes(cmd)||!Array.isArray(nodes)||!nodes.length||nodes.some(n=>!Nodes.validNode(n)||!Nodes.data.some(x=>x.node===n)))return;
     const btn=document.getElementById('crun'); btn.disabled=true;
-    let failed=0;
+    // One request for all the nodes: one TOTP code, and the server leaves the node it talks to for last (D207).
     try{
-      for(const n of nodes){
-        if(!current()){toast('Sessione o cluster cambiato: operazione interrotta.','err');return;}
-        try{await api(`/nodes/${encodeURIComponent(n)}/cmd/${cmd}`,{method:'POST',body:'{}',quiet:true});toast(`${label} inviato a ${n}`,'ok');}
-        catch(e){failed++;toast(`${label} su ${n} non riuscito: ${e.message}`,'err');}
-      }
-      if(nodes.length>1) toast(`${label}: ${nodes.length-failed}/${nodes.length} nodi OK`,failed?'err':'ok');
+      const d=await api(`/node-commands?cluster=${cluster}`,{method:'POST',body:JSON.stringify({command:cmd,nodes}),quiet:true,timeoutMs:120000,isCurrent:current});
+      const results=Array.isArray(d.results)?d.results:[],bad=results.filter(r=>r.status!=='ok');
+      for(const r of bad)toast(`${label} su ${r.node}: ${r.message}`,'err');
+      toast(`${label}: accettato da ${results.length-bad.length} di ${nodes.length===1?'1 nodo':nodes.length+' nodi'}`,bad.length?'err':'ok');
+    }catch(e){
+      const lost=e.network||(e.status>=500&&!e.body?.reason);
+      toast(lost?`${label}: nessuna risposta dal manager, il comando potrebbe essere partito. Controlla i nodi prima di riprovare.`:`${label} non riuscito: ${e.message}`,'err');
     }finally{btn.disabled=false;}
   }
 };
