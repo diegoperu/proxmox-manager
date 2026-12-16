@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -332,8 +333,20 @@ func (c *Client) VMSetCloudInit(node string, vmid int, params url.Values) (json.
 	return c.Put(fmt.Sprintf("/nodes/%s/qemu/%d/config", node, vmid), params)
 }
 
+// guestPurge removes a destroyed guest from backup jobs, replication and HA, and leaves on the storage the disks
+// that its configuration does not reference. Proxmox reads the parameters of a DELETE from the address.
+const guestPurge = "?purge=1&destroy-unreferenced-disks=0"
+
 func (c *Client) DeleteVM(node string, vmid int) (json.RawMessage, error) {
-	return c.Delete(fmt.Sprintf("/nodes/%s/qemu/%d", node, vmid))
+	return c.Delete(fmt.Sprintf("/nodes/%s/qemu/%d", node, vmid) + guestPurge)
+}
+
+// GetGuestStatus reads the current state of one VM or container.
+func (c *Client) GetGuestStatus(node, kind string, vmid int) (json.RawMessage, error) {
+	if kind != "qemu" && kind != "lxc" {
+		return nil, fmt.Errorf("tipo non valido")
+	}
+	return c.Get(fmt.Sprintf("/nodes/%s/%s/%d/status/current", node, kind, vmid))
 }
 
 func (c *Client) TermproxyCreate(node string, vmid int, proxmoxBaseURL string) (json.RawMessage, error) {
@@ -516,10 +529,13 @@ func (c *Client) GetContainerRRD(node string, vmid int, tf string) (json.RawMess
 	return c.Get(fmt.Sprintf("/nodes/%s/lxc/%d/rrddata?timeframe=%s", node, vmid, tf))
 }
 func (c *Client) DeleteContainer(node string, vmid int) (json.RawMessage, error) {
-	return c.Delete(fmt.Sprintf("/nodes/%s/lxc/%d", node, vmid))
+	return c.Delete(fmt.Sprintf("/nodes/%s/lxc/%d", node, vmid) + guestPurge)
 }
 
 // ── Tasks ─────────────────────────────────────────────────────────────────────
+
+// ErrTaskFailed: the task ended with an error (as opposed to not having ended in time).
+var ErrTaskFailed = errors.New("task fallito")
 
 // WaitForTask polls a Proxmox UPID task until it stops or timeout is exceeded.
 // UPID format: UPID:node:pid:pstart:starttime:type:id:user:
@@ -547,7 +563,7 @@ func (c *Client) WaitForTask(upidJSON json.RawMessage, timeout time.Duration) er
 			}
 			if json.Unmarshal(status, &s) == nil && s.Status == "stopped" {
 				if s.ExitStatus != "OK" {
-					return fmt.Errorf("task fallito: %s", s.ExitStatus)
+					return fmt.Errorf("%w: %s", ErrTaskFailed, s.ExitStatus)
 				}
 				return nil
 			}

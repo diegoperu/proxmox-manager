@@ -2037,3 +2037,35 @@ Indicazioni dell'utente (2026-11-19): **dati anonimi** (mai nomi di gruppi, nepp
 **Suggerimento**: A, con Opus, insieme a D206 (stesso codice di autorizzazione). Vale anche per un futuro "accendi tutti" via IPMI, oggi fuori scope.
 **Ripiego intanto**: spuntare i nodi uno per uno lasciando per ultimo quello dell'indirizzo del cluster.
 **Risposta utente**: 2026-12-16 — A ("procedi con fix totp"); implementata.
+
+### D208 — Cancellazione: VM accesa
+**Stato**: RISPOSTA
+**Bloccante**: sì
+**Domanda**: Cosa succede se la VM da cancellare è accesa?
+**Perché conta**: azione irreversibile sui dati degli utenti.
+**Suggerimento**: A
+**Risposta utente**: 2026-12-16 — A: rifiuta; va spenta prima.
+
+### D209 — Cancellazione: container
+**Stato**: RISPOSTA
+**Bloccante**: sì
+**Domanda**: Vale anche per i container LXC?
+**Perché conta**: azione irreversibile sui dati degli utenti.
+**Suggerimento**: A
+**Risposta utente**: 2026-12-16 — A: sì, stesse regole.
+
+### D210 — Cancellazione: cosa porta via
+**Stato**: RISPOSTA
+**Bloccante**: sì
+**Domanda**: Riferimenti in backup, replica, HA e dischi scollegati?
+**Perché conta**: azione irreversibile sui dati degli utenti.
+**Suggerimento**: A
+**Risposta utente**: 2026-12-16 — A: toglie i riferimenti (purge); i dischi scollegati restano.
+
+### D211 — Cancellazione: template
+**Stato**: RISPOSTA
+**Bloccante**: sì
+**Domanda**: I template si cancellano da qui?
+**Perché conta**: azione irreversibile sui dati degli utenti.
+**Suggerimento**: A
+**Risposta utente**: 2026-12-16 — A: no, rifiutati.
