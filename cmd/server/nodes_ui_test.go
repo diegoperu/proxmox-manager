@@ -166,16 +166,18 @@ global.canDo=(role,required)=>role==='admin'||role===required;
   assert.equal(confirmation.typed,selected.length===1?'n2':'2');assert(confirmation.consequence.includes('VM'));
   assert(confirmation.lines[0].endsWith(String(selected.length)));assert.equal(confirmation.items.length,selected.length);
   assert(!calls.some(c=>c.options.method==='POST'));await confirmAction();
-  const writes=calls.filter(c=>c.options.method==='POST');assert.deepEqual(writes.map(c=>c.path),selected.map(n=>'/nodes/'+n+'/cmd/'+cmd));
-  for(const w of writes)assert.deepEqual(w.options,{method:'POST',body:'{}',quiet:true});assert(!get('crun').disabled);
+  const writes=calls.filter(c=>c.options.method==='POST');assert.equal(writes.length,1,'one request, one TOTP code');assert.equal(writes[0].path,'/node-commands?cluster=0');
+  assert.deepEqual(JSON.parse(writes[0].options.body),{command:cmd,nodes:selected});assert(writes[0].options.isCurrent());assert(!get('crun').disabled);
  }
  const count=calls.length;get('ccmd').value='constructor';await Nodes.run();assert.equal(calls.length,count);
  await Nodes.exec('constructor','Invalid',['n2']);await Nodes.exec('reboot','Riavvia',['../bad']);assert.equal(calls.length,count);
  get('ccmd').value='shutdown';api=async()=>{throw new Error('offline');};await Nodes.run();assert(confirmation.lines[0].includes('non disponibile'));
  api=apiOK;await Nodes.run();ClusterMgr.current++;calls=[];await confirmAction();assert.equal(calls.length,0);ClusterMgr.current=0;
  let delayed=defer();api=()=>delayed.promise;confirmation=null;const pending=Nodes.run();Auth.epoch++;delayed.resolve(guests);await pending;assert.equal(confirmation,null);assert(!get('crun').disabled);
- api=async(path,options)=>{calls.push({path,options});if(path.includes('/n2/'))throw new Error('offline');return {};};calls=[];toasts=[];
- await Nodes.exec('reboot','Riavvia',['n2','n10']);assert.equal(calls.length,2);assert(toasts.some(t=>t.message.includes('1/2')&&t.type==='err'));assert(!get('crun').disabled);
+ api=async(path,options)=>{calls.push({path,options});return {results:[{node:'n2',status:'refused',message:'rifiutato'},{node:'n10',status:'ok',message:''}]};};calls=[];toasts=[];
+ await Nodes.exec('reboot','Riavvia',['n2','n10']);assert.equal(calls.length,1);assert(toasts.some(t=>t.message.includes('n2: rifiutato')&&t.type==='err'));assert(toasts.some(t=>t.message.includes('1 di 2')&&t.type==='err'));assert(!get('crun').disabled);
+ api=async()=>{const e=new Error('Proxy non raggiungibile');e.network=true;throw e;};toasts=[];await Nodes.exec('reboot','Riavvia',['n2']);assert(toasts[0].message.includes('potrebbe essere partito'));
+ api=async()=>{throw new Error('Azione annullata');};toasts=[];await Nodes.exec('reboot','Riavvia',['n2']);assert(toasts[0].message.includes('Azione annullata'));assert(!get('crun').disabled);
 })().catch(e=>{console.error(e);process.exitCode=1;});
 `)
 }

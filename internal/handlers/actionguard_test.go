@@ -34,8 +34,6 @@ func TestActionGuard(t *testing.T) {
 		{"vm bad vmid", h.VMAction, []string{"node", "n1", "vmid", "abc", "action", "stop"}, "{}", "nodo o VMID"},
 		{"vm extra params", h.VMAction, []string{"node", "n1", "vmid", "101", "action", "stop"}, `{"skiplock":"1"}`, "parametri non ammessi"},
 		{"lxc reset", h.ContainerAction, []string{"node", "n1", "vmid", "101", "action", "reset"}, "{}", "azione non consentita"},
-		{"node unknown command", h.NodeCommand, []string{"node", "n1", "cmd", "wakeonlan"}, "{}", "azione non consentita"},
-		{"node params", h.NodeCommand, []string{"node", "n1", "cmd", "reboot"}, `{"command":"shutdown"}`, "parametri non ammessi"},
 		{"batch params", h.BatchAction, nil, `{"vms":[{"node":"n1","vmid":101,"type":"qemu"}],"action":"stop","params":{"forceStop":"1"}}`, "parametri non ammessi"},
 		{"batch action", h.BatchAction, nil, `{"vms":[{"node":"n1","vmid":101,"type":"qemu"}],"action":"delete"}`, "azione non consentita"},
 		{"batch target", h.BatchAction, nil, `{"vms":[{"node":"../x","vmid":101,"type":"qemu"}],"action":"stop"}`, "nodo o VMID"},

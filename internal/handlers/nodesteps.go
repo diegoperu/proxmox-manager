@@ -67,6 +67,7 @@ func stepClusterNodes(c clusterStatusAPI) ([]syncNode, error) {
 		Name   string          `json:"name"`
 		IP     string          `json:"ip"`
 		Online json.RawMessage `json:"online"`
+		Local  json.RawMessage `json:"local"`
 	}](raw, err)
 	if !ok {
 		return nil, errors.New("stato del cluster non leggibile")
@@ -85,7 +86,8 @@ func stepClusterNodes(c clusterStatusAPI) ([]syncNode, error) {
 			return nil, errors.New("stato dei nodi non leggibile")
 		}
 		seen[r.Name] = true
-		nodes = append(nodes, syncNode{Name: r.Name, Address: r.IP, Online: online})
+		local, _ := nodeFlag(r.Local)
+		nodes = append(nodes, syncNode{Name: r.Name, Address: r.IP, Online: online, Local: local})
 	}
 	sort.Slice(nodes, func(i, j int) bool { return naturalLess(nodes[i].Name, nodes[j].Name) })
 	return nodes, nil

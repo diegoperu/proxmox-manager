@@ -51,7 +51,7 @@ func TestRoleTableMatchesD136(t *testing.T) {
 		"GET /api/vms": reader, "POST /api/nodes/{node}/qemu/{vmid}/action/{action}": operator,
 		"GET /api/nodes/{node}/qemu/{vmid}/termproxy-ws": operator, "POST /api/batch": operator,
 		"POST /api/provision/job": operator, "DELETE /api/nodes/{node}/qemu/{vmid}": adminTOTP,
-		"POST /api/nodes/{node}/cmd/{cmd}": adminTOTP, "POST /api/balance/step": admin,
+		"POST /api/node-commands": adminTOTP, "POST /api/balance/step": admin,
 		"POST /api/nodes/{node}/qemu/{vmid}/gpu": admin, "POST /api/clusters": adminTOTP,
 		"POST /api/users": adminTOTP, "GET /api/audit": admin, "POST /api/config": admin,
 	}
