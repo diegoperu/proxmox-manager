@@ -134,6 +134,10 @@ One table, `routeAccess` in `cmd/server/authz.go`, maps every "METHOD pattern" t
 
 A protected request without a TOTP code is refused but is not a failed attempt: the page always sends the first request without it (until 2026-12-16 it counted, and five protected actions locked the account's login for 15 minutes). Wrong codes still count towards the account lock and the per-address limit. A command to several nodes is one request with one code and leaves one row per node in the action log.
 
+## Deleting VMs and containers
+
+Administrator role, TOTP code and the exact guest name, one guest per request; batch actions cannot delete. The server reads configuration and state again before the call and refuses templates, guests that are not stopped, locked or protected ones, so the manager never powers anything off in order to delete it. Proxmox removes the attached disks and the references in backup, replication and HA jobs; existing backups and unreferenced disks stay. Residual: between the check and the call another administrator could rename or start the guest in Proxmox (Proxmox itself refuses to destroy a running one).
+
 ## Review findings (voce 20, step 7, 2026-11-23)
 
 - **Authorization bypass with encoded slashes (fixed, affected release v2026.11.23 only, never deployed):** the middleware looked up the route on the decoded `Path` while chi routes on the encoded `RawPath`; `GET /api/nodes/a%2Fb/status` found no rule (one segment more once decoded) and was passed through as "the router will answer 404", but the router matched it with `node="a/b"` and ran the handler without session, role or CSRF checks. Now the lookup uses the router's path, an `/api` path without a rule is answered 404 by the middleware itself, and API paths with an encoded slash or a backslash are refused (400). Regression test `TestEncodedPathsCannotSkipAuthorization`.

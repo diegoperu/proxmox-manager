@@ -217,13 +217,13 @@ POST /api/nodes/{node}/qemu/{vmid}/action/{action}  VMAction (start|stop|shutdow
 POST /api/nodes/{node}/qemu/{vmid}/snapshot         VMSnapshot
 POST /api/nodes/{node}/qemu/{vmid}/migrate          VMMigrate {target, online}: nodo, VMID e target validati prima di ogni chiamata (target diverso dal nodo, body <= 1 KB, campi sconosciuti rifiutati), errori Proxmox solo nel log (403 spiegato); NON applica le regole del piano (RAM, produttore CPU): per quelle c'e' /api/balance/step
 POST /api/nodes/{node}/qemu/{vmid}/adduser          AddVMUser {username} → guest agent exec
-DELETE /api/nodes/{node}/qemu/{vmid}                DeleteVM
+DELETE /api/nodes/{node}/qemu/{vmid}                DeleteVM (amministratore + TOTP, D208-D211) {confirm:"<nome del guest>"}: un guest alla volta, mai in Batch; 409 `template|not_stopped|locked|protected|name_mismatch` (non ferma mai nulla); DELETE a Proxmox con `purge=1&destroy-unreferenced-disks=0`, attesa del task 90 s: `{upid,done}`; 502 `task_failed|not_confirmed`, 403 `forbidden`
 
 POST /api/batch                                     BatchAction {vms:[{type,node,vmid}], action, params}
 
 POST /api/nodes/{node}/lxc/{vmid}/action/{action}   ContainerAction
 POST /api/nodes/{node}/lxc/{vmid}/snapshot          ContainerSnapshot
-DELETE /api/nodes/{node}/lxc/{vmid}                 DeleteContainer
+DELETE /api/nodes/{node}/lxc/{vmid}                 DeleteContainer: stesse regole di DeleteVM (il nome e' `hostname`; senza nome si digita il VMID)
 
 GET  /api/templates                                 GetTemplates: VM con template=1 o nome contiene "template"/"cloudinit"
 GET  /api/nextid                                    GetNextVMID
@@ -1316,3 +1316,4 @@ Elenco unico e aggiornato in `ROADMAP.md` (tabella di priorita' e dettaglio). Pr
 - 2026-12-16 — **IPMI, un solo TOTP anche a cluster spento**: la pagina scopriva che il cluster non rispondeva solo dal 409 `ack_required`, dopo il primo codice, e ne chiedeva un secondo (accensione singola e "Accendi tutti"). Ora prima della conferma legge `/nodes` (8 s): se non risponde l'avviso e' gia' nella conferma e parte una sola richiesta; il server resta l'arbitro — `index.html`, `ipmi_ui_test.go`
 - 2026-12-16 — **"Accendi tutti" provato su Magi** (via dell'utente, copia temporanea poi distrutta): a cluster spento, dalla pagina, una conferma e un solo codice TOTP, 3 nodi avviati, cluster pulito circa 4 minuti dopo — `CLAUDE.md`
 - 2026-12-16 — **"Accendi tutti" in servizio**: PR #121 integrata, deploy in `proxmox-manager-use`, copie in `/home/diego/pmgr-backups/onall-2026-12-16/` — `CLAUDE.md`
+- 2026-12-16 — **Cancellazione di VM e container** (richiesta utente; D208-D211 "Recommended"): pulsante in fondo al pannello, solo amministratore, nome digitato e TOTP, un guest alla volta. Il server rilegge configurazione e stato e rifiuta template, guest non spenti, bloccati o protetti; nome, nodo e VMID validati (le due rotte esistevano gia' senza alcun controllo). Provata su Magi con VM e container usa e getta (poi tolto il modello alpine scaricato) — `internal/handlers/guestdelete.go` (+test), `handlers.go`, `internal/api/client.go`, `index.html`, `guestdelete_ui_test.go`, `SECURITY.md`

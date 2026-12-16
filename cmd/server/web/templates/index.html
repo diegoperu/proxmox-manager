@@ -2605,6 +2605,45 @@ function askConfirm({title,lines=[],consequence='',items=[],level='warn',typed=n
   setTimeout(()=>{(inp||(level==='safe'?btn:document.getElementById('mconfCancel'))).focus();},120);
 }
 
+// pmgr:delete-guest:begin
+// Deleting a VM or container: administrators only, one at a time, the name typed again and a TOTP code.
+const GuestDelete={
+  busy:false,
+  section(g,cluster){
+    const why=g.template?'I template non si cancellano da qui.':g.status!=='stopped'?'Va spenta prima di cancellarla.':'';
+    const what=g.kind==='lxc'?'container':'VM';
+    const args=[g.node,String(g.vmid),g.kind,g.name||String(g.vmid),cluster].map(js).join(',');
+    return `<div class="sh-danger" data-min-role="admin">
+      <p>${why||`La cancellazione distrugge ${g.kind==='lxc'?'il container':'la VM'} e i suoi dischi: non si può annullare.`}</p>
+      <button ${roleAttrs('admin')} type="button" class="btn bd sm" ${why?'disabled':''} onclick="GuestDelete.ask(${args})">Elimina ${what}…</button>
+    </div>`;
+  },
+  ask(node,vmid,kind,name,cluster){
+    if(this.busy||ClusterMgr.current!==cluster)return;
+    closeModal('mov');
+    const what=kind==='lxc'?'il container':'la VM';
+    askConfirm({title:`Eliminare ${what} ${name}?`,
+      lines:[`VMID ${vmid} · nodo ${node} · cluster ${ClusterMgr.clusters[cluster]?.label||cluster}`,'Vengono distrutti i dischi collegati; il guest esce da job di backup, replica e HA. I backup già fatti restano.'],
+      consequence:'Operazione irreversibile: non c’è modo di tornare indietro senza un backup.',
+      level:'danger',typed:name,minRole:'admin',okLabel:'Elimina definitivamente'},()=>this.send(node,vmid,kind,name,cluster));
+  },
+  async send(node,vmid,kind,name,cluster){
+    if(this.busy||ClusterMgr.current!==cluster)return;
+    this.busy=true;
+    try{
+      const d=await api(`/nodes/${encodeURIComponent(node)}/${kind}/${encodeURIComponent(vmid)}?cluster=${cluster}`,{method:'DELETE',body:JSON.stringify({confirm:name}),quiet:true,isCurrent:()=>ClusterMgr.current===cluster,timeoutMs:120000});
+      toast(d.done?`${name} eliminato`:`Eliminazione di ${name} avviata: controlla l’attività del cluster.`,'ok');
+    }catch(e){
+      const lost=e.network||(e.status>=500&&!e.body?.reason);
+      toast(lost?`Esito sconosciuto per ${name}: controlla l’elenco prima di riprovare.`:`${name} non eliminato: ${e.message}`,'err');
+    }finally{
+      this.busy=false;_tc.clear();
+      if(ClusterMgr.current===cluster)App.refresh();
+    }
+  }
+};
+// pmgr:delete-guest:end
+
 // Azioni ciclo di vita VM/LXC: etichetta, livello e conseguenza mostrata nella conferma.
 const VM_ACTIONS={
   start:   {label:'Avvia',        level:'safe',   cons:'La VM viene avviata.'},
@@ -7076,7 +7115,8 @@ const VMs=(()=>{
           ${canForce?`<div class="sh-danger">
             <p>Lo arresto forzato interrompe subito la VM senza spegnere il sistema operativo: i dati non salvati si perdono.</p>
             <button ${roleAttrs('operator')} class="btn bd sm" onclick="closeModal('mov');VMs.action(${n},${id},${t},'stop')">Arresto forzato</button>
-          </div>`:''}`;
+          </div>`:''}
+          ${GuestDelete.section({node,vmid,kind,name:s.name||v0?.name,status:st,template:v0?.template==1},gpuCluster)}`;
         const usageEl=document.querySelector('#movB [data-gpu-usage]');
         if(usageEl)gpuUsage.then(u=>{if(!usageEl.isConnected||ClusterMgr.current!==gpuCluster||!u?.enabled)return;const v=u.vms.find(x=>x.vmid===Number(vmid));if(v)usageEl.textContent=Gpu.usageLine(v);});
         Dmesg.setup({node,vmid:String(vmid),name:s.name||v0?.name||`VM ${vmid}`,

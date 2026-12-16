@@ -687,22 +687,6 @@ func (h *Handler) VMMigrate(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, data)
 }
 
-func (h *Handler) DeleteVM(w http.ResponseWriter, r *http.Request) {
-	node := chi.URLParam(r, "node")
-	vmid, _ := strconv.Atoi(chi.URLParam(r, "vmid"))
-	client, err := h.getClientFor(clusterIdx(r))
-	if err != nil {
-		writeError(w, err, 400)
-		return
-	}
-	data, err := client.DeleteVM(node, vmid)
-	if err != nil {
-		writeError(w, err, 502)
-		return
-	}
-	writeJSON(w, data)
-}
-
 // ── VM Provisioning ───────────────────────────────────────────────────────────
 
 // GetTemplates returns all QEMU VMs that are templates (template=1) or whose
@@ -903,22 +887,6 @@ func (h *Handler) ContainerSnapshot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	data, err := client.ContainerSnapshot(node, vmid, body.Name)
-	if err != nil {
-		writeError(w, err, 502)
-		return
-	}
-	writeJSON(w, data)
-}
-
-func (h *Handler) DeleteContainer(w http.ResponseWriter, r *http.Request) {
-	node := chi.URLParam(r, "node")
-	vmid, _ := strconv.Atoi(chi.URLParam(r, "vmid"))
-	client, err := h.getClientFor(clusterIdx(r))
-	if err != nil {
-		writeError(w, err, 400)
-		return
-	}
-	data, err := client.DeleteContainer(node, vmid)
 	if err != nil {
 		writeError(w, err, 502)
 		return
