@@ -15,6 +15,7 @@ import (
 type ClusterConfig struct {
 	Report   *ReportSettings  `json:"report,omitempty"`
 	Network  *NetworkSettings `json:"network,omitempty"`
+	IPMI     *IPMISettings    `json:"ipmi,omitempty"` // never sent to the browser: see GetIPMISettings
 	Label    string           `json:"label"`
 	URL      string           `json:"url"`
 	APIToken string           `json:"api_token"`
@@ -211,6 +212,7 @@ func Get() Config {
 	for i := range c.Clusters {
 		c.Clusters[i].Report = copyReport(current.Clusters[i].Report)
 		c.Clusters[i].Network = copyNetwork(current.Clusters[i].Network)
+		c.Clusters[i].IPMI = copyIPMI(current.Clusters[i].IPMI)
 	}
 	c.AllowedHosts = append([]string(nil), current.AllowedHosts...)
 	c.TrustedProxies = append([]string(nil), current.TrustedProxies...)
@@ -245,6 +247,10 @@ func Update(c Config) error {
 	for i := range c.Clusters {
 		c.Clusters[i].Report = copyReport(c.Clusters[i].Report)
 		c.Clusters[i].Network = copyNetwork(c.Clusters[i].Network)
+		c.Clusters[i].IPMI = copyIPMI(c.Clusters[i].IPMI)
+		if err := ValidIPMISettings(c.Clusters[i].IPMI); err != nil {
+			return err
+		}
 		if err := ValidNetworkSettings(c.Clusters[i].Network); err != nil {
 			return err
 		}

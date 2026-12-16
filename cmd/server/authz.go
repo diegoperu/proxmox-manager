@@ -87,7 +87,11 @@ var routeAccess = map[string]access{
 
 	// Administrator: deletions, node power, migrations and balance, GPU assignment, settings, tokens.
 	"DELETE /api/nodes/{node}/qemu/{vmid}": adminTOTP, "DELETE /api/nodes/{node}/lxc/{vmid}": adminTOTP,
-	"POST /api/nodes/{node}/cmd/{cmd}":           adminTOTP,
+	"POST /api/nodes/{node}/cmd/{cmd}": adminTOTP,
+	// BMCs (D193): operators read, administrators configure and switch the power with the TOTP code.
+	"GET /api/clusters/{idx}/ipmi": admin, "PUT /api/clusters/{idx}/ipmi": adminTOTP,
+	"GET /api/ipmi": operator, "GET /api/nodes/{node}/ipmi": operator, "GET /api/nodes/{node}/ipmi/impact": admin,
+	"POST /api/nodes/{node}/ipmi/on": adminTOTP, "POST /api/nodes/{node}/ipmi/off": adminTOTP,
 	"POST /api/nodes/{node}/qemu/{vmid}/migrate": admin, "POST /api/balance/step": admin, "POST /api/balance/job/decide": admin,
 	"POST /api/nodes/{node}/qemu/{vmid}/gpu": admin, "DELETE /api/nodes/{node}/qemu/{vmid}/gpu/{slot}": admin,
 	"PUT /api/gpu-models": admin, "GET /api/package-catalog": reader, "GET /api/soft-templates": reader, "POST /api/soft-templates": admin, "PUT /api/soft-templates/{id}": adminTOTP, "DELETE /api/soft-templates/{id}": adminTOTP,

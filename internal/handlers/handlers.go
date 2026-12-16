@@ -29,6 +29,8 @@ type Handler struct {
 	taskAttribution func([]string) (map[string]string, error)
 	ssh             nodeSSH       // manager SSH access to the nodes (onboarding step 3); nil = not configured
 	snippets        bundleBuilder // expected content of the nodes (onboarding step 4); nil = not configured
+	ipmi            *ipmiService  // BMCs of the nodes (ROADMAP 33); nil = not available
+	impactAPI       impactAPI     // tests only
 }
 
 // SetHistory gives the reports access to the daily inventory snapshots.
@@ -119,6 +121,7 @@ func (h *Handler) GetConfig(w http.ResponseWriter, r *http.Request) {
 		// The console password never leaves the server (it was returned in clear until 2026-11-23, found in the
 		// voce 20 review); the page only needs to know whether console credentials exist (GET /api/clusters).
 		cfg.Clusters[i].Password = ""
+		cfg.Clusters[i].IPMI = nil // BMC addresses, users and sealed passwords: administrators only, elsewhere
 	}
 	writeJSON(w, cfg)
 }

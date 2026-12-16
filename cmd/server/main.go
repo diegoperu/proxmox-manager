@@ -18,7 +18,9 @@ import (
 	"proxmox-manager/internal/config"
 	"proxmox-manager/internal/handlers"
 	"proxmox-manager/internal/history"
+	"proxmox-manager/internal/ipmi"
 	"proxmox-manager/internal/nodessh"
+	"proxmox-manager/internal/secretbox"
 	"proxmox-manager/internal/snippetsync"
 	pmgrscripts "proxmox-manager/tools/pmgr-scripts"
 
@@ -82,6 +84,11 @@ func main() {
 	h := handlers.New()
 	h.SetTaskAttribution(accounts.AuditByUPID)
 	h.SetNodeSSH(nodessh.New(config.Get().SSHDirectory()))
+	ipmiBox, err := newIPMIBox(cfg.AuthKeyFile())
+	if err != nil {
+		log.Fatalf("ipmi: %v", err)
+	}
+	h.SetIPMI(ipmi.NewTool(), ipmiBox)
 	h.SetSnippetBuilder(snippetsync.NewBuilder(pmgrscripts.FS))
 
 	// Daily inventory snapshot for the reports (D28): counts and assignments only.
@@ -102,6 +109,19 @@ func main() {
 
 	log.Printf("ProxmoxManager in ascolto su %s", cfg.ListenAddr)
 	log.Fatal(http.ListenAndServe(cfg.ListenAddr, r))
+}
+
+// newIPMIBox derives from auth.key the key that seals the BMC passwords, distinct from the one of the TOTP secrets.
+func newIPMIBox(keyPath string) (*secretbox.Box, error) {
+	master, err := secretbox.LoadOrCreateKey(keyPath)
+	if err != nil {
+		return nil, err
+	}
+	key, err := secretbox.Derive(master, "pmgr-ipmi-v1")
+	if err != nil {
+		return nil, err
+	}
+	return secretbox.New(key)
 }
 
 // staticTypes is the allowlist of served extensions: anything else under /static/ is a 404.
@@ -231,6 +251,8 @@ func buildRouter(h *handlers.Handler, authH *auth.Handlers, accounts *auth.Store
 		r.Delete("/clusters/{idx}/tls", h.DeleteClusterTLS)
 		r.Get("/clusters/{idx}/node-add", h.GetNodeAdd)
 		r.Get("/clusters/{idx}/node-removal", h.GetNodeRemoval)
+		r.Get("/clusters/{idx}/ipmi", h.GetIPMISettings)
+		r.Put("/clusters/{idx}/ipmi", h.PutIPMISettings)
 		r.Get("/clusters/{idx}/sync-access", h.GetSyncAccess)
 		r.Post("/clusters/{idx}/sync-access/scan", h.PostSyncScan)
 		r.Post("/clusters/{idx}/sync-access/pin", h.PostSyncPin)
@@ -257,6 +279,11 @@ func buildRouter(h *handlers.Handler, authH *auth.Handlers, accounts *auth.Store
 		r.Get("/nodes/{node}/status", h.GetNodeStatus)
 		r.Get("/nodes/{node}/rrd", h.GetNodeRRD)
 		r.Post("/nodes/{node}/cmd/{cmd}", h.NodeCommand)
+		r.Get("/ipmi", h.GetIPMINodes)
+		r.Get("/nodes/{node}/ipmi", h.GetIPMIStatus)
+		r.Get("/nodes/{node}/ipmi/impact", h.GetIPMIImpact)
+		r.Post("/nodes/{node}/ipmi/on", h.PostIPMIOn)
+		r.Post("/nodes/{node}/ipmi/off", h.PostIPMIOff)
 		r.Get("/nodes/{node}/storage", h.GetNodeStorage)
 
 		r.Get("/vms", h.GetAllVMs)
